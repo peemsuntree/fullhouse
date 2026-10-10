@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { amount } from "@/lib/money";
-import { companyMissing, formLabel, periodLabel, spacedTaxId, thaiBahtText, fmtTaxId } from "@/lib/tax";
+import { companyMissing, periodLabel, spacedTaxId, thaiBahtText, fmtTaxId } from "@/lib/tax";
 import { fmtDocDate, fmtDocDateBE, type ISODate } from "@/lib/time";
 import { PrintButton } from "./print-button";
 
@@ -29,7 +29,16 @@ const ANTON: React.CSSProperties = { fontFamily: "var(--font-display)", fontWeig
 export function DocDesk({ children, landscape, title }: { children: React.ReactNode; landscape?: boolean; title: string }) {
   return (
     <div className="min-h-dvh bg-canvas py-6 print:bg-white print:py-0">
-      <style>{`@media print { @page { size: A4 ${landscape ? "landscape" : "portrait"}; margin: 0 } .doc-page { box-shadow: none !important; margin: 0 !important; break-after: page; } .doc-page:last-child { break-after: auto; } }`}</style>
+      {/* Each sheet fills exactly one printed page whatever margins the browser keeps (Safari keeps its own),
+          so the signatures never spill onto a second page; backgrounds print without the "Print backgrounds" box. */}
+      <style>{`@media print {
+        @page { size: A4 ${landscape ? "landscape" : "portrait"}; margin: 0 }
+        html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .doc-page { box-shadow: none !important; margin: 0 !important; width: 100% !important; break-after: page; break-inside: auto; }
+        .doc-page { min-height: calc(100vh - 2px) !important; }
+        .doc-page.doc-land { height: calc(100vh - 2px) !important; overflow: hidden; }
+        .doc-page:last-child { break-after: auto; }
+      }`}</style>
       <div className="no-print mx-auto mb-4 flex items-center justify-between px-4" style={{ maxWidth: landscape ? 1123 : 794 }}>
         <span className="font-mono text-[11px] font-semibold text-muted">{title}</span>
         <PrintButton />
@@ -39,21 +48,35 @@ export function DocDesk({ children, landscape, title }: { children: React.ReactN
   );
 }
 
-export function Paper({ children, landscape, stamp }: { children: React.ReactNode; landscape?: boolean; stamp?: string | null }) {
+export function Paper({
+  children,
+  landscape,
+  stamp,
+  pad,
+  gap,
+  fontSize,
+}: {
+  children: React.ReactNode;
+  landscape?: boolean;
+  stamp?: string | null;
+  pad?: string;
+  gap?: number;
+  fontSize?: number;
+}) {
   return (
     <div
-      className={`doc-page relative bg-white text-ink ${landscape ? "overflow-hidden" : ""}`}
+      className={`doc-page relative bg-white text-ink ${landscape ? "doc-land overflow-hidden" : ""}`}
       style={{
         width: landscape ? 1123 : 794,
         // portrait grows when a long invoice needs a second page; the 50 ทวิ is one page per copy
         height: landscape ? 794 : undefined,
         minHeight: landscape ? undefined : 1123,
-        padding: landscape ? "36px 44px" : "56px 60px",
-        fontSize: landscape ? 11.5 : 12,
+        padding: pad ?? (landscape ? "36px 44px" : "56px 60px"),
+        fontSize: fontSize ?? (landscape ? 11.5 : 12),
         boxShadow: "0 24px 60px rgba(20,17,17,.15)",
         display: "flex",
         flexDirection: "column",
-        gap: landscape ? 14 : 26,
+        gap: gap ?? (landscape ? 14 : 26),
       }}
     >
       {stamp && (
@@ -372,146 +395,281 @@ export type WhtDoc = {
   detail: string;
 };
 
-const INCOME = [
-  "เงินเดือน ค่าจ้าง เบี้ยเลี้ยง โบนัส ฯลฯ ตามมาตรา 40 (1)",
-  "ค่าธรรมเนียม ค่านายหน้า ฯลฯ ตามมาตรา 40 (2)",
-  "ค่าแห่งลิขสิทธิ์ ฯลฯ ตามมาตรา 40 (3)",
-  "ดอกเบี้ย เงินปันผล ฯลฯ ตามมาตรา 40 (4)",
-  "การจ่ายเงินได้ที่ต้องหักภาษี ณ ที่จ่าย ตามคำสั่งกรมสรรพากร",
-  "อื่นๆ",
+// Rows of the official form (กรมสรรพากร). `line` is the income line the amounts go on (Settings → income line).
+const INCOME_ROWS: { text: string; indent?: number; line?: number }[] = [
+  { text: "1. เงินเดือน ค่าจ้าง เบี้ยเลี้ยง โบนัส ฯลฯ ตามมาตรา 40 (1)", line: 1 },
+  { text: "2. ค่าธรรมเนียม ค่านายหน้า ฯลฯ ตามมาตรา 40 (2)", line: 2 },
+  { text: "3. ค่าแห่งลิขสิทธิ์ ฯลฯ ตามมาตรา 40 (3)", line: 3 },
+  { text: "4. (ก) ค่าดอกเบี้ย ฯลฯ ตามมาตรา 40 (4) (ก)", line: 4 },
+  { text: "(ข) เงินปันผล เงินส่วนแบ่งของกำไร ฯลฯ ตามมาตรา 40 (4) (ข)", indent: 1 },
+  { text: "(1) กรณีผู้ได้รับเงินปันผลได้รับเครดิตภาษี โดยจ่ายจากกำไรสุทธิของกิจการที่ต้องเสียภาษีเงินได้นิติบุคคลในอัตราดังนี้", indent: 2 },
+  { text: "(1.1) อัตราร้อยละ 30 ของกำไรสุทธิ", indent: 3 },
+  { text: "(1.2) อัตราร้อยละ 25 ของกำไรสุทธิ", indent: 3 },
+  { text: "(1.3) อัตราร้อยละ 20 ของกำไรสุทธิ", indent: 3 },
+  { text: "(1.4) อัตราอื่น ๆ (ระบุ) .......... ของกำไรสุทธิ", indent: 3 },
+  { text: "(2) กิจการที่ได้รับยกเว้นภาษีเงินได้นิติบุคคลซึ่งผู้รับเงินปันผลไม่ได้รับเครดิตภาษี", indent: 2 },
+  { text: "(2.1) กำไรสุทธิของกิจการที่ได้รับยกเว้นภาษีเงินได้นิติบุคคล", indent: 3 },
+  { text: "(2.2) เงินปันผลหรือเงินส่วนแบ่งของกำไรที่ได้รับยกเว้นไม่ต้องนำมารวมคำนวณเป็นรายได้เพื่อเสียภาษีเงินได้นิติบุคคล", indent: 3 },
+  { text: "(2.3) กำไรสุทธิส่วนที่ได้หักผลขาดทุนสุทธิยกมาไม่เกิน 5 ปี ก่อนรอบระยะเวลาบัญชีปัจจุบัน", indent: 3 },
+  { text: "(2.4) กำไรที่รับรู้ทางบัญชีโดยวิธีส่วนได้เสีย (equity method)", indent: 3 },
+  { text: "(2.5) อื่น ๆ (ระบุ) ..........", indent: 3 },
+  {
+    text: "5. การจ่ายเงินได้ที่ต้องหักภาษี ณ ที่จ่าย ตามคำสั่งกรมสรรพากรที่ออกตามมาตรา 3 เตรส เช่น รางวัล ส่วนลดหรือประโยชน์ใด ๆ เนื่องจากการส่งเสริมการขาย รางวัลในการประกวด การแข่งขัน การชิงโชค ค่าแสดงของนักแสดงสาธารณะ ค่าบริการ ค่าขนส่ง ค่าจ้างทำของ ค่าจ้างโฆษณา ค่าเช่า ค่าเบี้ยประกันวินาศภัย ฯลฯ",
+    line: 5,
+  },
+  { text: "6. อื่น ๆ (ระบุ)", line: 6 },
 ];
 const COPIES = [
-  "ฉบับที่ 1 · สำหรับผู้ถูกหักภาษี ณ ที่จ่าย ใช้แนบพร้อมกับแบบแสดงรายการภาษี",
-  "ฉบับที่ 2 · สำหรับผู้ถูกหักภาษี ณ ที่จ่าย เก็บไว้เป็นหลักฐาน",
-  "ฉบับที่ 3 · สำหรับผู้หักภาษี ณ ที่จ่าย ใช้แนบพร้อมกับแบบแสดงรายการภาษี",
-  "ฉบับที่ 4 · สำหรับผู้หักภาษี ณ ที่จ่าย เก็บไว้เป็นหลักฐาน",
+  "ฉบับที่ 1 ( สำหรับผู้ถูกหักภาษี ณ ที่จ่าย ใช้แนบพร้อมกับแบบแสดงรายการภาษี )",
+  "ฉบับที่ 2 ( สำหรับผู้ถูกหักภาษี ณ ที่จ่าย เก็บไว้เป็นหลักฐาน )",
+  "ฉบับที่ 3 ( สำหรับผู้หักภาษี ณ ที่จ่าย ใช้แนบพร้อมกับแบบแสดงรายการภาษี )",
+  "ฉบับที่ 4 ( สำหรับผู้หักภาษี ณ ที่จ่าย เก็บไว้เป็นหลักฐาน )",
+];
+const FORMS: { n: number; label: string; key?: "pnd3" | "pnd53" }[] = [
+  { n: 1, label: "ภ.ง.ด.1ก" },
+  { n: 2, label: "ภ.ง.ด.1ก พิเศษ" },
+  { n: 3, label: "ภ.ง.ด.2" },
+  { n: 4, label: "ภ.ง.ด.2ก" },
+  { n: 5, label: "ภ.ง.ด.3", key: "pnd3" },
+  { n: 6, label: "ภ.ง.ด.3ก" },
+  { n: 7, label: "ภ.ง.ด.53", key: "pnd53" },
 ];
 
-const Box = ({ on }: { on: boolean }) => (
-  <span className="inline-flex items-center justify-center" style={{ width: 13, height: 13, border: "1.2px solid #141111", fontSize: 10, marginRight: 4 }}>
+const LINE = "1px solid #141111";
+const DOTS = "1px dotted #6B6360";
+const FILL: React.CSSProperties = { color: "#1B3FA0", fontWeight: 600 };
+
+const Box = ({ on, size = 14 }: { on: boolean; size?: number }) => (
+  <span
+    className="inline-flex shrink-0 items-center justify-center"
+    style={{ width: size, height: size, border: LINE, fontSize: size - 3, lineHeight: 1, fontWeight: 700, verticalAlign: "middle" }}
+  >
     {on ? "✓" : ""}
   </span>
 );
 
+/** "2569/0033" → เล่มที่ 2569, เลขที่ 0033 */
+function bookAndNo(n: string): [string, string] {
+  const [a, b] = n.split("/");
+  return b ? [a, b] : ["", n];
+}
+
+/** Label + value on a dotted line, the way the paper form is filled. */
+function Field({ label, value, mono, className }: { label?: string; value?: React.ReactNode; mono?: boolean; className?: string }) {
+  return (
+    <div className={`flex min-w-0 items-end gap-2 ${className ?? ""}`}>
+      {label && <span className="shrink-0">{label}</span>}
+      <span className="min-w-0 flex-1 truncate px-1" style={{ borderBottom: DOTS, minHeight: 16, ...FILL, ...(mono ? { ...MONO, fontWeight: 600, letterSpacing: 0.5 } : {}) }}>
+        {value || " "}
+      </span>
+    </div>
+  );
+}
+
+function Party({
+  title,
+  name,
+  idCard,
+  taxId,
+  address,
+  children,
+}: {
+  title: string;
+  name: string;
+  idCard: string | null;
+  taxId: string | null;
+  address: string;
+  children?: React.ReactNode;
+}) {
+  const hint = { fontSize: 9, color: "#6B6360", paddingLeft: 36, lineHeight: 1.2 };
+  return (
+    <div className="flex flex-col gap-0.5 px-2.5 py-1.5" style={{ border: LINE }}>
+      <div className="grid items-end gap-x-4 gap-y-0.5" style={{ gridTemplateColumns: "1fr 330px" }}>
+        <b>{title} :-</b>
+        <Field label="เลขประจำตัวประชาชน" value={idCard ? spacedTaxId(idCard) : ""} mono />
+        <Field label="ชื่อ" value={name} />
+        <Field label="เลขประจำตัวผู้เสียภาษีอากร" value={taxId ? spacedTaxId(taxId) : ""} mono />
+      </div>
+      <span style={hint}>( ให้ระบุว่าเป็น บุคคล นิติบุคคล บริษัท สมาคม หรือ คณะบุคคล )</span>
+      <Field label="ที่อยู่" value={address} />
+      <span style={hint}>( ให้ระบุ เลขที่ ตรอก/ซอย หมู่ที่ ถนน ตำบล/แขวง อำเภอ/เขต จังหวัด )</span>
+      {children}
+    </div>
+  );
+}
+
+/** D3 — the Revenue Department's 50 ทวิ form, one A4 portrait page per copy (ฉบับที่ 1–4). */
 export function WhtPapers({ c, w }: { c: Company; w: WhtDoc }) {
+  const [book, no] = bookAndNo(w.number);
+  const individual = w.form === "pnd3";
+  const cols = "1fr 96px 108px 108px";
   return (
     <>
       {COPIES.map((copy) => (
-        <Paper key={copy} landscape>
-          <div className="flex items-end justify-between gap-6 pb-3" style={{ borderBottom: "2px solid #141111" }}>
+        <Paper key={copy} pad="26px 36px" gap={5} fontSize={10.5}>
+          <span style={{ fontSize: 10.5 }}>{copy}</span>
+
+          <div className="grid items-center px-2.5 py-1.5" style={{ border: LINE, gridTemplateColumns: "1fr 150px" }}>
+            <div className="flex flex-col items-center">
+              <b style={{ fontSize: 17 }}>หนังสือรับรองการหักภาษี ณ ที่จ่าย</b>
+              <span>ตามมาตรา 50 ทวิ แห่งประมวลรัษฎากร</span>
+            </div>
             <div className="flex flex-col gap-1">
-              <span className="self-start bg-ink px-2 py-1 text-white" style={{ ...MONO, fontSize: 10.5, fontWeight: 600 }}>
-                {copy}
-              </span>
-              <b style={{ fontSize: 22 }}>หนังสือรับรองการหักภาษี ณ ที่จ่าย</b>
-              <span className="text-muted">ตามมาตรา 50 ทวิ แห่งประมวลรัษฎากร</span>
-            </div>
-            <div className="grid grid-cols-3 gap-5">
-              <div className="flex flex-col">
-                <span className="text-muted" style={{ ...MONO, fontSize: 10 }}>
-                  เล่มที่ / เลขที่
-                </span>
-                <b className="text-brand" style={{ ...MONO, fontSize: 16, fontWeight: 600 }}>
-                  {w.number}
-                </b>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-muted" style={{ ...MONO, fontSize: 10 }}>
-                  ลำดับที่ในแบบ
-                </span>
-                <b style={{ ...MONO, fontSize: 16, fontWeight: 600 }}>{w.lineNo}</b>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-muted" style={{ ...MONO, fontSize: 10 }}>
-                  แบบ
-                </span>
-                <span>
-                  <Box on={w.form === "pnd3"} />
-                  ภ.ง.ด.3 <Box on={w.form === "pnd53"} />
-                  ภ.ง.ด.53
-                </span>
-              </div>
+              <Field label="เล่มที่" value={book} mono />
+              <Field label="เลขที่" value={no} mono />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <PartyBox title="ผู้มีหน้าที่หักภาษี ณ ที่จ่าย" name={`${c.companyNameTh ?? ""}`} taxId={c.taxId} address={c.addressTh || c.addressEn || ""} />
-            <PartyBox title="ผู้ถูกหักภาษี ณ ที่จ่าย" name={w.payee.legalName} taxId={w.payee.taxId} address={w.payee.address} />
-          </div>
-          <div style={{ border: "1.5px solid #141111" }}>
-            <div className="grid bg-ink text-white" style={{ gridTemplateColumns: "1fr 130px 140px 140px", ...MONO, fontSize: 10 }}>
-              <span className="px-2.5 py-2">ประเภทเงินได้พึงประเมินที่จ่าย</span>
-              <span className="px-2.5 py-2 text-center">วัน เดือน ปี ที่จ่าย</span>
-              <span className="px-2.5 py-2 text-right">จำนวนเงินที่จ่าย</span>
-              <span className="px-2.5 py-2 text-right">ภาษีที่หักและนำส่งไว้</span>
-            </div>
-            {INCOME.map((t, i) => {
-              const on = i + 1 === w.incomeLine;
-              return (
-                <div key={i} className="grid border-t border-hair" style={{ gridTemplateColumns: "1fr 130px 140px 140px", background: on ? "#FBEDEE" : undefined, fontWeight: on ? 600 : 400 }}>
-                  <span className="px-2.5 py-[5px]">
-                    {i + 1}. {t}
-                    {on ? ` — ค่าบริการ (${w.detail})` : ""}
+
+          <Party title="ผู้มีหน้าที่หักภาษี ณ ที่จ่าย" name={c.companyNameTh ?? c.companyNameEn ?? ""} idCard={null} taxId={c.taxId} address={c.addressTh || c.addressEn || ""} />
+
+          <Party
+            title="ผู้ถูกหักภาษี ณ ที่จ่าย"
+            name={w.payee.legalName}
+            idCard={individual ? w.payee.taxId : null}
+            taxId={individual ? null : w.payee.taxId}
+            address={w.payee.address}
+          >
+            <div className="mt-1 grid items-start gap-x-3" style={{ gridTemplateColumns: "230px 1fr" }}>
+              <div className="flex flex-col gap-0.5">
+                <div className="flex items-center gap-1.5">
+                  <span>ลำดับที่</span>
+                  <span className="inline-flex h-[18px] min-w-[44px] items-center justify-center px-1" style={{ border: LINE, ...FILL, ...MONO, fontWeight: 600 }}>
+                    {w.lineNo}
                   </span>
-                  <span className="px-2.5 py-[5px] text-center" style={MONO}>
+                  <span>ในแบบ</span>
+                </div>
+                <span style={{ fontSize: 9, color: "#6B6360", lineHeight: 1.3 }}>
+                  ( ให้สามารถอ้างอิงหรือสอบยันกันได้ระหว่างลำดับที่ตามหนังสือรับรองฯ กับแบบยื่นรายการภาษีหักที่จ่าย )
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-x-2 gap-y-1">
+                {FORMS.map((f) => (
+                  <span key={f.n} className="flex items-center gap-1.5">
+                    <Box on={f.key === w.form} />({f.n}) {f.label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </Party>
+
+          <div style={{ border: LINE }}>
+            <div className="grid text-center" style={{ gridTemplateColumns: cols, borderBottom: LINE }}>
+              <span className="flex items-center justify-center px-2 py-1">ประเภทเงินได้พึงประเมินที่จ่าย</span>
+              <span className="px-1 py-1" style={{ borderLeft: LINE, lineHeight: 1.25 }}>
+                วัน เดือน
+                <br />
+                หรือปีภาษี ที่จ่าย
+              </span>
+              <span className="flex items-center justify-center px-1 py-1" style={{ borderLeft: LINE }}>
+                จำนวนเงินที่จ่าย
+              </span>
+              <span className="px-1 py-1" style={{ borderLeft: LINE, lineHeight: 1.25 }}>
+                ภาษีที่หัก
+                <br />
+                และนำส่งไว้
+              </span>
+            </div>
+            {INCOME_ROWS.map((r, i) => {
+              const on = r.line !== undefined && r.line === w.incomeLine;
+              return (
+                <div key={i} className="grid" style={{ gridTemplateColumns: cols }}>
+                  <span className="px-2" style={{ paddingLeft: 8 + (r.indent ?? 0) * 14, lineHeight: 1.28 }}>
+                    {r.text}
+                    {on && r.line === 6 && w.detail ? <span style={FILL}> {w.detail}</span> : null}
+                  </span>
+                  <span className="flex items-end justify-center px-1" style={{ borderLeft: LINE, ...(on ? { ...FILL, ...MONO, fontWeight: 600 } : {}) }}>
                     {on ? fmtDocDateBE(w.paidAt) : ""}
                   </span>
-                  <span className="px-2.5 py-[5px] text-right" style={MONO}>
+                  <span className="flex items-end justify-end px-1.5" style={{ borderLeft: LINE, ...(on ? { ...FILL, ...MONO, fontWeight: 600 } : {}) }}>
                     {on ? amount(w.amountPaid) : ""}
                   </span>
-                  <span className="px-2.5 py-[5px] text-right" style={MONO}>
+                  <span className="flex items-end justify-end px-1.5" style={{ borderLeft: LINE, ...(on ? { ...FILL, ...MONO, fontWeight: 600 } : {}) }}>
                     {on ? amount(w.tax) : ""}
                   </span>
                 </div>
               );
             })}
-            <div className="grid border-t-[1.5px] border-ink" style={{ gridTemplateColumns: "1fr 130px 140px 140px", fontWeight: 600 }}>
-              <span className="px-2.5 py-2">รวมเงินที่จ่ายและภาษีที่หักนำส่ง</span>
-              <span />
-              <span className="px-2.5 py-2 text-right" style={{ ...MONO, fontWeight: 600 }}>
+            <div className="grid" style={{ gridTemplateColumns: cols, borderTop: LINE }}>
+              <span className="px-2 py-1 text-right" style={{ gridColumn: "1 / span 2" }}>
+                รวมเงินที่จ่ายและภาษีที่นำส่ง
+              </span>
+              <span className="px-1.5 py-1 text-right" style={{ borderLeft: LINE, ...FILL, ...MONO, fontWeight: 600 }}>
                 {amount(w.amountPaid)}
               </span>
-              <span className="px-2.5 py-2 text-right text-brand" style={{ ...MONO, fontWeight: 600 }}>
+              <span className="px-1.5 py-1 text-right" style={{ borderLeft: LINE, ...FILL, ...MONO, fontWeight: 600 }}>
                 {amount(w.tax)}
               </span>
             </div>
-            <div className="flex gap-3 border-t border-hair px-2.5 py-2">
-              <span className="text-muted">รวมเงินภาษีที่หักนำส่ง (ตัวอักษร)</span>
-              <b>{thaiBahtText(w.tax)}</b>
+            <div className="flex items-center gap-3 px-2 py-1.5" style={{ borderTop: LINE }}>
+              <span className="shrink-0">รวมเงินภาษีที่หักนำส่ง (ตัวอักษร)</span>
+              <span className="flex-1 px-3 py-1 text-center" style={{ border: "1.5px solid #141111", ...FILL }}>
+                ( {thaiBahtText(w.tax)} )
+              </span>
             </div>
           </div>
-          <div className="mt-auto grid grid-cols-[1fr_320px] items-end gap-6">
-            <div className="flex flex-col gap-2">
+
+          <div className="flex flex-col gap-1 px-2.5 py-1.5" style={{ border: LINE }}>
+            <div className="flex items-end gap-2">
+              <span className="shrink-0">เงินสะสมจ่ายเข้ากองทุนสำรองเลี้ยงชีพ ใบอนุญาตเลขที่</span>
+              <Field className="flex-1" />
+              <span className="shrink-0">จำนวนเงิน</span>
+              <Field className="w-[110px] flex-none" />
+              <span>บาท</span>
+            </div>
+            <div className="flex items-end gap-2">
+              <span className="shrink-0">เงินสมทบจ่ายเข้ากองทุนประกันสังคม จำนวน</span>
+              <Field className="w-[140px] flex-none" />
+              <span>บาท</span>
+            </div>
+            <div className="flex items-end gap-2">
+              <span className="shrink-0">เลขที่บัญชีนายจ้าง</span>
+              <Field className="flex-1" />
+              <span className="shrink-0">เลขที่บัตรประกันสังคม ของผู้ถูกหักภาษี ณ ที่จ่าย</span>
+              <Field className="flex-1" />
+            </div>
+          </div>
+
+          <div className="grid" style={{ border: LINE, gridTemplateColumns: "200px 1fr" }}>
+            <div className="flex flex-col gap-0.5 px-2.5 py-1.5" style={{ borderRight: LINE }}>
+              <span>ผู้จ่ายเงิน</span>
+              {["(1) หักภาษี ณ ที่จ่าย", "(2) ออกภาษีให้ตลอดไป", "(3) ออกภาษีให้ครั้งเดียว", "(4) อื่น ๆ (ระบุ) .........."].map((t, i) => (
+                <span key={t} className="flex items-center gap-1.5">
+                  <Box on={i === 0} />
+                  {t}
+                </span>
+              ))}
+            </div>
+            <div className="flex flex-col items-center gap-2 px-4 py-1.5">
+              <span>ขอรับรองว่าข้อความและตัวเลขดังกล่าวข้างต้น ถูกต้องตรงกับความจริงทุกประการ</span>
+              <div className="mt-3 flex w-full items-end gap-2">
+                <span>ลงชื่อ</span>
+                <Field className="flex-1" />
+                <span>ผู้มีหน้าที่หักภาษี ณ ที่จ่าย</span>
+              </div>
+              <div className="flex w-full items-end gap-2">
+                <span className="invisible">ลงชื่อ</span>
+                <Field className="flex-1" value={fmtDocDateBE(w.issuedAt)} mono />
+                <span>วัน เดือน ปี ที่ออกหนังสือรับรองฯ</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-4" style={{ gridTemplateColumns: "1fr 1fr", fontSize: 9, lineHeight: 1.35 }}>
+            <div className="flex gap-2">
+              <b className="shrink-0">คำเตือน</b>
               <span>
-                ผู้จ่ายเงิน <Box on /> หัก ณ ที่จ่าย <Box on={false} /> ออกให้ตลอดไป <Box on={false} /> ออกให้ครั้งเดียว <Box on={false} /> อื่นๆ
-              </span>
-              <span className="text-muted">ขอรับรองว่าข้อความและตัวเลขดังกล่าวข้างต้นถูกต้องตรงกับความจริงทุกประการ</span>
-              <span className="text-muted" style={{ ...MONO, fontSize: 10 }}>
-                {formLabel(w.form)} · ลำดับที่ {w.lineNo} · {w.number}
+                ผู้มีหน้าที่ออกหนังสือรับรองการหักภาษี ณ ที่จ่าย ฝ่าฝืนไม่ปฏิบัติตามมาตรา 50 ทวิ แห่งประมวลรัษฎากร ต้องรับโทษทางอาญาตามมาตรา 35 แห่งประมวลรัษฎากร
               </span>
             </div>
-            <div className="flex flex-col items-center gap-1">
-              <div style={{ height: 44, width: "100%", borderBottom: "1px solid #141111" }} />
-              <span>ลงชื่อ ผู้จ่ายเงิน</span>
-              <span className="text-muted">วันที่ออก {fmtDocDateBE(w.issuedAt)}</span>
+            <div className="flex flex-col">
+              <b>หมายเหตุ เลขประจำตัวผู้เสียภาษีอากร (13 หลัก)* หมายถึง</b>
+              <span>1. กรณีบุคคลธรรมดาไทย ให้ใช้เลขประจำตัวประชาชนของกรมการปกครอง</span>
+              <span>2. กรณีนิติบุคคล ให้ใช้เลขทะเบียนนิติบุคคลของกรมพัฒนาธุรกิจการค้า</span>
+              <span>3. กรณีอื่น ๆ นอกเหนือจาก 1. และ 2. ให้ใช้เลขประจำตัวผู้เสียภาษีอากร (13 หลัก)</span>
             </div>
           </div>
         </Paper>
       ))}
     </>
-  );
-}
-
-function PartyBox({ title, name, taxId, address }: { title: string; name: string; taxId: string | null; address: string }) {
-  return (
-    <div className="flex flex-col gap-1 p-3" style={{ border: "1.5px solid #141111" }}>
-      <span className="text-muted" style={{ ...MONO, fontSize: 10 }}>
-        {title}
-      </span>
-      <b style={{ fontSize: 13 }}>{name || "—"}</b>
-      <span>
-        เลขประจำตัวผู้เสียภาษีอากร <span style={{ ...MONO, fontWeight: 600, letterSpacing: 1 }}>{spacedTaxId(taxId)}</span>
-      </span>
-      <span className="text-muted">{address || "—"}</span>
-    </div>
   );
 }

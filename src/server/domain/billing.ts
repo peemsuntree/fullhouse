@@ -496,22 +496,17 @@ async function ensureVenueCert(tx: Tx, venueId: string, invoiceId: string, amoun
   return row.id;
 }
 
+/** Amounts aren't input: a receipt always settles what's left on its invoice (cash + venue WHT). */
 export type ReceiptInput = {
-  amount: string;
-  whtDeducted: string;
   date: ISODate;
   method: "transfer" | "cash" | "cheque";
   reference?: string | null;
   fileId?: string | null;
 };
 
-/** Record money received against an invoice → RC number; invoice part_paid / paid. */
+/** Issue the receipt for an invoice → RC number; the invoice is paid. Amounts come from the invoice, never typed. */
 export async function recordReceipt(u: AuthUser, invoiceId: string, input: ReceiptInput) {
   assertFounder(u);
-  const amount = toSatang(input.amount);
-  const wht = toSatang(input.whtDeducted || "0");
-  if (!(amount > 0)) throw new RuleError("Amount received must be more than 0.");
-  if (wht < 0) throw new RuleError("WHT can't be negative.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) throw new RuleError("Date is required.");
   if (input.date > bkkToday()) throw new RuleError("Date can't be in the future.");
   if (!["transfer", "cash", "cheque"].includes(input.method)) throw new RuleError("Pick a method.");
@@ -522,8 +517,9 @@ export async function recordReceipt(u: AuthUser, invoiceId: string, input: Recei
     if (inv.issueDate && input.date < inv.issueDate) throw new RuleError("Receipt date is before the invoice date.");
     const prior = await tx.select().from(receipts).where(and(eq(receipts.invoiceId, invoiceId), isNull(receipts.voidedAt)));
     const before = invoiceBalance(inv, prior);
-    if (wht > toSatang(before.whtLeft)) throw new RuleError(`WHT is more than what's left to withhold (฿${before.whtLeft}).`);
-    if (amount + wht > toSatang(before.left)) throw new RuleError(`That's more than what's left on ${inv.number} (฿${before.left} incl. WHT).`);
+    const amount = toSatang(before.cashLeft);
+    const wht = toSatang(before.whtLeft);
+    if (amount + wht <= 0) throw new RuleError(`${inv.number} is already settled.`);
     const year = Number(input.date.slice(0, 4));
     const number = docNumber("RC", year, await nextNumber(tx, `RC-${year}`));
     const [rc] = await tx

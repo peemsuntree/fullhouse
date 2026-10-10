@@ -130,8 +130,6 @@ export async function recordReceiptAction(_prev: Result, form: FormData): Promis
   const r = await attempt(async () => {
     const fileId = proof ? await saveUpload(proof, { kind: "receipt", uploadedBy: u.id }) : null;
     return recordReceipt(u, str(form, "invoiceId"), {
-      amount: str(form, "amount").replace(/,/g, ""),
-      whtDeducted: str(form, "whtDeducted").replace(/,/g, "") || "0",
       date: str(form, "date"),
       method: str(form, "method") as "transfer" | "cash" | "cheque",
       reference: str(form, "reference") || null,
@@ -140,7 +138,7 @@ export async function recordReceiptAction(_prev: Result, form: FormData): Promis
   }).catch((e: unknown) => ({ error: e instanceof Error ? e.message : "Upload failed" }));
   if ("error" in r) return { error: r.error };
   done(["/admin/money/billing", "/admin/money/pnl"]);
-  return { ok: `${r.number} issued · invoice ${r.status === "paid" ? "paid in full" : "part paid"}` };
+  return { ok: `${r.number} issued · invoice paid` };
 }
 
 export async function remindVenueCertAction(certId: string) {

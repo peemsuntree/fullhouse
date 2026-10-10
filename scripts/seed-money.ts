@@ -105,23 +105,14 @@ async function main() {
     /* 4 · receipts */
     const inv = async (id: string) => (await sys((tx) => tx.select().from(s.invoices).where(eq(s.invoices.id, id))))[0];
     const mnOld = await inv(issued.mnOld);
-    await billing.recordReceipt(peem, mnOld.id, { amount: mnOld.netExpected, whtDeducted: mnOld.wht, date: addDays(mnOld.issueDate!, 6), method: "transfer", reference: "KBANK 2609300045" });
+    await billing.recordReceipt(peem, mnOld.id, { date: addDays(mnOld.issueDate!, 6), method: "transfer", reference: "KBANK 2609300045" });
     const mnCert = await sys((tx) => tx.select().from(s.venueWhtCerts).where(eq(s.venueWhtCerts.invoiceId, mnOld.id)));
     if (mnCert[0]) await billing.markVenueCertReceived(peem, mnCert[0].id, { receivedAt: addDays(mnOld.issueDate!, 6) });
-    const mnLast = await inv(issued.mn);
-    const part = "20000.00";
-    const { receiptWht } = await import("../src/lib/tax");
-    await billing.recordReceipt(peem, mnLast.id, {
-      amount: part,
-      whtDeducted: receiptWht(mnLast, { cashLeft: mnLast.netExpected, whtLeft: mnLast.wht }, part),
-      date: addDays(mnLast.issueDate!, 2),
-      method: "transfer",
-      reference: "KBANK 2610070012",
-    });
+    // Maison Noir's latest invoice stays open, ready to issue its receipt
     const srLast = await inv(issued.sr);
-    await billing.recordReceipt(peem, srLast.id, { amount: srLast.netExpected, whtDeducted: srLast.wht, date: addDays(srLast.issueDate!, 3), method: "transfer", reference: "SCB 88120" });
+    await billing.recordReceipt(peem, srLast.id, { date: addDays(srLast.issueDate!, 3), method: "transfer", reference: "SCB 88120" });
     const luInv = await inv(issued.lu);
-    await billing.recordReceipt(peem, luInv.id, { amount: luInv.netExpected, whtDeducted: luInv.wht, date: luInv.issueDate!, method: "transfer", reference: "BBL prepaid" });
+    await billing.recordReceipt(peem, luInv.id, { date: luInv.issueDate!, method: "transfer", reference: "BBL prepaid" });
     console.log("receipts recorded");
   } else console.log("invoices exist — skipped");
 

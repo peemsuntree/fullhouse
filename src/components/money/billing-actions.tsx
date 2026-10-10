@@ -101,11 +101,27 @@ export function BillingActions(p: Props) {
         </button>
       );
   } else if (p.state === "review" || p.state === "draft") {
+    // nothing on an invoice is edited by hand — preview it, then issue
     side = p.invoiceId ? (
       preview(p.invoiceId)
     ) : (
-      <button disabled={pending} className={out} onClick={() => run(() => saveDraftAction(p.venueId, p.start, p.end), () => "Draft saved — Preview PDF")}>
-        Save draft
+      <button
+        disabled={pending}
+        className={out}
+        onClick={() => {
+          const tab = window.open("", "_blank");
+          run(
+            async () => {
+              const r = await saveDraftAction(p.venueId, p.start, p.end);
+              if (r && "id" in r && r.id && tab) tab.location.href = `/docs/invoice/${r.id}`;
+              else tab?.close();
+              return r;
+            },
+            () => null,
+          );
+        }}
+      >
+        Preview PDF
       </button>
     );
     main = (

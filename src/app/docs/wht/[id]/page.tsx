@@ -8,7 +8,7 @@ import { whtDoc } from "@/components/money/wht-doc";
 
 export const metadata: Metadata = { title: "50 ทวิ" };
 
-/** D3 — หนังสือรับรองการหักภาษี ณ ที่จ่าย (50 ทวิ), landscape, 4 copies. KOL: own certificate only (RLS). */
+/** D3 — หนังสือรับรองการหักภาษี ณ ที่จ่าย (50 ทวิ), A4 portrait, 4 copies. KOL: own certificate only (RLS). */
 export default async function WhtDocPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const d = await withAuth(async (tx, u) => {
@@ -19,7 +19,7 @@ export default async function WhtDocPage({ params }: { params: Promise<{ id: str
   const miss = companyMissing(d.c);
   if (miss.length) return <BlockedDoc missing={miss} founder={d.founder} />;
   return (
-    <DocDesk landscape title={`50 ทวิ ${d.w.number} · 4 copies`}>
+    <DocDesk title={`50 ทวิ ${d.w.number} · 4 copies`}>
       <WhtPapers c={d.c} w={d.w} />
     </DocDesk>
   );

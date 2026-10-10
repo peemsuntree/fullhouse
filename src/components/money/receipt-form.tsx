@@ -4,37 +4,34 @@ import { useRouter } from "next/navigation";
 import { Field, Input, Notice, Select } from "@/components/ui";
 import { SubmitButton } from "@/components/ui/client";
 import { amount as fmt } from "@/lib/money";
-import { receiptWht } from "@/lib/tax";
 import { recordReceiptAction, remindVenueCertAction, venueCertReceivedAction } from "@/server/actions/money";
 
 type Inv = { id: string; number: string | null; venue: string; total: string; wht: string; netExpected: string; cashLeft: string; whtLeft: string; received: string };
 
-/** F9 — record a receipt against an open invoice (part payments allowed). */
+/** F9 — issue the receipt for an open invoice. Amounts come from the invoice and can't be changed. */
 export function ReceiptForm({ inv, nextNumber, today, certStatus }: { inv: Inv; nextNumber: string; today: string; certStatus: string }) {
   const [state, action] = useActionState(recordReceiptAction, undefined);
-  const [amt, setAmt] = useState(inv.cashLeft);
-  const [whtEdited, setWhtEdited] = useState<string | null>(null);
-  const auto = receiptWht(inv, { cashLeft: inv.cashLeft, whtLeft: inv.whtLeft }, amt || "0");
-  const wht = whtEdited ?? auto;
-  const leftAfter = Math.max(0, Number(inv.cashLeft) + Number(inv.whtLeft) - Number(amt || 0) - Number(wht || 0));
+  const row = (label: string, v: string, strong?: boolean) => (
+    <div className="flex items-baseline justify-between gap-3">
+      <span className="text-[13px] text-muted">{label}</span>
+      <span className={strong ? "display text-[24px] leading-none" : "font-mono text-[13px] font-semibold"}>฿{fmt(v)}</span>
+    </div>
+  );
   return (
     <form action={action} className="flex flex-col gap-3 border-2 border-ink bg-white p-4" key={inv.id}>
       <input type="hidden" name="invoiceId" value={inv.id} />
-      <span className="label">RECORD RECEIPT</span>
+      <span className="label">ISSUE RECEIPT</span>
       <span className="display text-[28px] leading-none">
         {inv.number} · {inv.venue}
       </span>
-      <span className="text-[12px] text-muted">
-        Expected ฿{fmt(inv.netExpected)} · received so far ฿{fmt(inv.received)}
-      </span>
-      <Field label="AMOUNT RECEIVED">
-        <Input name="amount" inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^\d.]/g, ""))} className="font-mono" required />
-      </Field>
-      <Field label="VENUE WHT DEDUCTED (3%)">
-        <Input name="whtDeducted" inputMode="decimal" value={wht} onChange={(e) => setWhtEdited(e.target.value.replace(/[^\d.]/g, ""))} className="font-mono" />
-      </Field>
+      <div className="flex flex-col gap-1.5 border-y border-line py-3">
+        {row("Invoice total", inv.total)}
+        {Number(inv.received) > 0 && row("Received before", inv.received)}
+        {Number(inv.whtLeft) > 0 && row("Venue WHT (3%)", inv.whtLeft)}
+        {row("Amount received", inv.cashLeft, true)}
+      </div>
       <div className="grid grid-cols-2 gap-2">
-        <Field label="DATE">
+        <Field label="DATE RECEIVED">
           <Input type="date" name="date" defaultValue={today} max={today} required />
         </Field>
         <Field label="METHOD">
@@ -52,14 +49,9 @@ export function ReceiptForm({ inv, nextNumber, today, certStatus }: { inv: Inv; 
         <input type="file" name="file" accept="image/*,application/pdf" className="text-[13px]" />
       </Field>
       <div className="text-[12px] text-muted">Venue WHT cert: {certStatus}</div>
-      <Notice tone={leftAfter > 0 ? "warn" : "ok"}>
-        {leftAfter > 0
-          ? `Part payment. Invoice stays open with ฿${fmt(leftAfter)} left after this receipt.`
-          : "Invoice stays open with ฿0.00 left after this receipt → marked Paid."}
-      </Notice>
       {state?.error && <Notice tone="brand">{state.error}</Notice>}
       {state?.ok && <Notice tone="ok">{state.ok}</Notice>}
-      <SubmitButton display size="lg" pendingLabel="Recording…">
+      <SubmitButton display size="lg" pendingLabel="Issuing…">
         ISSUE {nextNumber}
       </SubmitButton>
     </form>

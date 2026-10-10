@@ -34,7 +34,7 @@ export default async function WhtMonthPage({ params, searchParams }: { params: P
   const miss = companyMissing(d.c);
   if (miss.length) return <BlockedDoc missing={miss} founder />;
   return (
-    <DocDesk landscape title={`${formLabel(f)} · ${month} · ${d.docs.length} certificates × 4 copies`}>
+    <DocDesk title={`${formLabel(f)} · ${month} · ${d.docs.length} certificates × 4 copies`}>
       {d.docs.length ? d.docs.map((w) => <WhtPapers key={w.number} c={d.c} w={w} />) : <div className="p-10 text-muted">No certificates.</div>}
     </DocDesk>
   );
