@@ -182,6 +182,21 @@ export async function findUserByEmail(email: string) {
   return u ?? null;
 }
 
+/**
+ * Brute-force guard: 8 failed sign-ins for an email, or 30 from one IP, in the
+ * last 15 minutes blocks further attempts until the window passes.
+ */
+export async function signInBlocked(email: string): Promise<boolean> {
+  const { ip } = await clientMeta();
+  const [r] = await withSystem({ userId: null }, (tx) =>
+    tx.execute<{ by_email: number; by_ip: number }>(sql`select
+      count(*) filter (where lower(detail) = ${email.trim().toLowerCase().slice(0, 120)})::int as by_email,
+      count(*) filter (where ip is not distinct from ${ip})::int as by_ip
+      from access_log where kind = 'sign_in_failed' and at > now() - interval '15 minutes'`),
+  );
+  return (r?.by_email ?? 0) >= 8 || (!!ip && (r?.by_ip ?? 0) >= 30);
+}
+
 /** Returns the user on success. Logs failures. */
 export async function verifyPassword(email: string, password: string) {
   const u = await findUserByEmail(email);

@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { endSession, homeFor, setActingAs, startSession, verifyPassword } from "@/server/auth";
+import { endSession, homeFor, setActingAs, signInBlocked, startSession, verifyPassword } from "@/server/auth";
 
 export type AuthState = { error?: string } | undefined;
 
@@ -11,6 +11,7 @@ const SignIn = z.object({ email: z.string().email(), password: z.string().min(1)
 export async function signInWithPassword(_prev: AuthState, form: FormData): Promise<AuthState> {
   const parsed = SignIn.safeParse({ email: form.get("email"), password: form.get("password"), staff: form.get("staff") ?? undefined });
   if (!parsed.success) return { error: "Enter your email and password" };
+  if (await signInBlocked(parsed.data.email)) return { error: "Too many attempts — try again in 15 minutes" };
   const u = await verifyPassword(parsed.data.email, parsed.data.password);
   if (!u) return { error: "Email or password is wrong" };
   const isStaff = u.role === "founder" || u.role === "pic" || u.role === "accountant";
