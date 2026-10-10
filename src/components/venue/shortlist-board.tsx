@@ -224,14 +224,13 @@ export function ShortlistBoard(p: BoardProps) {
             kicker={
               <>
                 {t("ชอร์ตลิสต์ · คัดโดย FULL HOUSE", "SHORTLIST · CURATED BY FULL HOUSE")}
-                <span className="hidden lg:inline"> · {t("เปิดจนกว่าคุณจะส่งตัวเลือก", "OPEN UNTIL YOU SEND PICKS")}</span>
               </>
             }
             title={p.titleDow}
             count={p.titleRest}
             sub={
               <span className="lg:hidden">
-                {people} {p.confirmed ? t("คน · ส่งตัวเลือกแล้ว", "people · picks sent") : t("คน · เปิดจนกว่าคุณจะส่งตัวเลือก", "people · open until you send picks")}
+                {people} {p.confirmed ? t("คน · ส่งตัวเลือกแล้ว", "people · picks sent") : t("คน", "people")}
               </span>
             }
             right={<div className="lg:max-w-[440px]">{p.chips}</div>}
