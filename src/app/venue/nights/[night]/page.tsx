@@ -109,25 +109,30 @@ export default async function ShortlistPage({ params }: { params: Promise<{ nigh
         <Link href="/venue" className="font-mono text-[12px] font-medium text-muted lg:hidden">
           ← {t("หน้าหลัก", "HOME")}
         </Link>
-        <PageHeader
-          kicker={t("ชอร์ตลิสต์ · คัดโดย FULL HOUSE", "SHORTLIST · CURATED BY FULL HOUSE")}
-          title={titleDow}
-          count={titleRest}
-        />
-        <NightChips chips={chips} />
-        {row?.closed ? (
-          <Empty title={t("ปิดคืนนี้", "Closed this night")} />
-        ) : notSet ? (
-          <Empty title={t("ยังไม่ได้ตั้งที่ว่าง", "Slots not set")}>
-            <Link href={`/venue/slots?m=${night.slice(0, 7)}&d=${night}`} className="font-semibold text-brand">
-              {t("ตั้งที่ว่าง →", "Set slots →")}
-            </Link>
-          </Empty>
-        ) : (
-          <Empty title={t("กำลังคัดรายชื่อ", "Being curated")}>
-            {t(`Full House กำลังทำลิสต์ให้คุณ · เปิดรับ ${row?.openSlots} ที่`, `Full House is building your list · ${row?.openSlots} open slots`)}
-          </Empty>
-        )}
+        {/* same column as the shortlist board, so the date strip keeps its size night to night */}
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
+          <div className="flex min-w-0 flex-col gap-4">
+            <PageHeader
+              kicker={t("ชอร์ตลิสต์ · คัดโดย FULL HOUSE", "SHORTLIST · CURATED BY FULL HOUSE")}
+              title={titleDow}
+              count={titleRest}
+            />
+            <NightChips chips={chips} />
+            {row?.closed ? (
+              <Empty title={t("ปิดคืนนี้", "Closed this night")} />
+            ) : notSet ? (
+              <Empty title={t("ยังไม่ได้ตั้งที่ว่าง", "Slots not set")}>
+                <Link href={`/venue/slots?m=${night.slice(0, 7)}&d=${night}`} className="font-semibold text-brand">
+                  {t("ตั้งที่ว่าง →", "Set slots →")}
+                </Link>
+              </Empty>
+            ) : (
+              <Empty title={t("กำลังคัดรายชื่อ", "Being curated")}>
+                {t(`Full House กำลังทำลิสต์ให้คุณ · เปิดรับ ${row?.openSlots} ที่`, `Full House is building your list · ${row?.openSlots} open slots`)}
+              </Empty>
+            )}
+          </div>
+        </div>
       </Page>
     );
   }
