@@ -15,11 +15,17 @@ export default async function MobilePayRun() {
     return { rows, kicker: await payRunKicker(tx, rows) };
   });
   return (
-    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-3 px-4 pb-6 pt-4">
-      <a href="/admin/m/more" className="font-mono text-[11px] font-semibold text-muted">
-        ← MONEY
-      </a>
-      <PayRun rows={rows} kicker={kicker} today={bkkToday()} compact />
+    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-3 px-4 pb-6 pt-3">
+      <PayRun
+        rows={rows}
+        kicker={
+          <>
+            <a href="/admin/m/more">← MONEY</a> · {kicker}
+          </>
+        }
+        today={bkkToday()}
+        compact
+      />
       <a href="/admin/money/payrun" className="text-center font-mono text-[11px] font-semibold text-muted">
         DESKTOP PAY RUN →
       </a>

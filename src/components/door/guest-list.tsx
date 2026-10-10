@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Photo, Segments } from "@/components/ui";
 import { Sheet } from "@/components/ui/client";
+import { PageHeader } from "@/components/shell/page-header";
 import { useLang, useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
 import { fmtNight } from "@/lib/time";
@@ -177,29 +178,27 @@ export function GuestList({ guests, night, userName }: { guests: DoorGuest[]; ni
     <div className="xl:grid xl:min-h-dvh xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0">
         {/* header */}
-        <div className="flex flex-col gap-3 border-b border-line px-4 pb-3.5 pt-2 lg:gap-4 lg:border-b-0 lg:px-8 lg:pt-7">
+        <div className="flex flex-col gap-3 border-b border-line px-4 pb-3.5 pt-3 lg:gap-4 lg:border-b-0 lg:px-8 lg:pt-7">
           <div className="flex items-center justify-between lg:hidden">
             <span className="bg-ink px-2 py-1 font-mono text-[11px] font-semibold text-white">{night.venueName.toUpperCase()} · DOOR</span>
             <span className="font-mono text-[11px] font-medium text-muted">{userName.toUpperCase()}</span>
           </div>
-          <div className="flex items-end justify-between gap-3">
-            <div className="min-w-0">
-              <div className="label" style={{ fontSize: 11 }}>
-                {kicker}
+          <PageHeader
+            kicker={kicker}
+            title={t("คืนนี้", "TONIGHT")}
+            right={
+              <div className="text-right">
+                <div className="label" style={{ fontSize: 10 }}>
+                  {t("ข้างใน", "INSIDE")}
+                </div>
+                <div className="display mt-1 text-[64px] leading-none lg:text-[72px]">
+                  {inside}
+                  <span className="text-brand">/</span>
+                  {total}
+                </div>
               </div>
-              <div className="display text-[44px] leading-none lg:text-[56px]">{t("คืนนี้", "TONIGHT")}</div>
-            </div>
-            <div className="text-right">
-              <div className="label" style={{ fontSize: 10 }}>
-                {t("ข้างใน", "INSIDE")}
-              </div>
-              <div className="display mt-1 text-[64px] leading-none lg:text-[72px]">
-                {inside}
-                <span className="text-brand">/</span>
-                {total}
-              </div>
-            </div>
-          </div>
+            }
+          />
           <Segments colors={guests.map((g) => STATE_SEG[g.state])} height={6} className="lg:hidden" />
           <Segments colors={guests.map((g) => STATE_SEG[g.state])} height={8} className="hidden lg:flex" />
           {night.locked && (

@@ -9,6 +9,7 @@ import { businessNight, fmtNight } from "@/lib/time";
 import { baht } from "@/lib/money";
 import { OfferActions } from "@/components/kol/offer-actions";
 import { BottomBar } from "@/components/kol/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { cn } from "@/lib/cn";
 
 export const metadata = { title: "Night brief" };
@@ -83,12 +84,16 @@ export default async function BriefPage({ params }: { params: Promise<{ id: stri
   const live = r.status === "requested" || r.status === "confirmed";
   return (
     <div className="pb-32">
-      <div className="flex flex-col gap-2.5 bg-brand px-4 pb-[18px] pt-6 text-white">
-        <Link href="/kol" className="font-mono text-[11px] font-medium">
-          ← {when} · {fmtNight(r.night, lang)} · {statusLabel[r.status] ?? r.status}
-        </Link>
-        <span className="display break-words text-[68px] leading-[0.9]">{r.venue}</span>
-        <span className="text-[14px]">{r.address || r.area || ""}</span>
+      <div className="bg-brand px-4 pb-[18px] pt-4 text-white">
+        <PageHeader
+          kicker={
+            <Link href="/kol" className="text-white">
+              ← {when} · {fmtNight(r.night, lang)} · {statusLabel[r.status] ?? r.status}
+            </Link>
+          }
+          title={<span className="break-words">{r.venue}</span>}
+          sub={(r.address || r.area) && <span className="text-[14px] text-white">{r.address || r.area}</span>}
+        />
       </div>
       {r.mapsUrl ? (
         <a href={r.mapsUrl} target="_blank" rel="noreferrer" className="stripes flex h-[150px] items-end justify-between px-4 py-2.5">

@@ -4,6 +4,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { users, venues } from "@/db/schema";
 import { withSystem } from "@/db";
 import { Facts } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { LangToggle } from "@/components/ui/client";
 import { getT } from "@/lib/i18n/server";
 import { requireUser } from "@/server/auth";
@@ -43,7 +44,7 @@ export default async function DoorAccount() {
 
   return (
     <div className="mx-auto flex w-full max-w-[640px] flex-col gap-3.5 px-4 pb-8 pt-3 lg:mx-0 lg:gap-5 lg:px-8 lg:pt-7">
-      <div className="display text-[44px] leading-none">{t("บัญชี", "ACCOUNT")}</div>
+      <PageHeader title={t("บัญชี", "ACCOUNT")} />
       <div className="flex items-center gap-3 border border-line bg-white p-4">
         <div className="display flex h-12 w-12 shrink-0 items-center justify-center bg-ink text-[24px] text-white">{u.name.slice(0, 1)}</div>
         <div className="min-w-0">

@@ -4,6 +4,7 @@ import { signOut } from "@/server/actions/auth";
 import { RoleSwitch } from "@/components/admin/role-switch";
 import { LinkGroup, Screen } from "@/components/admin/mobile/ui";
 import { LangToggle } from "@/components/ui/client";
+import { PageHeader } from "@/components/shell/page-header";
 
 export const metadata = { title: "More" };
 
@@ -34,10 +35,7 @@ export default async function MorePage() {
 
   return (
     <Screen>
-      <div className="mt-1 flex items-end justify-between">
-        <h1 className="display text-[48px]">More</h1>
-        <LangToggle />
-      </div>
+      <PageHeader title="More" right={<LangToggle />} />
 
       <LinkGroup
         title="People + venues"

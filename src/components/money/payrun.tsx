@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { baht, toSatang, fromSatang } from "@/lib/money";
 import { fmtNight } from "@/lib/time";
 import { Badge, Field, Input, Label, Notice, buttonClass, type Tone } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { Sheet, SubmitButton } from "@/components/ui/client";
 import { holdPayoutAction, markPaidAction, releasePayoutAction } from "@/server/actions/money";
 import type { PayRunRow } from "@/server/domain/payouts";
@@ -45,7 +46,7 @@ function transferFor(rows: PayRunRow[]) {
   return t;
 }
 
-export function PayRun({ rows, compact = false, kicker, today }: { rows: PayRunRow[]; compact?: boolean; kicker?: string; today: string }) {
+export function PayRun({ rows, compact = false, kicker, today }: { rows: PayRunRow[]; compact?: boolean; kicker?: React.ReactNode; today: string }) {
   const ready = rows.filter(isReady);
   // due today or earlier are ticked by default
   const [sel, setSel] = useState<Set<string>>(() => new Set(ready.filter((r) => r.payBy <= today).map((r) => r.id)));
@@ -90,18 +91,9 @@ export function PayRun({ rows, compact = false, kicker, today }: { rows: PayRunR
   return (
     <div className="flex flex-col gap-4 lg:gap-[18px]">
       {!compact ? (
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            {kicker && <Label size={12}>{kicker}</Label>}
-            <div className="display text-[56px] leading-none">PAY RUN</div>
-          </div>
-          {actions}
-        </div>
+        <PageHeader kicker={kicker} title="PAY RUN" right={actions} />
       ) : (
-        <div>
-          {kicker && <Label size={11}>{kicker}</Label>}
-          <div className="display text-[48px] leading-none">PAY RUN</div>
-        </div>
+        <PageHeader kicker={kicker} title="PAY RUN" />
       )}
       <div className={cn("grid gap-px border border-line bg-line", compact ? "grid-cols-2" : "grid-cols-4")}>
         {stats.map((s) => (

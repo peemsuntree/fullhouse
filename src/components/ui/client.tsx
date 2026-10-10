@@ -248,3 +248,65 @@ export function Tabs<T extends string>({
     </div>
   );
 }
+
+/**
+ * Right-hand drawer over the page (desktop editing panels). Full-screen sheet on
+ * phone. Closes on ✕, Esc and a click on the backdrop.
+ */
+export function Drawer({
+  open,
+  onClose,
+  title,
+  actions,
+  children,
+  width = 520,
+  bare,
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** no header bar — the content has its own title and close */
+  bare?: boolean;
+  /** small mono label in the drawer header */
+  title?: React.ReactNode;
+  /** right side of the drawer header (e.g. HISTORY link) */
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+  width?: number;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", k);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", k);
+      document.body.style.overflow = prev;
+    };
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end bg-[rgba(20,17,17,.35)]" onClick={onClose}>
+      <aside
+        role="dialog"
+        aria-modal="true"
+        className="flex h-full w-full flex-col border-l-4 border-ink bg-white shadow-[0_0_60px_rgba(20,17,17,.25)]"
+        style={{ maxWidth: width }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {!bare && (
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+            <span className="label">{title}</span>
+            <div className="flex items-center gap-3">
+              {actions}
+              <button type="button" onClick={onClose} className="p-1 text-[20px] leading-none" aria-label="Close">
+                ✕
+              </button>
+            </div>
+          </div>
+        )}
+        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+      </aside>
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { PageHeader } from "@/components/shell/page-header";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/client";
 import { changeTeamRole, inviteTeamMember, removeTeamMember, revokeInvite } from "@/server/actions/venue";
@@ -82,7 +83,7 @@ export function TeamManager({ members, canManage }: { members: TeamMember[]; can
   return (
     <div className="grid gap-3.5 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-6">
       <div className="flex flex-col gap-3.5 lg:gap-[18px]">
-        <div className="display text-[44px] leading-none lg:text-[56px]">{t("ทีมของคุณ", "YOUR TEAM")}</div>
+        <PageHeader title={t("ทีมของคุณ", "YOUR TEAM")} />
         <div className="border border-line bg-white">
           {members.map((m) => (
             <div

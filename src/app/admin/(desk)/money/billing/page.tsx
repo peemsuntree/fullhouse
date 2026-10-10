@@ -3,6 +3,7 @@ import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { invoiceLines as invoiceLinesT, venues } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { CompanyChip, MONO, Pill, creditChip } from "@/components/money/bits";
 import { BillingActions } from "@/components/money/billing-actions";
 import { requireUser, withAuth } from "@/server/auth";
@@ -89,13 +90,11 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const modeLabel = (m: string) => (m === "after_week" ? "after the week" : m === "per_night" ? "per night" : "prepaid weekly budget");
   return (
     <Page>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="display text-[56px] leading-none">BILLING</div>
-          <div className="text-[14px] text-muted">Venue charged the sum of venue prices on Attended bookings. No fee on top, no-shows never charged.</div>
-        </div>
-        <CompanyChip s={s ?? {}} />
-      </div>
+      <PageHeader
+        title="BILLING"
+        sub="Venue charged the sum of venue prices on Attended bookings. No fee on top, no-shows never charged."
+        right={<CompanyChip s={s ?? {}} />}
+      />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="overflow-x-auto border border-line bg-white">
           <div className="min-w-[640px]">

@@ -5,6 +5,7 @@ import { withAuth } from "@/server/auth";
 import { fileUrl } from "@/server/files";
 import { Badge, Empty, Label, Photo } from "@/components/ui";
 import { Screen } from "@/components/admin/mobile/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { followersShort } from "@/lib/money";
 import { businessNight } from "@/lib/time";
 
@@ -62,7 +63,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
 
   return (
     <Screen>
-      <h1 className="display mt-1 text-[48px]">People</h1>
+      <PageHeader title="People" />
       <form action="/admin/m/people" className="flex gap-2">
         <input
           name="q"

@@ -19,7 +19,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
   const roles = [
     [t("ร้าน", "VENUE"), t("เจ้าของ · ผู้จัดการ", "owner · manager"), "Slots, shortlists, invoices"],
     [t("หน้าประตู", "DOOR"), t("รายชื่อคืนนี้", "tonight's list"), "Tonight's guest list"],
-    ["KOL · F&F", t("งาน + รายได้", "jobs + pay"), "Jobs, briefs, pay"],
+    ["KOL · F&F", t("งาน + Income", "jobs + income"), "Jobs, briefs, pay"],
   ];
   const buttons = (
     <>

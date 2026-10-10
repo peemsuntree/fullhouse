@@ -8,7 +8,7 @@ import { getT } from "@/lib/i18n/server";
 import { addDays, bkkToday, dow, dowLabel, weekOf } from "@/lib/time";
 import { JobsTabs } from "@/components/kol/jobs-tabs";
 import { OpenNights, type OpenNight } from "@/components/kol/open-nights";
-import { Kicker } from "@/components/kol/ui";
+import { PageHeader } from "@/components/shell/page-header";
 
 export const metadata = { title: "Open nights" };
 
@@ -100,21 +100,13 @@ export default async function NightsPage() {
       };
     });
   const areas = [...new Set(list.map((n) => n.area).filter(Boolean))].sort();
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i)).map((date) => ({ date, dow: dowLabel(dow(date), lang), day: Number(date.slice(8, 10)) }));
 
   return (
     <div className="flex flex-col gap-3 px-4 pt-4">
+      <PageHeader kicker={t("ร้านที่เปิดรับ · 7 วันข้างหน้า", "VENUES TAKING APPLICATIONS · NEXT 7 DAYS")} title="OPEN NIGHTS" />
       <JobsTabs active="nights" />
-      <div>
-        <Kicker>{t("ร้านที่เปิดรับ · 7 วันข้างหน้า", "VENUES TAKING APPLICATIONS · NEXT 7 DAYS")}</Kicker>
-        <div className="display text-[48px] leading-[1.1]">OPEN NIGHTS</div>
-      </div>
-      <div className="text-[13px] leading-normal text-muted">
-        {t(
-          "เลือกคืนที่อยากไป → PIC ตรวจก่อน → ร้านเห็นคุณใน shortlist · สมัครได้หลายร้านต่อคืน แต่ได้ไปร้านเดียว",
-          "Pick the nights you'd like → your PIC checks first → the venue sees you on its shortlist · apply to several venues a night, you'll go to one",
-        )}
-      </div>
-      <OpenNights nights={list} areas={areas} canApply={d.onboarding === "complete"} />
+      <OpenNights nights={list} days={days} areas={areas} canApply={d.onboarding === "complete"} />
     </div>
   );
 }

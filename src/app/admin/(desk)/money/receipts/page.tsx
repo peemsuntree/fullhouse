@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { MONO, Panel, Pill, Tile, Tiles, creditChip } from "@/components/money/bits";
 import { CertActions, ReceiptForm } from "@/components/money/receipt-form";
 import { RefundAction } from "@/components/money/venue-credits";
@@ -35,7 +36,7 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
   const worst = [...overdue].sort((a, b) => b.overdueDays - a.overdueDays)[0];
   return (
     <Page>
-      <div className="display text-[56px] leading-none">PAYMENTS RECEIVED</div>
+      <PageHeader title="PAYMENTS RECEIVED" />
       <Tiles cols={3}>
         <Tile l="OPEN · EXPECTED" v={baht(fromSatang(expected))} sub={`${rows.length} invoice${rows.length === 1 ? "" : "s"}, after venue WHT`} />
         <Tile

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { withAuth } from "@/server/auth";
 import { founderInbox, type InboxDispute } from "@/server/queries/inbox";
 import { Empty } from "@/components/ui";
-import { BackLink, Screen } from "@/components/admin/mobile/ui";
+import { Screen } from "@/components/admin/mobile/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { markLabel } from "@/components/admin/mobile/format";
 import { baht } from "@/lib/money";
 import { fmtNight } from "@/lib/time";
@@ -15,10 +16,7 @@ export default async function DisputesPage() {
   const disputes = items.filter((i): i is InboxDispute => i.kind === "dispute");
   return (
     <Screen>
-      <BackLink href="/admin/m/inbox">INBOX</BackLink>
-      <h1 className="display text-[44px]">
-        Disputes {disputes.length > 0 && <span className="text-brand">{disputes.length}</span>}
-      </h1>
+      <PageHeader kicker={<Link href="/admin/m/inbox">← INBOX</Link>} title="Disputes" count={disputes.length > 0 ? disputes.length : undefined} />
       {disputes.length === 0 ? (
         <Empty title="No disputes" />
       ) : (

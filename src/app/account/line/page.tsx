@@ -8,7 +8,8 @@ import { lineConfig, linkCodeFor, unlinkLine } from "@/server/line";
 import { getT } from "@/lib/i18n/server";
 import { LangProvider } from "@/lib/i18n/client";
 import { fmtTime } from "@/lib/time";
-import { Badge, Display, Label } from "@/components/ui";
+import { Badge, Label } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { AutoRefresh } from "./refresh";
 
 export const metadata = { title: "LINE" };
@@ -31,14 +32,12 @@ export default async function LinePage() {
 
   return (
     <LangProvider lang={lang}>
-      <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col gap-4 bg-paper px-4 pb-10 pt-5">
-        <Link href={homeFor(u)} className="label">
-          ← {t("กลับ", "BACK")}
-        </Link>
-        <div className="flex items-end justify-between">
-          <Display size={52}>LINE</Display>
-          {linked ? <Badge tone="okSoft">{t("เชื่อมแล้ว ✓", "LINKED ✓")}</Badge> : <Badge tone="neutral">{t("ยังไม่เชื่อม", "NOT LINKED")}</Badge>}
-        </div>
+      <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col gap-4 bg-paper px-4 pb-10 pt-3 lg:pt-7">
+        <PageHeader
+          kicker={<Link href={homeFor(u)}>← {t("กลับ", "BACK")}</Link>}
+          title="LINE"
+          right={linked ? <Badge tone="okSoft">{t("เชื่อมแล้ว ✓", "LINKED ✓")}</Badge> : <Badge tone="neutral">{t("ยังไม่เชื่อม", "NOT LINKED")}</Badge>}
+        />
 
         {linked ? (
           <form action={unlink}>

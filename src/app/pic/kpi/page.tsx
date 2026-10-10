@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { Page } from "@/components/shell/app-shell";
-import { Display, Label } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { getT } from "@/lib/i18n/server";
 import { addDays, businessNight, dowLabel, dow, monthLabel, monthOf, weekOf, type ISODate } from "@/lib/time";
 import { baht, num } from "@/lib/money";
@@ -126,21 +126,20 @@ export default async function KpiPage(props: PageProps<"/pic/kpi">) {
 
   return (
     <Page>
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <Label className="hidden lg:block">
+      <PageHeader
+        kicker={
+          <>
             {rangeLabel} · {t(`${venueCount} ร้าน`, `${venueCount} venues`)}
-          </Label>
-          <Display as="h1" className="text-[52px] lg:text-[56px]">
-            MY KPI
-          </Display>
-        </div>
-        <div className="lg:hidden">{toggle(false)}</div>
-        <div className="hidden lg:block">{toggle(true)}</div>
-      </div>
-      <Label className="lg:hidden">
-        {rangeLabel} · {t(`${venueCount} ร้าน`, `${venueCount} venues`)}
-      </Label>
+          </>
+        }
+        title="MY KPI"
+        right={
+          <>
+            <div className="lg:hidden">{toggle(false)}</div>
+            <div className="hidden lg:block">{toggle(true)}</div>
+          </>
+        }
+      />
 
       <div className="grid grid-cols-3 gap-px border border-line bg-line lg:grid-cols-[1.4fr_repeat(3,minmax(0,1fr))]">
         <div className="col-span-3 flex flex-col gap-1.5 bg-brand p-4 text-white lg:col-span-1 lg:p-[18px]">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Page } from "@/components/shell/app-shell";
-import { Display } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { WalkInPanel } from "@/components/pic/walk-in-panel";
 import { getT } from "@/lib/i18n/server";
 import { fmtNight } from "@/lib/time";
@@ -15,12 +15,14 @@ export default async function WalkInPage(props: PageProps<"/pic/check-in/[venueN
   const { night } = await loadCheckIn(venueNightId);
   return (
     <Page className="max-w-[560px]">
-      <Link href={`/pic/check-in/${night.id}`} className="label">
-        ✕ {t("ปิด", "CLOSE")} · {night.venueName} · {fmtNight(night.night, lang)}
-      </Link>
-      <Display as="h1" size={44}>
-        ADD WALK-IN
-      </Display>
+      <PageHeader
+        kicker={
+          <Link href={`/pic/check-in/${night.id}`}>
+            ✕ {t("ปิด", "CLOSE")} · {night.venueName} · {fmtNight(night.night, lang)}
+          </Link>
+        }
+        title="ADD WALK-IN"
+      />
       <WalkInPanel
         venueNightId={night.id}
         slotsLeft={night.openSlots === null ? null : night.openSlots - night.used}

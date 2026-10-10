@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { Badge, Notice } from "@/components/ui";
 import { EditPersonButton, ProfilePhotos } from "@/components/admin/people/profile-client";
 import { ReasonAction } from "@/components/admin/people/reason-action";
@@ -97,12 +98,40 @@ export default async function PersonPage(props: PageProps<"/admin/people/[id]">)
 
   return (
     <Page>
+      <PageHeader
+        kicker={
+          <Link href="/admin/people" className="hover:text-ink">
+            ← ROSTER
+          </Link>
+        }
+        title={person.nickname}
+        sub={
+          <span className="font-mono font-medium">
+            <a href={`https://instagram.com/${person.igHandle}`} target="_blank" rel="noreferrer" className="hover:text-brand">
+              @{person.igHandle}
+            </a>
+            {[person.type, person.subtype].filter(Boolean).length ? ` · ${[person.type, person.subtype].filter(Boolean).join(" · ")}` : ""}
+            {person.followers !== null ? ` · ${followersShort(person.followers)}` : ""}
+            {person.followersCheckedAt ? ` (checked ${shortDate(person.followersCheckedAt)})` : ""}
+          </span>
+        }
+        right={
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={STATUS_TONE[person.status]} className="px-2.5 py-[5px]">
+              {STATUS_LABEL[person.status].toUpperCase()}
+            </Badge>
+            {LIST_ORDER.filter((l) => person.lists.includes(l)).map((l) => (
+              <Badge key={l} tone="outline" className="px-2.5 py-[5px]">
+                {LIST_LABEL[l].toUpperCase()}
+              </Badge>
+            ))}
+            <EditPersonButton id={person.id} initial={edit} pics={p.pics} types={p.types} />
+          </div>
+        }
+      />
       <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">
         {/* left column */}
         <div className="flex flex-col gap-3.5">
-          <Link href="/admin/people" className="font-mono text-[12px] font-medium text-muted hover:text-ink">
-            ← ROSTER
-          </Link>
           <div className="max-w-[320px] max-lg:max-w-[260px]">
             <ProfilePhotos photos={p.photos} dim={blacklisted} />
           </div>
@@ -137,31 +166,6 @@ export default async function PersonPage(props: PageProps<"/admin/people/[id]">)
               <b>Blacklisted</b> {person.blacklistedAt ? `· ${fmtStamp(person.blacklistedAt, false)}` : ""} {p.blacklistedByName ? `· by ${p.blacklistedByName}` : ""} — {person.blacklistReason ?? "no reason recorded"}
             </Notice>
           )}
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="min-w-0">
-              <h1 className="display text-[52px] uppercase leading-[0.95] lg:text-[72px]">{person.nickname}</h1>
-              <div className="font-mono text-[13px] font-medium text-muted">
-                <a href={`https://instagram.com/${person.igHandle}`} target="_blank" rel="noreferrer" className="hover:text-brand">
-                  @{person.igHandle}
-                </a>
-                {[person.type, person.subtype].filter(Boolean).length ? ` · ${[person.type, person.subtype].filter(Boolean).join(" · ")}` : ""}
-                {person.followers !== null ? ` · ${followersShort(person.followers)}` : ""}
-                {person.followersCheckedAt ? ` (checked ${shortDate(person.followersCheckedAt)})` : ""}
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={STATUS_TONE[person.status]} className="px-2.5 py-[5px]">
-                {STATUS_LABEL[person.status].toUpperCase()}
-              </Badge>
-              {LIST_ORDER.filter((l) => person.lists.includes(l)).map((l) => (
-                <Badge key={l} tone="outline" className="px-2.5 py-[5px]">
-                  {LIST_LABEL[l].toUpperCase()}
-                </Badge>
-              ))}
-              <EditPersonButton id={person.id} initial={edit} pics={p.pics} types={p.types} />
-            </div>
-          </div>
-
           <div className="flex overflow-x-auto border-b-2 border-ink">
             {TABS.map(([t, l]) => (
               <Link

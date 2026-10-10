@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 const TABS = [
   { href: "/kol", en: "HOME", th: "หน้าแรก", match: (p: string) => p === "/kol" },
   { href: "/kol/nights", en: "JOBS", th: "งาน", match: (p: string) => /^\/kol\/(nights|content|bookings)/.test(p) },
-  { href: "/kol/earnings", en: "PAY", th: "รายได้", match: (p: string) => /^\/kol\/(earnings|certificates)/.test(p) },
+  { href: "/kol/earnings", en: "PAY", th: "Income", match: (p: string) => /^\/kol\/(earnings|certificates)/.test(p) },
   { href: "/kol/profile", en: "ME", th: "โปรไฟล์", match: (p: string) => p.startsWith("/kol/profile") },
 ];
 

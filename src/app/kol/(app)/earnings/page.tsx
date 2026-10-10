@@ -7,6 +7,7 @@ import { addDays, bkkToday, businessNight, fmtNight, monthLabel, monthOf } from 
 import { add, baht, num } from "@/lib/money";
 import { kolWht } from "@/lib/tax";
 import { Pill, SectionTitle } from "@/components/kol/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { blockReasonText, missingText } from "../../_lib/data";
 
 export const metadata = { title: "Earnings" };
@@ -108,12 +109,14 @@ export default async function EarningsPage() {
 
   return (
     <div className="flex flex-col gap-3.5 px-4 pt-4">
-      <div className="flex items-end justify-between">
-        <div className="display text-[48px] leading-none">{t("รายได้", "EARNINGS")}</div>
-        <Link href="/kol/certificates" className="pb-1 font-mono text-[11px] font-semibold text-brand">
-          50 ทวิ →
-        </Link>
-      </div>
+      <PageHeader
+        title={t("INCOME", "INCOME")}
+        right={
+          <Link href="/kol/certificates" className="font-mono text-[11px] font-semibold text-brand">
+            50 ทวิ →
+          </Link>
+        }
+      />
       <div className="flex flex-col gap-1.5 bg-brand p-4 text-white">
         <span className="font-mono text-[10px] font-medium">
           {monthLabel(m, lang)} {y} · {t("รับสุทธิ", "NET")}

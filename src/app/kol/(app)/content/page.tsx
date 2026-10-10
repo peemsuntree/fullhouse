@@ -5,7 +5,8 @@ import { getT } from "@/lib/i18n/server";
 import { addDays, businessNight, fmtNight } from "@/lib/time";
 import { JobsTabs } from "@/components/kol/jobs-tabs";
 import { ContentCard } from "@/components/kol/content-card";
-import { Kicker, SectionTitle } from "@/components/kol/ui";
+import { SectionTitle } from "@/components/kol/ui";
+import { PageHeader } from "@/components/shell/page-header";
 
 export const metadata = { title: "Content" };
 
@@ -44,11 +45,8 @@ export default async function ContentPage() {
 
   return (
     <div className="flex flex-col gap-3.5 px-4 pt-4">
+      <PageHeader kicker={t("ส่งลิงก์โพสต์ให้ร้าน", "SEND YOUR POST LINKS TO THE VENUE")} title="CONTENT" />
       <JobsTabs active="content" badge={missing.length} />
-      <div>
-        <Kicker>{t("ส่งลิงก์โพสต์ให้ร้าน", "SEND YOUR POST LINKS TO THE VENUE")}</Kicker>
-        <div className="display text-[48px] leading-none">CONTENT</div>
-      </div>
       {missing.length === 0 ? (
         <div className="border-[1.5px] border-dashed border-edge p-4 text-[13px] text-muted">{t("ส่งครบแล้ว", "All sent")}</div>
       ) : (

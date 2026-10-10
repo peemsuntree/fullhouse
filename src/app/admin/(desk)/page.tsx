@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Page } from "@/components/shell/app-shell";
-import { Label } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { CashNote, KpiRow, MarginBars, NeedsList, TonightTable, VatCard } from "@/components/admin/dashboard/dashboard";
 import { requireUser } from "@/server/auth";
 import { dashboardData } from "@/server/queries/founder";
@@ -13,17 +13,19 @@ export default async function DashboardPage() {
   const d = await dashboardData();
   return (
     <Page>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <Label size={12}>
+      <PageHeader
+        kicker={
+          <>
             {fmtNight(d.today, "en", { year: true }).toUpperCase()} · {d.nowLabel} BANGKOK
-          </Label>
-          <h1 className="display text-[44px] leading-none lg:text-[56px]">TONIGHT</h1>
-        </div>
-        <span className="flex h-10 items-center border border-edge bg-white px-3.5 text-[13px] font-semibold">
-          Week {fmtNight(d.week.start, "en", { dow: false })} – {fmtNight(d.week.end, "en", { dow: false })}
-        </span>
-      </div>
+          </>
+        }
+        title="TONIGHT"
+        right={
+          <span className="flex h-10 items-center border border-edge bg-white px-3.5 text-[13px] font-semibold">
+            Week {fmtNight(d.week.start, "en", { dow: false })} – {fmtNight(d.week.end, "en", { dow: false })}
+          </span>
+        }
+      />
       <KpiRow d={d} />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">

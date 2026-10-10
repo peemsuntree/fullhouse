@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Photo } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/client";
 import { saveRatings } from "@/server/actions/venue";
@@ -71,22 +72,26 @@ export function RateNight({ rows, kicker, chips }: { rows: RateRow[]; kicker: st
 
   return (
     <div className="flex flex-col gap-3.5 lg:gap-[18px]">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <div className="label">
+      <PageHeader
+        kicker={
+          <>
             {kicker}
             <span className="hidden lg:inline"> · {t("KOL ไม่เห็นคะแนนรายคน", "KOLS NEVER SEE INDIVIDUAL RATINGS")}</span>
-          </div>
-          <div className="display text-[44px] leading-none lg:text-[56px]">{t("ให้คะแนนคืนนี้", "RATE THE NIGHT")}</div>
-          <div className="mt-1 text-[13px] text-muted lg:hidden">
+          </>
+        }
+        title={t("ให้คะแนนคืนนี้", "RATE THE NIGHT")}
+        sub={
+          <span className="lg:hidden">
             {t("ช่วยให้ Full House เลือกคนได้ดีขึ้น KOL ไม่เห็นคะแนนรายคน", "Helps Full House pick better for you. KOLs never see individual ratings.")}
+          </span>
+        }
+        right={
+          <div className="flex flex-col items-end gap-2">
+            {chips}
+            <div className="hidden lg:block">{saveBtn("h-[52px] px-6 text-[20px]")}</div>
           </div>
-        </div>
-        <div className="flex flex-col items-end gap-2">
-          {chips}
-          <div className="hidden lg:block">{saveBtn("h-[52px] px-6 text-[20px]")}</div>
-        </div>
-      </div>
+        }
+      />
       {msg && <div className={cn("px-3 py-2 text-[13px] font-semibold", msg.ok ? "bg-ok-soft text-ok-ink" : "bg-brand-soft text-brand")}>{msg.text}</div>}
 
       {/* phone */}

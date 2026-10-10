@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { Badge, Photo } from "@/components/ui";
 import { BlacklistSomeone, HeldActions } from "@/components/admin/blacklist/blacklist-client";
 import { ReasonAction } from "@/components/admin/people/reason-action";
@@ -21,15 +22,12 @@ export default async function BlacklistPage() {
   const d = await blacklistData();
   return (
     <Page>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="display text-[44px] leading-none lg:text-[56px]">
-            BLACKLIST <span className="text-brand">{d.people.length}</span>
-          </h1>
-          <p className="text-[14px] text-muted">Blocked at every venue. Venues and PICs see “Not allowed” — never the reason.</p>
-        </div>
-        <BlacklistSomeone />
-      </div>
+      <PageHeader
+        title="BLACKLIST"
+        count={d.people.length}
+        sub="Blocked at every venue. Venues and PICs see “Not allowed” — never the reason."
+        right={<BlacklistSomeone />}
+      />
 
       <div className="overflow-x-auto border border-line bg-white">
         <div className="min-w-[980px]">

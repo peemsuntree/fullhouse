@@ -3,6 +3,7 @@ import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { settings } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { requireUser, withAuth } from "@/server/auth";
 import { cashGap, pnlRows, pnlYear } from "@/server/domain/tax-filing";
 import { baht, bahtShort, fromSatang } from "@/lib/money";
@@ -37,27 +38,29 @@ export default async function PnlPage({ searchParams }: { searchParams: Promise<
   const fmt = (v: number) => (v === 0 ? "—" : baht(fromSatang(v)));
   return (
     <Page>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="display text-[56px] leading-none">P&amp;L AND CASH</div>
-        <div className="flex flex-wrap gap-2">
-          <div className="inline-flex items-center border-[1.5px] border-ink bg-white">
-            <Link href={q({ year: year - 1 })} className="px-3 py-2.5 font-mono text-[12px] font-semibold">‹</Link>
-            <span className="font-mono text-[12px] font-semibold">{year}</span>
-            <Link href={q({ year: year + 1 })} className="px-3 py-2.5 font-mono text-[12px] font-semibold">›</Link>
+      <PageHeader
+        title="P&L AND CASH"
+        right={
+          <div className="flex flex-wrap gap-2">
+            <div className="inline-flex items-center border-[1.5px] border-ink bg-white">
+              <Link href={q({ year: year - 1 })} className="px-3 py-2.5 font-mono text-[12px] font-semibold">‹</Link>
+              <span className="font-mono text-[12px] font-semibold">{year}</span>
+              <Link href={q({ year: year + 1 })} className="px-3 py-2.5 font-mono text-[12px] font-semibold">›</Link>
+            </div>
+            <div className="grid grid-cols-2 border-[1.5px] border-ink">
+              <Link href={q({ view: "pl" })} className={cn("flex h-11 items-center px-4 text-[13px] font-semibold", view === "pl" ? "bg-ink text-white" : "bg-white")}>
+                P&amp;L (accrual)
+              </Link>
+              <Link href={q({ view: "cash" })} className={cn("flex h-11 items-center px-4 text-[13px] font-semibold", view === "cash" ? "bg-ink text-white" : "bg-white")}>
+                Cash view
+              </Link>
+            </div>
+            <a href={`/admin/money/pnl/export?view=${view}&year=${year}`} className="flex h-11 items-center border-[1.5px] border-ink bg-white px-4 text-[13px] font-semibold">
+              Export
+            </a>
           </div>
-          <div className="grid grid-cols-2 border-[1.5px] border-ink">
-            <Link href={q({ view: "pl" })} className={cn("flex h-11 items-center px-4 text-[13px] font-semibold", view === "pl" ? "bg-ink text-white" : "bg-white")}>
-              P&amp;L (accrual)
-            </Link>
-            <Link href={q({ view: "cash" })} className={cn("flex h-11 items-center px-4 text-[13px] font-semibold", view === "cash" ? "bg-ink text-white" : "bg-white")}>
-              Cash view
-            </Link>
-          </div>
-          <a href={`/admin/money/pnl/export?view=${view}&year=${year}`} className="flex h-11 items-center border-[1.5px] border-ink bg-white px-4 text-[13px] font-semibold">
-            Export
-          </a>
-        </div>
-      </div>
+        }
+      />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="overflow-x-auto border border-line bg-white">
           <div style={{ minWidth: 180 + 90 * (list.length + 1) }}>

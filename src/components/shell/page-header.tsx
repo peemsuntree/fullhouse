@@ -26,7 +26,7 @@ export function PageHeader({
     <header className={cn("flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6", className)}>
       <div className="min-w-0">
         {/* the kicker line is always there so headlines line up page to page */}
-        <div className="label min-h-[15px] truncate">{kicker ?? " "}</div>
+        <div className="label min-h-[15px] lg:truncate">{kicker ?? " "}</div>
         <h1 className="display mt-1 text-[48px] leading-[0.95] lg:text-[56px]">
           {title}
           {count !== undefined && count !== null && <span className="text-brand"> {count}</span>}

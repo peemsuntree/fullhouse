@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Photo } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/client";
 import { doorCheckOut, doorMark, doorUndo } from "@/server/actions/venue";
@@ -99,15 +100,8 @@ export function DoorList({ rows, title, sub, total }: { rows: DoorRow[]; title: 
     <>
       {/* phone */}
       <div className="-mx-4 -mt-3 flex flex-col lg:hidden">
-        <div className="flex flex-col gap-3 border-b border-line px-4 pb-3.5 pt-2">
-          <div className="flex items-end justify-between">
-            <div>
-              <div className="label">{title}</div>
-              <div className="display text-[40px] leading-none">{t("คืนนี้", "TONIGHT")}</div>
-              <div className="text-[12px] text-muted">{sub}</div>
-            </div>
-            {counter}
-          </div>
+        <div className="flex flex-col gap-3 border-b border-line px-4 pb-3.5 pt-3">
+          <PageHeader kicker={title} title={t("คืนนี้", "TONIGHT")} sub={sub} right={counter} />
           {search}
         </div>
         {shown.map((r) => (
@@ -139,18 +133,16 @@ export function DoorList({ rows, title, sub, total }: { rows: DoorRow[]; title: 
 
       {/* desktop */}
       <div className="hidden flex-col gap-[18px] lg:flex">
-        <div className="flex items-end justify-between gap-5">
-          <div>
-            <div className="label">
-              {title} · {sub.toUpperCase()}
+        <PageHeader
+          kicker={`${title} · ${sub.toUpperCase()}`}
+          title={t("คืนนี้", "TONIGHT")}
+          right={
+            <div className="flex items-end gap-4">
+              {search}
+              {counter}
             </div>
-            <div className="display text-[56px] leading-none">{t("คืนนี้", "TONIGHT")}</div>
-          </div>
-          <div className="flex items-end gap-4">
-            {search}
-            {counter}
-          </div>
-        </div>
+          }
+        />
         <div className="border border-line bg-white">
           <div className="grid grid-cols-[60px_minmax(0,1fr)_90px_minmax(0,1fr)_80px_200px_320px] gap-4 border-b border-line px-[18px] py-2.5 font-mono text-[10.5px] font-medium text-muted">
             <span />

@@ -8,6 +8,7 @@ import { addDays, businessNight, dow, dowLabel, fmtNight, fmtTime } from "@/lib/
 import { baht } from "@/lib/money";
 import { LangToggle } from "@/components/ui/client";
 import { DateBlock, Kicker, KolTop, SectionTitle } from "@/components/kol/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { KolActionLink, OfferActions } from "@/components/kol/offer-actions";
 import { NoticeAccept } from "@/components/kol/notice";
 import { noticeState, timesLine } from "../_lib/data";
@@ -99,11 +100,18 @@ export default async function KolHome({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="flex flex-col gap-3.5 px-4 pt-4">
-      <KolTop right={<LangToggle />} />
-      <div>
-        <Kicker>{t("สวัสดี", "HELLO")}</Kicker>
-        <div className="display text-[56px] leading-none">{d.p.nickname}</div>
+      <div className="lg:hidden">
+        <KolTop right={<LangToggle />} />
       </div>
+      <PageHeader
+        kicker={t("สวัสดี", "HELLO")}
+        title={d.p.nickname}
+        right={
+          <div className="hidden lg:block">
+            <LangToggle />
+          </div>
+        }
+      />
 
       {welcome && onboardingDone && (
         <div className="bg-ok-soft px-3.5 py-3 text-[13px] text-ok-ink">

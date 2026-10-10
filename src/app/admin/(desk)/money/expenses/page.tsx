@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { and, desc, gte, isNull, lte } from "drizzle-orm";
 import { expenses, settings, EXPENSE_CATEGORIES } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { MonthNav, MONO } from "@/components/money/bits";
 import { AddExpense, ExpenseReceipt } from "@/components/money/expense-form";
 import { requireUser, withAuth } from "@/server/auth";
@@ -36,19 +37,21 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
   const [y, mm] = month.split("-").map(Number);
   return (
     <Page>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="display text-[56px] leading-none">EXPENSES</div>
-          <div className="font-mono text-[12px] font-medium text-muted">
+      <PageHeader
+        title="EXPENSES"
+        sub={
+          <span className="font-mono text-[12px] font-medium">
             {monthLabel(mm).toUpperCase()} {y} · {baht(fromSatang(total))} ·{" "}
             {vat ? "VAT ON CLAIMABLE TAX INVOICES EXCLUDED IN P&L" : "COUNTED IN FULL WHILE NOT VAT-REGISTERED"}
+          </span>
+        }
+        right={
+          <div className="flex items-center gap-2">
+            <MonthNav month={month} href={(x) => `/admin/money/expenses?month=${x}`} label={`${monthLabel(mm)} ${y}`.toUpperCase()} />
+            <AddExpense categories={EXPENSE_CATEGORIES} today={bkkToday()} />
           </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <MonthNav month={month} href={(x) => `/admin/money/expenses?month=${x}`} label={`${monthLabel(mm)} ${y}`.toUpperCase()} />
-          <AddExpense categories={EXPENSE_CATEGORIES} today={bkkToday()} />
-        </div>
-      </div>
+        }
+      />
       <div className="grid items-start gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
         <div className="flex flex-col gap-2.5 border border-line bg-white p-4">
           <span className="display text-[22px]">BY CATEGORY</span>

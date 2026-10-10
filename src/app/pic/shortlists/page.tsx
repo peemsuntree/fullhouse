@@ -2,7 +2,8 @@ import Link from "next/link";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { nightApplications } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
-import { Badge, Display, Empty, Label, type Tone } from "@/components/ui";
+import { Badge, Empty, type Tone } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { getT } from "@/lib/i18n/server";
 import { addDays, businessNight, fmtNight, hm } from "@/lib/time";
 import { withAuth } from "@/server/auth";
@@ -58,12 +59,7 @@ export default async function PicShortlists() {
   const cols = "140px minmax(0,1fr) 110px 130px minmax(0,1.3fr) 110px 24px";
   return (
     <Page>
-      <div>
-        <Label>{t("ร้านของคุณ · 4 สัปดาห์ข้างหน้า", "Your venues · next 4 weeks")}</Label>
-        <Display as="h1" className="text-[48px] lg:text-[56px]">
-          SHORTLISTS
-        </Display>
-      </div>
+      <PageHeader kicker={t("ร้านของคุณ · 4 สัปดาห์ข้างหน้า", "Your venues · next 4 weeks")} title="SHORTLISTS" />
       {rows.length === 0 ? (
         <Empty title={t("ยังไม่มีคืนที่ร้านเปิด", "No open nights yet")} />
       ) : (

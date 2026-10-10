@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { AddVenueButton, StageSelect } from "@/components/admin/venues/venue-forms";
 import { BILLING, DOW, STAGE_TOP, STAGES } from "@/components/admin/venues/fields";
 import { withAuth } from "@/server/auth";
@@ -48,12 +49,14 @@ export default async function VenuesPage({ searchParams }: { searchParams: Promi
 
   return (
     <Page>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="display text-[44px] leading-none lg:text-[56px]">
-          VENUES <span className="text-faint">{venues.length}</span>
-        </h1>
-        <AddVenueButton />
-      </div>
+      <PageHeader
+        title={
+          <>
+            VENUES <span className="text-faint">{venues.length}</span>
+          </>
+        }
+        right={<AddVenueButton />}
+      />
 
       {/* pipeline */}
       <div className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">

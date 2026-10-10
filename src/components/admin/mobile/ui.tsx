@@ -9,18 +9,23 @@ export function Screen({ children, className }: { children: React.ReactNode; cla
 }
 
 /** M1 / M7 top row: logo + FOUNDER | PIC ⇄ box. */
-export function TopRow({ alsoPic }: { alsoPic: boolean }) {
+export function TopRow({ alsoPic, className }: { alsoPic: boolean; className?: string }) {
   return (
-    <div className="flex items-center justify-between">
+    <div className={cn("flex items-center justify-between", className)}>
       <Logo width={46} />
-      {alsoPic ? (
-        <div className="w-[150px]">
-          <RoleSwitch current="founder" compact />
-        </div>
-      ) : (
-        <span className="border-[1.5px] border-ink bg-ink px-3 py-2 font-mono text-[10px] font-semibold text-white">FOUNDER</span>
-      )}
+      <RoleBox alsoPic={alsoPic} />
     </div>
+  );
+}
+
+/** FOUNDER | PIC ⇄ switch (or a plain FOUNDER chip). */
+export function RoleBox({ alsoPic }: { alsoPic: boolean }) {
+  return alsoPic ? (
+    <div className="w-[150px]">
+      <RoleSwitch current="founder" compact />
+    </div>
+  ) : (
+    <span className="border-[1.5px] border-ink bg-ink px-3 py-2 font-mono text-[10px] font-semibold text-white">FOUNDER</span>
   );
 }
 

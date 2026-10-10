@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { submitApplication, type ApplyInput } from "@/server/actions/kol";
 import { useLang, useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
-import { BottomBar, FieldLabel, Headline, KolTop, kolInput } from "./ui";
+import { PageHeader } from "@/components/shell/page-header";
+import { BottomBar, FieldLabel, KolTop, kolInput } from "./ui";
 import { PhotoGrid, UploadTile, type Uploaded } from "./upload";
 import { AREAS, KOL_TYPES, WEEK_DAYS } from "./constants";
 import { LangToggle } from "@/components/ui/client";
@@ -77,20 +78,26 @@ export function ApplyForm({ initial, footer }: { initial: ApplyInitial; footer?:
 
   return (
     <div className="flex flex-col gap-3.5 px-4 pb-36 pt-4">
-      <KolTop
+      <div className="lg:hidden">
+        <KolTop
+          right={
+            <div className="flex items-center gap-2">
+              <LangToggle />
+              <span className="bg-ink px-2 py-1 font-mono text-[11px] font-semibold text-white">{t("ใบสมัคร", "APPLICATION")}</span>
+            </div>
+          }
+        />
+      </div>
+      <PageHeader
+        title="APPLY TO JOIN"
+        sub={t("Full House คัดเลือกทุกคนด้วยตัวเอง · กรอกให้ครบ ทีมจะตอบภายใน 3 วัน", "Full House reviews every profile by hand · fill everything in, we reply within 3 days")}
         right={
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2 lg:flex">
             <LangToggle />
             <span className="bg-ink px-2 py-1 font-mono text-[11px] font-semibold text-white">{t("ใบสมัคร", "APPLICATION")}</span>
           </div>
         }
       />
-      <div>
-        <Headline size={44}>APPLY TO JOIN</Headline>
-        <div className="mt-1 text-[14px] leading-normal text-muted">
-          {t("Full House คัดเลือกทุกคนด้วยตัวเอง · กรอกให้ครบ ทีมจะตอบภายใน 3 วัน", "Full House reviews every profile by hand · fill everything in, we reply within 3 days")}
-        </div>
-      </div>
 
       <div className="flex flex-col gap-2">
         <FieldLabel>{t("รูปที่ 1 · ภาพหน้าจอโปรไฟล์ IG (บังคับ)", "Photo 1 · IG profile screenshot (required)")}</FieldLabel>

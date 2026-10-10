@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { changeLog, contentPosts, groupGuests, incidents, users } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
-import { Facts, Label } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
+import { Facts } from "@/components/ui";
 import { BookingActions } from "@/components/admin/board/booking-actions";
 import { STATUS_META, type BookingStatus } from "@/components/admin/board/status";
 import { withAuth } from "@/server/auth";
@@ -90,29 +91,35 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
 
   return (
     <Page>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <Label>
+      <PageHeader
+        kicker={
+          <>
             <Link href={`/admin/bookings?week=${b.night}&cell=${v.id}_${b.night}`} className="hover:text-ink">
               BOOKINGS
             </Link>{" "}
             / {v.name.toUpperCase()} · {fmtNight(b.night, "en").toUpperCase()}
-          </Label>
-          <h1 className="display text-[44px] leading-[1.05] lg:text-[56px]">
+          </>
+        }
+        title={
+          <>
             {p.nickname} <span className="text-faint">· {kind}</span>
-          </h1>
-          <div className="font-mono text-[12px] text-muted">
+          </>
+        }
+        sub={
+          <span className="font-mono text-[12px]">
             @{p.igHandle} ·{" "}
             <Link href={`/admin/people/${p.id}`} className="text-brand">
               PROFILE →
             </Link>
+          </span>
+        }
+        right={
+          <div className="flex flex-col items-start gap-1 lg:items-end">
+            <span className={cn("px-3 py-1.5 font-mono text-[13px] font-semibold", st?.badge)}>{st?.label ?? b.status}</span>
+            <span className="font-mono text-[11px] text-muted">{locked ? "NIGHT LOCKED" : "NIGHT OPEN"}</span>
           </div>
-        </div>
-        <div className="flex flex-col items-start gap-1 lg:items-end">
-          <span className={cn("px-3 py-1.5 font-mono text-[13px] font-semibold", st?.badge)}>{st?.label ?? b.status}</span>
-          <span className="font-mono text-[11px] text-muted">{locked ? "NIGHT LOCKED" : "NIGHT OPEN"}</span>
-        </div>
-      </div>
+        }
+      />
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_360px]">
         <div className="flex flex-col gap-4">

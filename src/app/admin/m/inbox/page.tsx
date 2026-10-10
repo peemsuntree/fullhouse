@@ -2,6 +2,7 @@ import { withAuth } from "@/server/auth";
 import { founderInbox } from "@/server/queries/inbox";
 import { Screen } from "@/components/admin/mobile/ui";
 import { InboxList } from "@/components/admin/mobile/inbox-list";
+import { PageHeader } from "@/components/shell/page-header";
 
 export const metadata = { title: "Inbox" };
 
@@ -10,11 +11,7 @@ export default async function InboxPage() {
   const items = await withAuth((tx) => founderInbox(tx));
   return (
     <Screen>
-      <div className="mt-1">
-        <h1 className="display mt-0.5 text-[48px]">
-          Inbox {items.length > 0 && <span className="text-brand">{items.length}</span>}
-        </h1>
-      </div>
+      <PageHeader title="Inbox" count={items.length > 0 ? items.length : undefined} />
       <InboxList items={items} />
     </Screen>
   );

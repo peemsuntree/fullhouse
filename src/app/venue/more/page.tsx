@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { Logo } from "@/components/ui";
 import { LangToggle } from "@/components/ui/client";
 import { getT } from "@/lib/i18n/server";
@@ -22,11 +23,11 @@ export default async function MorePage() {
   ];
   return (
     <Page>
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between lg:hidden">
         <Logo width={92} />
         <LangToggle />
       </div>
-      <div className="display text-[44px] leading-none">{t("เพิ่มเติม", "MORE")}</div>
+      <PageHeader title={t("เพิ่มเติม", "MORE")} />
       <div className="border border-line bg-white">
         {links.map((x) => (
           <Link key={x.href} href={x.href} className="flex items-center justify-between gap-3 border-b border-hair px-3.5 py-3.5 last:border-b-0">

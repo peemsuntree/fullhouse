@@ -4,7 +4,8 @@ import { bookings, settings, users, venueNights, venues } from "@/db/schema";
 import { withAuth } from "@/server/auth";
 import { founderInbox, inboxSummary } from "@/server/queries/inbox";
 import { Empty, Label, Segments, SEG } from "@/components/ui";
-import { Screen, TopRow } from "@/components/admin/mobile/ui";
+import { RoleBox, Screen, TopRow } from "@/components/admin/mobile/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { add, baht, bahtShort, num, sub } from "@/lib/money";
 import { addDays, businessNight, fmtNight, monthLabel, monthOf } from "@/lib/time";
 import { cn } from "@/lib/cn";
@@ -114,14 +115,21 @@ export default async function TodayPage() {
 
   return (
     <Screen>
-      <TopRow alsoPic={u.alsoPic} />
+      <TopRow alsoPic={u.alsoPic} className="lg:hidden" />
 
-      <div className="mt-1">
-        <Label>
-          {fmtNight(tonight).toUpperCase()} · LOCKS {lockHour}:00
-        </Label>
-        <h1 className="display mt-0.5 text-[52px]">Tonight</h1>
-      </div>
+      <PageHeader
+        kicker={
+          <>
+            {fmtNight(tonight).toUpperCase()} · LOCKS {lockHour}:00
+          </>
+        }
+        title="Tonight"
+        right={
+          <div className="hidden lg:block">
+            <RoleBox alsoPic={u.alsoPic} />
+          </div>
+        }
+      />
 
       <div className="grid grid-cols-3 bg-brand text-white">
         {[

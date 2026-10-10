@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Badge, Display, Label, Photo, Segments, SEG } from "@/components/ui";
+import { Badge, Label, Photo, Segments, SEG } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { useT } from "@/lib/i18n/client";
 import { fmtNight, type Lang } from "@/lib/time";
 import { cn } from "@/lib/cn";
@@ -118,9 +119,41 @@ export function CheckInBoard({ data, lang }: { data: CheckInData; lang: Lang }) 
       <div className="flex min-w-0 flex-col lg:gap-4">
         {/* header */}
         <div className="flex flex-col gap-3.5 border-b border-line px-4 pb-3.5 pt-3 lg:border-0 lg:p-0">
-          <Link href="/pic" className="label lg:hidden">
-            ← {t("คืนนี้", "TONIGHT")} · {fmtNight(night.night, lang)}
-          </Link>
+          <PageHeader
+            kicker={
+              <>
+                <Link href="/pic" className="lg:hidden">
+                  ← {t("คืนนี้", "TONIGHT")} · {fmtNight(night.night, lang)}
+                </Link>
+                <span className="hidden lg:inline">
+                  {fmtNight(night.night, lang)} · {t(`เช็คอินก่อน ${night.checkIn}`, `In by ${night.checkIn}`)} ·{" "}
+                  {t(`ออกได้ ${night.checkOut}`, `Out ${night.checkOut}`)} · {t(`ล็อก ${night.lockTime}`, `Locks ${night.lockTime}`)}
+                </span>
+              </>
+            }
+            title={night.venueName}
+            sub={
+              <span className="lg:hidden">
+                {t(`เช็คอินก่อน ${night.checkIn} · ออกได้ ${night.checkOut}`, `In by ${night.checkIn} · out ${night.checkOut}`)}
+              </span>
+            }
+            right={
+              <div className="flex flex-col items-end">
+                <Label size={10}>
+                  {t("มาแล้ว", "ARRIVED")}
+                  <span className="hidden lg:inline">
+                    {" "}
+                    · PAX {paxIn} · {t("ไม่มา", "NO-SHOW")} {noShows}
+                  </span>
+                </Label>
+                <span className="display text-[72px] leading-[0.9]">
+                  {arrived.length}
+                  <span className="text-brand">/</span>
+                  {guests.length}
+                </span>
+              </div>
+            }
+          />
           {siblings.length > 1 && (
             <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 lg:mx-0 lg:px-0">
               {siblings.map((s) => (
@@ -137,34 +170,6 @@ export function CheckInBoard({ data, lang }: { data: CheckInData; lang: Lang }) 
               ))}
             </div>
           )}
-          <div className="flex items-end justify-between gap-3 lg:gap-5">
-            <div className="flex min-w-0 flex-col gap-1">
-              <Label className="hidden lg:block">
-                {fmtNight(night.night, lang)} · {t(`เช็คอินก่อน ${night.checkIn}`, `In by ${night.checkIn}`)} ·{" "}
-                {t(`ออกได้ ${night.checkOut}`, `Out ${night.checkOut}`)} · {t(`ล็อก ${night.lockTime}`, `Locks ${night.lockTime}`)}
-              </Label>
-              <Display as="h1" className="text-[40px] leading-[0.95] lg:text-[56px]">
-                {night.venueName}
-              </Display>
-              <span className="text-[13px] text-muted lg:hidden">
-                {t(`เช็คอินก่อน ${night.checkIn} · ออกได้ ${night.checkOut}`, `In by ${night.checkIn} · out ${night.checkOut}`)}
-              </span>
-            </div>
-            <div className="flex shrink-0 flex-col items-end">
-              <Label size={10}>
-                {t("มาแล้ว", "ARRIVED")}
-                <span className="hidden lg:inline">
-                  {" "}
-                  · PAX {paxIn} · {t("ไม่มา", "NO-SHOW")} {noShows}
-                </span>
-              </Label>
-              <span className="display text-[72px] leading-[0.9]">
-                {arrived.length}
-                <span className="text-brand">/</span>
-                {guests.length}
-              </span>
-            </div>
-          </div>
           <Segments colors={segs.length ? segs : [SEG.empty]} height={8} gap={4} className="lg:hidden" />
           <div className="flex justify-between font-mono text-[11px] font-medium text-muted lg:hidden">
             <span>PAX {paxIn} {t("คน", "")}</span>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Sheet } from "@/components/ui/client";
+import { PageHeader } from "@/components/shell/page-header";
 import { cn } from "@/lib/cn";
 import { useLang, useT } from "@/lib/i18n/client";
 import { dowLabel, monthLabel } from "@/lib/time";
@@ -162,15 +163,7 @@ export function SlotsCalendar({
     <>
       {/* ───────── phone ───────── */}
       <div className="flex flex-col gap-3 lg:hidden">
-        <div className="flex items-end justify-between">
-          <div>
-            <div className="label">{t("ตั้งภายใน 20:00", "SET BY 20:00")}</div>
-            <div className="display text-[44px] leading-[1.1]">
-              {t("ที่ว่าง", "SLOTS")} · {MON}
-            </div>
-          </div>
-          {nav}
-        </div>
+        <PageHeader kicker={t("ตั้งภายใน 20:00", "SET BY 20:00")} title={`${t("ที่ว่าง", "SLOTS")} · ${MON}`} right={nav} />
         {unset.length > 0 && <ApplyBanner count={unset.length} from={applyFrom} to={applyTo} />}
         <div className="border border-line bg-white">
           {header(true)}
@@ -197,16 +190,16 @@ export function SlotsCalendar({
       {/* ───────── desktop ───────── */}
       <div className="hidden gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <div className="flex min-w-0 flex-col gap-3.5">
-          <div className="flex items-end justify-between">
-            <div>
-              <div className="label">{t("ตั้งภายใน 20:00 ทุกวัน · นับทั้ง KOL และ F&F", "SET BY 20:00 EACH DAY · KOLS AND F&F BOTH COUNT")}</div>
-              <div className="display text-[56px] leading-[1.1]">
+          <PageHeader
+            kicker={t("ตั้งภายใน 20:00 ทุกวัน · นับทั้ง KOL และ F&F", "SET BY 20:00 EACH DAY · KOLS AND F&F BOTH COUNT")}
+            title={
+              <>
                 {t("ที่ว่าง", "OPEN SLOTS")} · {MON}
                 {mY !== Number(today.slice(0, 4)) ? ` ${mY}` : ""}
-              </div>
-            </div>
-            {nav}
-          </div>
+              </>
+            }
+            right={nav}
+          />
           <div className="flex gap-4 font-mono text-[11px] font-medium text-muted">
             <span className="flex items-center gap-1.5">
               <span className="inline-block h-2.5 w-2.5 bg-ink" /> {t("ตั้งแล้ว", "SET")}

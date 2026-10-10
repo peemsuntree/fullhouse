@@ -37,10 +37,14 @@ const STATE = {
 } as const;
 
 /** K8 list + apply sheet. */
-export function OpenNights({ nights, areas, canApply }: { nights: OpenNight[]; areas: string[]; canApply: boolean }) {
+export type StripDay = { date: string; dow: string; day: number };
+
+export function OpenNights({ nights, days, areas, canApply }: { nights: OpenNight[]; days: StripDay[]; areas: string[]; canApply: boolean }) {
   const t = useT();
   const router = useRouter();
-  const [filter, setFilter] = useState<string>("all");
+  // first day that has something open (or is already yours)
+  const [date, setDate] = useState<string>(() => days.find((d) => nights.some((n) => n.night === d.date))?.date ?? days[0]?.date ?? "");
+  const [area, setArea] = useState<string>("all");
   const [picks, setPicks] = useState<Record<string, Pick>>({});
   const [sheet, setSheet] = useState<string | null>(null);
   const [draft, setDraft] = useState<Pick>({ pax: 1, guests: [] });
@@ -48,13 +52,14 @@ export function OpenNights({ nights, areas, canApply }: { nights: OpenNight[]; a
   const [failed, setFailed] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
 
-  const shown = useMemo(
-    () =>
-      nights.filter((n) =>
-        filter === "all" ? true : filter === "week" ? n.thisWeek : filter === "sent" ? !!n.app || !!picks[n.id] : n.area === filter,
-      ),
-    [nights, filter, picks],
-  );
+  const shown = useMemo(() => nights.filter((n) => n.night === date && (area === "all" || n.area === area)), [nights, date, area]);
+  const dayInfo = (d: string) => {
+    const ns = nights.filter((n) => n.night === d);
+    const mine = ns.some((n) => n.bookingId);
+    const applied = ns.some((n) => n.app?.status === "pending" || n.app?.status === "approved" || picks[n.id]);
+    const open = ns.filter((n) => !n.bookingId && !n.busyElsewhere && n.left > 0).length;
+    return { open, mine, applied, busy: !mine && ns.some((n) => n.busyElsewhere) };
+  };
   const current = sheet ? nights.find((n) => n.id === sheet) : null;
   const pickIds = Object.keys(picks);
   const pickPax = pickIds.reduce((s, k) => s + picks[k].pax, 0);
@@ -94,12 +99,6 @@ export function OpenNights({ nights, areas, canApply }: { nights: OpenNight[]; a
     });
   };
 
-  const chips: { k: string; l: string }[] = [
-    { k: "all", l: t("ทั้งหมด", "All") },
-    { k: "week", l: t("สัปดาห์นี้", "This week") },
-    { k: "sent", l: t("ส่งแล้ว", "Applied") },
-    ...areas.map((a) => ({ k: a, l: a })),
-  ];
 
   return (
     <>
@@ -109,22 +108,47 @@ export function OpenNights({ nights, areas, canApply }: { nights: OpenNight[]; a
           <span className="font-mono text-[12px] font-semibold">→</span>
         </Link>
       )}
-      <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5">
-        {chips.map((c) => (
-          <button
-            key={c.k}
-            type="button"
-            onClick={() => setFilter(c.k)}
-            className={cn("shrink-0 border px-3 py-2 text-[13px] font-semibold", filter === c.k ? "border-ink bg-ink text-white" : "border-line bg-white text-ink")}
-          >
-            {c.l}
-          </button>
-        ))}
+      {/* 7-day strip: tap a night */}
+      <div className="grid grid-cols-7 border border-line bg-white">
+        {days.map((d, i) => {
+          const info = dayInfo(d.date);
+          const on = d.date === date;
+          const empty = !info.open && !info.mine && !info.applied;
+          return (
+            <button
+              key={d.date}
+              type="button"
+              onClick={() => setDate(d.date)}
+              className={cn(
+                "relative flex flex-col items-center gap-0.5 py-2",
+                i > 0 && "border-l border-line",
+                on ? "bg-ink text-white" : empty ? "text-faint" : "text-ink",
+              )}
+            >
+              <span className={cn("text-[11px]", i === 0 && !on && "text-brand")}>{i === 0 ? t("คืนนี้", "TONIGHT") : d.dow}</span>
+              <span className="display text-[24px] leading-none">{d.day}</span>
+              <span className={cn("font-mono text-[10px]", on ? "text-white/70" : "text-muted")}>{info.open ? info.open : "–"}</span>
+              {(info.mine || info.applied || info.busy) && (
+                <span className={cn("absolute right-1 top-1 h-1.5 w-1.5", info.mine ? "bg-ok" : info.applied ? "bg-warn" : "bg-edge")} />
+              )}
+            </button>
+          );
+        })}
       </div>
+      {areas.length > 1 && (
+        <select value={area} onChange={(e) => setArea(e.target.value)} className={cn(kolInput, "h-10 text-[13px]")}>
+          <option value="all">{t("ทุกย่าน", "All areas")}</option>
+          {areas.map((a) => (
+            <option key={a} value={a}>
+              {a}
+            </option>
+          ))}
+        </select>
+      )}
 
       {shown.length === 0 && (
         <div className="border-[1.5px] border-dashed border-edge p-4 text-[13px] text-muted">
-          {nights.length === 0 ? t("ยังไม่มีร้านเปิดรับใน 7 วันข้างหน้า", "No venue is taking applications in the next 7 days") : t("ไม่มีคืนที่ตรงกับตัวกรอง", "Nothing matches this filter")}
+          {nights.length === 0 ? t("ยังไม่มีร้านเปิดรับใน 7 วันข้างหน้า", "No venue is taking applications in the next 7 days") : t("คืนนี้ยังไม่มีร้านเปิดรับ", "No venues open this night")}
         </div>
       )}
 

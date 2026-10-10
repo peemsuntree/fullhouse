@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { ACTIVE, STATUS_META, STATUS_ORDER, type BookingStatus } from "@/components/admin/board/status";
 import { withAuth } from "@/server/auth";
 import { addDays, businessNight, dow, fmtNight, fmtTime, monthOf, weekOf } from "@/lib/time";
@@ -98,10 +99,10 @@ export default async function BookingsBoard({ searchParams }: { searchParams: Pr
 
   return (
     <Page>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 className="display text-[44px] leading-none lg:text-[56px]">BOOKINGS</h1>
-          <div className="mt-1 flex items-center gap-2 font-mono text-[12px] font-medium text-muted">
+      <PageHeader
+        title="BOOKINGS"
+        sub={
+          <div className="flex items-center gap-2 font-mono text-[12px] font-medium text-muted">
             {view === "grid" ? (
               <>
                 <span>{weekLabel}</span>
@@ -131,16 +132,18 @@ export default async function BookingsBoard({ searchParams }: { searchParams: Pr
               </>
             )}
           </div>
-        </div>
-        <div className="grid grid-cols-2 border-[1.5px] border-ink">
-          <Link href={q({ view: "calendar", cell: undefined })} className={cn("flex h-10 items-center px-4 text-[13px] font-semibold", view === "calendar" && "bg-ink text-white")}>
-            Calendar
-          </Link>
-          <Link href={q({ view: undefined })} className={cn("flex h-10 items-center px-4 text-[13px] font-semibold", view === "grid" && "bg-ink text-white")}>
-            All venues
-          </Link>
-        </div>
-      </div>
+        }
+        right={
+          <div className="grid grid-cols-2 border-[1.5px] border-ink">
+            <Link href={q({ view: "calendar", cell: undefined })} className={cn("flex h-10 items-center px-4 text-[13px] font-semibold", view === "calendar" && "bg-ink text-white")}>
+              Calendar
+            </Link>
+            <Link href={q({ view: undefined })} className={cn("flex h-10 items-center px-4 text-[13px] font-semibold", view === "grid" && "bg-ink text-white")}>
+              All venues
+            </Link>
+          </div>
+        }
+      />
 
       {/* legend + status filter */}
       <div className="flex flex-wrap items-center gap-1.5">

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { Photo } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { Sheet } from "@/components/ui/client";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/client";
@@ -24,6 +25,8 @@ export type BoardProps = {
   budget: { budget: string | null; booked: string; left: string | null };
   items: CardItem[];
   chips: React.ReactNode;
+  /** notice under the header (e.g. "picks are sent") */
+  banner?: React.ReactNode;
   confirmed?: boolean;
 };
 
@@ -217,21 +220,23 @@ export function ShortlistBoard(p: BoardProps) {
             </Link>
             <span className="border border-edge bg-white px-2.5 py-[7px] font-mono text-[11px] font-medium uppercase">{p.venueName}</span>
           </div>
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="font-mono text-[11px] font-medium tracking-[.08em] text-muted">
+          <PageHeader
+            kicker={
+              <>
                 {t("ชอร์ตลิสต์ · คัดโดย FULL HOUSE", "SHORTLIST · CURATED BY FULL HOUSE")}
                 <span className="hidden lg:inline"> · {t("เปิดจนกว่าคุณจะส่งตัวเลือก", "OPEN UNTIL YOU SEND PICKS")}</span>
-              </div>
-              <div className="display mt-1 text-[52px] leading-[1.05] lg:text-[64px] lg:leading-[1.1]">
-                {p.titleDow} <span className="text-brand">{p.titleRest}</span>
-              </div>
-              <div className="mt-1 text-[13px] text-muted lg:hidden">
+              </>
+            }
+            title={p.titleDow}
+            count={p.titleRest}
+            sub={
+              <span className="lg:hidden">
                 {people} {p.confirmed ? t("คน · ส่งตัวเลือกแล้ว", "people · picks sent") : t("คน · เปิดจนกว่าคุณจะส่งตัวเลือก", "people · open until you send picks")}
-              </div>
-            </div>
-            {p.chips}
-          </div>
+              </span>
+            }
+            right={<div className="lg:max-w-[440px]">{p.chips}</div>}
+          />
+          {p.banner}
           {/* phone stats */}
           <div className="grid grid-cols-2 gap-px border border-line bg-line lg:hidden">
             <div className="flex flex-col gap-2 bg-white p-3">

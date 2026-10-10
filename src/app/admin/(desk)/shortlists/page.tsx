@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { Page } from "@/components/shell/app-shell";
-import { Badge, Empty, Label, Stats } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
+import { Badge, Empty, Stats } from "@/components/ui";
 import { NightCreateForm, SlotsInline } from "@/components/builder/night-forms";
 import { withAuth } from "@/server/auth";
 import { addDays, businessNight, fmtNight } from "@/lib/time";
@@ -101,21 +102,23 @@ export default async function ShortlistsIndex({ searchParams }: { searchParams: 
 
   return (
     <Page>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <Label>
+      <PageHeader
+        kicker={
+          <>
             NEXT {weeks} WEEKS · {fmtNight(from, "en").toUpperCase()} – {fmtNight(to, "en").toUpperCase()}
-          </Label>
-          <h1 className="display text-[44px] leading-none lg:text-[56px]">SHORTLISTS</h1>
-        </div>
-        <div className="flex gap-1">
-          {[2, 3, 4].map((w) => (
-            <Link key={w} href={q({ weeks: String(w) })} className={cn("flex h-9 items-center border px-3 text-[13px] font-semibold", w === weeks ? "border-ink bg-ink text-white" : "border-line bg-white")}>
-              {w} weeks
-            </Link>
-          ))}
-        </div>
-      </div>
+          </>
+        }
+        title="SHORTLISTS"
+        right={
+          <div className="flex gap-1">
+            {[2, 3, 4].map((w) => (
+              <Link key={w} href={q({ weeks: String(w) })} className={cn("flex h-9 items-center border px-3 text-[13px] font-semibold", w === weeks ? "border-ink bg-ink text-white" : "border-line bg-white")}>
+                {w} weeks
+              </Link>
+            ))}
+          </div>
+        }
+      />
 
       <Stats
         cols={5}

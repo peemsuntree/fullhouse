@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { Empty } from "@/components/ui";
 import { rangeLabel } from "@/components/venue/helpers";
 import { cn } from "@/lib/cn";
@@ -51,18 +52,18 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
 
   return (
     <Page>
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <div className="label flex items-center gap-2">
-            {label} <span className="hidden lg:inline">{arrows}</span>
+      <PageHeader
+        kicker={label}
+        title={t("รายงานรายสัปดาห์", "WEEKLY REPORT")}
+        right={
+          <div className="flex items-center gap-3">
+            {arrows}
+            <a href={csv} className="display hidden h-12 items-center bg-ink px-5 text-[18px] text-white lg:flex">
+              {t("ดาวน์โหลด CSV", "DOWNLOAD CSV")}
+            </a>
           </div>
-          <div className="display text-[44px] leading-none lg:text-[56px]">{t("รายงานรายสัปดาห์", "WEEKLY REPORT")}</div>
-        </div>
-        <span className="lg:hidden">{arrows}</span>
-        <a href={csv} className="display hidden h-12 items-center bg-ink px-5 text-[18px] text-white lg:flex">
-          {t("ดาวน์โหลด CSV", "DOWNLOAD CSV")}
-        </a>
-      </div>
+        }
+      />
 
       <div className="grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-[1.6fr_repeat(4,minmax(0,1fr))]">
         <div className="col-span-2 flex items-end justify-between gap-3 bg-brand p-3.5 text-white lg:col-span-1 lg:flex-col lg:items-start lg:justify-start lg:p-[18px]">

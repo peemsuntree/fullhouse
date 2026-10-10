@@ -1,7 +1,7 @@
 import { and, asc, eq, gte, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { bookings, people, users, venues } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
-import { Display, Empty, Label } from "@/components/ui";
+import { Empty } from "@/components/ui";
 import { ConfirmQueue, type QueueRow } from "@/components/pic/confirm-queue";
 import { getT } from "@/lib/i18n/server";
 import { businessNight, fmtNight, fmtTime } from "@/lib/time";
@@ -9,6 +9,7 @@ import { baht } from "@/lib/money";
 import { withAuth } from "@/server/auth";
 import { myVenues, scopeAll } from "../_lib/scope";
 import { agoLabel, photoUrls } from "../_lib/data";
+import { PageHeader } from "@/components/shell/page-header";
 
 export const metadata = { title: "Confirm" };
 
@@ -89,12 +90,7 @@ export default async function ConfirmPage() {
   const left = rows.filter((r) => r.state === "pending").length;
   return (
     <Page>
-      <div>
-        <Label>{t("ร้านเลือกแล้ว · ติดต่อ KOL แล้วกดยืนยันหรือไม่ว่าง", "Venue picks · contact the KOL, then confirm or mark unavailable")}</Label>
-        <Display as="h1" className="text-[52px] lg:text-[56px]">
-          CONFIRM <span className="text-brand">{left}</span>
-        </Display>
-      </div>
+      <PageHeader kicker={t("ร้านเลือกแล้ว · ติดต่อ KOL แล้วกดยืนยันหรือไม่ว่าง", "Venue picks · contact the KOL, then confirm or mark unavailable")} title="CONFIRM" count={left} />
       {rows.length === 0 ? (
         <Empty title={t("ไม่มีคิวรอยืนยัน", "Nothing to confirm")} />
       ) : (

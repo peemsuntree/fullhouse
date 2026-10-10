@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { Empty, Photo } from "@/components/ui";
 import { ActionButton } from "@/components/ui/client";
 import { NightChips, type Chip } from "@/components/venue/night-chips";
@@ -97,10 +98,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
 
   return (
     <Page>
-      <div className="flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between">
-        <div className="display text-[44px] leading-none lg:text-[56px]">{t("คำขอ", "REQUESTS")}</div>
-        <NightChips chips={chips} tone="ink" />
-      </div>
+      <PageHeader title={t("คำขอ", "REQUESTS")} right={<NightChips chips={chips} tone="ink" className="lg:max-w-[640px]" />} />
 
       <div className="flex items-center justify-between border border-line bg-white px-3.5 py-3 lg:px-[18px]">
         <div className="flex flex-col gap-0.5">

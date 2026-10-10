@@ -10,6 +10,7 @@ import { bkkToday, fmtNight, fmtTime } from "@/lib/time";
 import { followersShort } from "@/lib/money";
 import { LangToggle } from "@/components/ui/client";
 import { SectionTitle } from "@/components/kol/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { NoticeAccept } from "@/components/kol/notice";
 import { DeletionRequest, DocReupload, PayeePanel, PhotosStrip, ProfileEdit, type MaskedRow } from "@/components/kol/profile-panels";
 import { noticeState } from "../../_lib/data";
@@ -104,32 +105,43 @@ export default async function ProfilePage() {
 
   return (
     <div className="flex flex-col gap-3.5 px-4 pt-4">
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex items-center justify-end gap-2 lg:hidden">
         <Link href="/account/line" className="border border-line-app px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[#06A045]">
           LINE
         </Link>
         <LangToggle />
       </div>
       <PhotosStrip photos={d.photos.map((x) => ({ id: x.fileId, url: fileUrl(x.fileId) }))} />
-      <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className="display truncate text-[48px] leading-none">{p.nickname}</div>
-          <div className="font-mono text-[12px] font-medium text-muted">
+      <PageHeader
+        className="lg:-order-1"
+        title={<span className="block truncate">{p.nickname}</span>}
+        sub={
+          <span className="font-mono text-[12px] font-medium">
             {[`@${p.igHandle}`, p.type, p.subtype, p.followers ? `${followersShort(p.followers)} followers` : null].filter(Boolean).join(" · ")}
+          </span>
+        }
+        right={
+          <div className="flex items-center gap-2">
+            <div className="hidden items-center gap-2 lg:flex">
+              <Link href="/account/line" className="border border-line-app px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[#06A045]">
+                LINE
+              </Link>
+              <LangToggle />
+            </div>
+            <ProfileEdit
+              initial={{
+                nickname: p.nickname,
+                gender: p.gender ?? "",
+                birthYear: p.birthYear ? String(p.birthYear) : "",
+                phone: p.phone ?? "",
+                email: p.email ?? "",
+                area: p.area ?? "",
+                tiktok: p.tiktok ?? "",
+              }}
+            />
           </div>
-        </div>
-        <ProfileEdit
-          initial={{
-            nickname: p.nickname,
-            gender: p.gender ?? "",
-            birthYear: p.birthYear ? String(p.birthYear) : "",
-            phone: p.phone ?? "",
-            email: p.email ?? "",
-            area: p.area ?? "",
-            tiktok: p.tiktok ?? "",
-          }}
-        />
-      </div>
+        }
+      />
       {p.onboarding !== "complete" && (
         <Link href="/kol/onboarding" className="flex items-center justify-between bg-brand px-3.5 py-3 text-[13px] font-semibold text-white">
           {t("ทำ onboarding ให้เสร็จ", "Finish onboarding")} <span className="font-mono">→</span>

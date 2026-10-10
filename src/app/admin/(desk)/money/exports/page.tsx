@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { DATASETS } from "@/components/money/exports";
 import { requireUser } from "@/server/auth";
 import { bkkToday } from "@/lib/time";
@@ -18,12 +19,7 @@ export default async function ExportsPage({ searchParams }: { searchParams: Prom
   const input = "h-10 border-[1.5px] border-edge bg-white px-2.5 text-[13px]";
   return (
     <Page>
-      <div>
-        <div className="label" style={{ fontSize: 12 }}>
-          {u.role === "accountant" ? "ACCOUNTANT · READ-ONLY" : "FOR THE ACCOUNTANT"}
-        </div>
-        <div className="display text-[56px] leading-none">EXPORTS</div>
-      </div>
+      <PageHeader kicker={u.role === "accountant" ? "ACCOUNTANT · READ-ONLY" : "FOR THE ACCOUNTANT"} title="EXPORTS" />
       <form className="flex flex-wrap items-end gap-2" action="/admin/money/exports">
         <label className="flex flex-col gap-1">
           <span className="label">FROM</span>

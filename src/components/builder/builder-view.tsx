@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { baht, marginPct, sub, toSatang, fromSatang } from "@/lib/money";
 import type { Lang } from "@/lib/time";
 import { Photo } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { Sheet } from "@/components/ui/client";
 import { builderAdd, builderMove, builderPublish, builderRemove, builderSetPrice } from "@/server/actions/builder";
 
@@ -220,15 +221,17 @@ export function BuilderView(p: BuilderProps) {
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
       {/* header */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-5">
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <span className={cn(mono, "text-[12px] text-muted")}>
+      <PageHeader
+        kicker={
+          <>
             <Link href={p.basePath} className="hover:text-ink">
               {t("ชอร์ตลิสต์", "SHORTLISTS")}
             </Link>{" "}
             / {p.kicker}
-          </span>
-          <h1 className="display text-[40px] leading-[1.1] lg:text-[56px]">
+          </>
+        }
+        title={
+          <>
             {p.nightLabel}{" "}
             <span className="text-brand">
               —{" "}
@@ -240,23 +243,25 @@ export function BuilderView(p: BuilderProps) {
                     ? t("ร่าง", "Draft")
                     : t("ยังไม่เริ่ม", "Not started")}
             </span>
-          </h1>
-          <span className="text-[14px] text-muted">{p.facts}</span>
-        </div>
-        <div className="flex shrink-0 flex-col items-stretch gap-1.5 lg:items-end">
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setPreview(true)}
-              className="h-12 flex-1 border-[1.5px] border-ink bg-white px-[18px] text-[14px] font-semibold lg:flex-none"
-            >
-              {t("ดูแบบที่ร้านเห็น", "Preview as venue")}
-            </button>
-            <div className="hidden lg:block">{publishButton()}</div>
+          </>
+        }
+        sub={p.facts}
+        right={
+          <div className="flex flex-col items-stretch gap-1.5 lg:items-end">
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPreview(true)}
+                className="h-12 flex-1 border-[1.5px] border-ink bg-white px-[18px] text-[14px] font-semibold lg:flex-none"
+              >
+                {t("ดูแบบที่ร้านเห็น", "Preview as venue")}
+              </button>
+              <div className="hidden lg:block">{publishButton()}</div>
+            </div>
+            {pubErr && <span className="text-[13px] font-semibold text-brand lg:max-w-[420px] lg:text-right">{pubErr}</span>}
           </div>
-          {pubErr && <span className="text-[13px] font-semibold text-brand lg:max-w-[420px] lg:text-right">{pubErr}</span>}
-        </div>
-      </div>
+        }
+      />
 
       {/* day strip */}
       <div className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Page } from "@/components/shell/app-shell";
 import { Badge, Display, Empty, type Tone } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { IncidentForm } from "@/components/pic/incident-form";
 import { getT } from "@/lib/i18n/server";
 import { fmtNight } from "@/lib/time";
@@ -22,14 +23,14 @@ export default async function IncidentsPage(props: PageProps<"/pic/incidents">) 
   const { options, recent } = await loadIncidents(lang);
   return (
     <Page>
-      <div className="flex items-end justify-between lg:hidden">
-        <Display as="h1" size={44}>
-          INCIDENTS
-        </Display>
-        <Link href="/pic/incidents/new" className="flex h-11 items-center bg-ink px-4 text-[14px] font-bold text-white">
-          + {t("บันทึก", "New")}
-        </Link>
-      </div>
+      <PageHeader
+        title="INCIDENTS"
+        right={
+          <Link href="/pic/incidents/new" className="inline-flex h-11 items-center bg-ink px-4 text-[14px] font-bold text-white lg:hidden">
+            + {t("บันทึก", "New")}
+          </Link>
+        }
+      />
       <div className="grid gap-6 lg:grid-cols-[560px_minmax(0,1fr)] lg:items-start">
         <div className="hidden flex-col gap-4 border-2 border-ink bg-white p-[22px] lg:flex">
           <Display size={48}>NEW INCIDENT</Display>

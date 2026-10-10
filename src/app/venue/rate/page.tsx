@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gte, lt } from "drizzle-orm";
 import { bookings } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { Empty } from "@/components/ui";
 import { NightChips } from "@/components/venue/night-chips";
 import { RateNight, type RateRow } from "@/components/venue/rate-night";
@@ -37,7 +38,7 @@ export default async function RatePage({ searchParams }: { searchParams: Promise
   if (!sel) {
     return (
       <Page>
-        <div className="display text-[44px] leading-none lg:text-[56px]">{t("ให้คะแนนคืนนี้", "RATE THE NIGHT")}</div>
+        <PageHeader title={t("ให้คะแนนคืนนี้", "RATE THE NIGHT")} />
         <Empty title={t("ยังไม่มีคืนให้คะแนน", "Nothing to rate yet")} />
       </Page>
     );

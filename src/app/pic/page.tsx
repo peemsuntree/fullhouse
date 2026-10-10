@@ -2,7 +2,7 @@ import Link from "next/link";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { bookings, nightApplications, venueNights } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
-import { Display, Label, Logo, Segments, SEG, Empty } from "@/components/ui";
+import { Label, Logo, Segments, SEG, Empty } from "@/components/ui";
 import { LangToggle } from "@/components/ui/client";
 import { RoleSwitch } from "@/components/admin/role-switch";
 import { getT } from "@/lib/i18n/server";
@@ -12,6 +12,7 @@ import { withAuth } from "@/server/auth";
 import { cn } from "@/lib/cn";
 import { myVenues, scopeAll } from "./_lib/scope";
 import { doorGuests, kindOf, shortlistStates, slotsUsedMap, venueNightsBetween } from "./_lib/data";
+import { PageHeader } from "@/components/shell/page-header";
 
 export const metadata = { title: "Tonight" };
 
@@ -95,24 +96,18 @@ export default async function PicTonight() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
-        <div>
-          <Label>
+      <PageHeader
+        kicker={
+          <>
             <span className="lg:hidden">{t(`สวัสดี ${u.name} · `, `Hi ${u.name} · `)}</span>
             {fmtNight(tonight, lang)}
-            <span className="hidden lg:inline">
-              {" · "}
-              {t(`${cards.length} ร้าน · ${confirmedTotal} คนยืนยันแล้ว · ล็อก 04:00`, `${cards.length} venues · ${confirmedTotal} confirmed · locks 04:00`)}
-            </span>
-          </Label>
-          <Display as="h1" className="text-[52px] lg:text-[64px]">
-            TONIGHT
-          </Display>
-          <div className="text-[13px] text-muted lg:hidden">
-            {t(`${cards.length} ร้านคืนนี้ · ${confirmedTotal} คนยืนยันแล้ว`, `${cards.length} venues tonight · ${confirmedTotal} confirmed`)}
-          </div>
-        </div>
-        {data.confirmCount > 0 && (
+            {" · "}
+            {t(`${cards.length} ร้าน · ${confirmedTotal} คนยืนยันแล้ว · ล็อก 04:00`, `${cards.length} venues · ${confirmedTotal} confirmed · locks 04:00`)}
+          </>
+        }
+        title="TONIGHT"
+        right={
+          data.confirmCount > 0 && (
           <Link href="/pic/confirm" className="flex items-center justify-between gap-6 bg-brand p-3.5 text-white lg:px-[18px]">
             <div className="flex flex-col gap-0.5">
               <span className="display text-[22px] lg:text-[24px]">{t(`${data.confirmCount} PICKS รอคุณยืนยัน`, `${data.confirmCount} PICKS TO CONFIRM`)}</span>
@@ -120,8 +115,9 @@ export default async function PicTonight() {
             </div>
             <span className="display text-[28px]">→</span>
           </Link>
-        )}
-      </div>
+          )
+        }
+      />
 
       {data.appCount > 0 && (
         <Link href="/pic/applications" className="flex items-center justify-between border-[1.5px] border-ink bg-white px-3.5 py-2.5">

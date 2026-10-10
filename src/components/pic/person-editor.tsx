@@ -42,7 +42,7 @@ function fmtFollowers(n: number | null) {
 }
 
 /** P8 edit — PIC fields only (no tiers, no blacklist, no ID / bank). Every save is logged. */
-export function PersonEditor({ data, closeHref, types }: { data: PersonData; closeHref: string; types: string[] }) {
+export function PersonEditor({ data, closeHref, types, framed = true }: { data: PersonData; closeHref: string; types: string[]; framed?: boolean }) {
   const t = useT();
   const router = useRouter();
   const p = data.person;
@@ -127,7 +127,7 @@ export function PersonEditor({ data, closeHref, types }: { data: PersonData; clo
   const notOnboarded = p.onboardingStatus !== "complete";
 
   return (
-    <div className="flex flex-col border-2 border-ink bg-white">
+    <div className={framed ? "flex flex-col border-2 border-ink bg-white" : "flex flex-col bg-white"}>
       <div className="flex items-start justify-between gap-3 border-b border-line p-4">
         <div className="min-w-0">
           <div className="label">{t("แก้ไข", "EDIT")}</div>
@@ -138,7 +138,7 @@ export function PersonEditor({ data, closeHref, types }: { data: PersonData; clo
           <button type="button" onClick={() => setShowHist((v) => !v)} className="font-mono text-[11px] font-semibold text-brand">
             {showHist ? t("ปิด HISTORY", "HIDE HISTORY") : "HISTORY"}
           </button>
-          <Link href={closeHref} className="font-mono text-[11px] text-muted">
+          <Link href={closeHref} className="p-1 text-[20px] leading-none text-ink" aria-label="Close">
             ✕
           </Link>
         </div>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { accessLog } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { MonthNav, MONO, Tile, Tiles } from "@/components/money/bits";
 import { requireUser, withAuth } from "@/server/auth";
 import { filingList } from "@/server/domain/tax-filing";
@@ -32,23 +33,25 @@ export default async function TaxPage({ searchParams }: { searchParams: Promise<
   const href = (mm: string, ff = form) => `/admin/money/tax?month=${mm}&form=${ff}`;
   return (
     <Page>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="display text-[56px] leading-none">
+      <PageHeader
+        title={
+          <>
             TAX · {monthLabel(m, "th")} {y + 543}
+          </>
+        }
+        sub="Form decided by payee type only — individuals ภ.ง.ด.3, companies ภ.ง.ด.53"
+        right={
+          <div className="flex flex-wrap items-center gap-2">
+            <MonthNav month={month} href={(mm) => href(mm)} label={`${monthLabel(m)} ${y}`.toUpperCase()} />
+            <a href={`/docs/wht/month/${month}?form=${form}`} target="_blank" className={buttonClass("outlineInk")}>
+              Print certificates (4 copies)
+            </a>
+            <a href={`/admin/money/tax/export?month=${month}&form=${form}`} className={`${buttonClass("brand", { display: true })} text-[18px]`}>
+              EXPORT FILING LIST
+            </a>
           </div>
-          <div className="text-[14px] text-muted">Form decided by payee type only — individuals ภ.ง.ด.3, companies ภ.ง.ด.53</div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <MonthNav month={month} href={(mm) => href(mm)} label={`${monthLabel(m)} ${y}`.toUpperCase()} />
-          <a href={`/docs/wht/month/${month}?form=${form}`} target="_blank" className={buttonClass("outlineInk")}>
-            Print certificates (4 copies)
-          </a>
-          <a href={`/admin/money/tax/export?month=${month}&form=${form}`} className={`${buttonClass("brand", { display: true })} text-[18px]`}>
-            EXPORT FILING LIST
-          </a>
-        </div>
-      </div>
+        }
+      />
       <Tiles cols={4}>
         <Tile inverse l="FILING DUE" v={fmtNight(f.due, "en", { dow: false }).toUpperCase()} sub={`or ${fmtNight(f.dueOnline, "en", { dow: false })} if filed online`} />
         <Tile l="ภ.ง.ด.3 · LINES" v={f.totals.pnd3.lines} sub={`WHT ${baht(f.totals.pnd3.tax, { decimals: true })}`} />

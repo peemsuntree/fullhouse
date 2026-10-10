@@ -3,6 +3,7 @@ import Link from "next/link";
 import { asc, eq, inArray, isNull, and, gte } from "drizzle-orm";
 import { holidays, invites, settings, tiers, users } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { HolidayAdd, HolidayChip, InviteStaff, SettingsForm, StaffMenu } from "@/components/money/settings-forms";
 import { requireUser, withAuth } from "@/server/auth";
 import { companyMissing } from "@/lib/tax";
@@ -93,7 +94,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   );
   return (
     <Page>
-      <div className="display text-[56px] leading-none">SETTINGS</div>
+      <PageHeader title="SETTINGS" />
       <div className="flex flex-wrap border-b-2 border-ink">
         {TABS.map(([k, l]) => (
           <Link key={k} href={k === "audit" ? "/admin/audit" : `/admin/settings?tab=${k}`} className={cn("px-4 py-2.5 text-[14px] font-semibold", k === tab ? "bg-ink text-white" : "")}>

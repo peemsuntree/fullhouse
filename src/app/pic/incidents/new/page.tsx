@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Page } from "@/components/shell/app-shell";
-import { Display } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { IncidentForm } from "@/components/pic/incident-form";
 import { getT } from "@/lib/i18n/server";
 import { loadIncidents } from "../../_lib/incidents";
@@ -15,12 +15,14 @@ export default async function NewIncidentPage(props: PageProps<"/pic/incidents/n
   const { options } = await loadIncidents(lang);
   return (
     <Page className="max-w-[600px]">
-      <Link href="/pic/incidents" className="label">
-        ✕ {t("ปิด", "CLOSE")}
-      </Link>
-      <Display as="h1" size={44}>
-        INCIDENT
-      </Display>
+      <PageHeader
+        kicker={
+          <Link href="/pic/incidents">
+            ✕ {t("ปิด", "CLOSE")}
+          </Link>
+        }
+        title="INCIDENT"
+      />
       <IncidentForm options={options} initial={booking} afterSave="/pic/incidents" phone />
     </Page>
   );

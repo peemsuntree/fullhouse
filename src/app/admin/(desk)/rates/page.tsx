@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { Empty, Label } from "@/components/ui";
 import { SetRateForm, TierRow } from "@/components/admin/rates/rate-forms";
 import { withAuth } from "@/server/auth";
@@ -107,39 +108,39 @@ export default async function RateCardPage({ searchParams }: { searchParams: Pro
 
   return (
     <Page>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <Label>PRICE GUIDE</Label>
-          <h1 className="display text-[44px] leading-none lg:text-[56px]">RATE CARD</h1>
-          <p className="mt-1 max-w-[760px] text-[14px] text-muted">
+      <PageHeader
+        kicker="PRICE GUIDE"
+        title="RATE CARD"
+        sub={
+          <span className="block max-w-[760px]">
             Each cell: the rate set for that KOL at that venue (venue price / net pay). Grey = no rate, tier default. PICs set the real price on every
             shortlist — this only suggests.
-          </p>
-        </div>
-        <form method="get" className="flex flex-wrap items-end gap-2">
-          <input name="q" defaultValue={sp.q ?? ""} placeholder="Search nickname or IG" className="h-10 w-[180px] border border-edge bg-white px-2.5 text-[13px]" />
-          <select name="type" defaultValue={typeF} className="h-10 border border-edge bg-white px-2 text-[13px]">
-            <option value="">Type: All</option>
-            {types.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-          <select name="list" defaultValue={listF} className="h-10 border border-edge bg-white px-2 text-[13px]">
-            <option value="">List: All</option>
-            <option value="main">Main</option>
-            <option value="kol">KOL</option>
-            <option value="ff">F&amp;F</option>
-            <option value="reserve">Reserve</option>
-          </select>
-          <select name="venues" defaultValue={sp.venues ?? ""} className="h-10 border border-edge bg-white px-2 text-[13px]">
-            <option value="">Active venues</option>
-            <option value="all">All venues</option>
-          </select>
-          <button className="h-10 bg-ink px-4 text-[13px] font-semibold text-white">Filter</button>
-        </form>
-      </div>
+          </span>
+        }
+      />
+      <form method="get" className="flex flex-wrap items-end gap-2">
+        <input name="q" defaultValue={sp.q ?? ""} placeholder="Search nickname or IG" className="h-10 w-[180px] border border-edge bg-white px-2.5 text-[13px]" />
+        <select name="type" defaultValue={typeF} className="h-10 border border-edge bg-white px-2 text-[13px]">
+          <option value="">Type: All</option>
+          {types.map((t) => (
+            <option key={t} value={t}>
+              {t}
+            </option>
+          ))}
+        </select>
+        <select name="list" defaultValue={listF} className="h-10 border border-edge bg-white px-2 text-[13px]">
+          <option value="">List: All</option>
+          <option value="main">Main</option>
+          <option value="kol">KOL</option>
+          <option value="ff">F&amp;F</option>
+          <option value="reserve">Reserve</option>
+        </select>
+        <select name="venues" defaultValue={sp.venues ?? ""} className="h-10 border border-edge bg-white px-2 text-[13px]">
+          <option value="">Active venues</option>
+          <option value="all">All venues</option>
+        </select>
+        <button className="h-10 bg-ink px-4 text-[13px] font-semibold text-white">Filter</button>
+      </form>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 overflow-x-auto border border-line bg-white">

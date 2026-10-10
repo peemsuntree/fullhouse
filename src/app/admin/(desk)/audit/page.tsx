@@ -3,6 +3,7 @@ import Link from "next/link";
 import { and, desc, eq, gte, ilike, lt, sql, type SQL } from "drizzle-orm";
 import { accessLog, changeLog, people, users } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { requireUser, withAuth } from "@/server/auth";
 import { addDays, bkkParts, isoDate } from "@/lib/time";
 import { cn } from "@/lib/cn";
@@ -66,14 +67,14 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const input = "h-10 border-[1.5px] border-edge bg-white px-2.5 text-[13px]";
   return (
     <Page>
-      <div className="flex items-end justify-between">
-        <div>
-          <Link href="/admin/settings" className="font-mono text-[11px] font-semibold text-muted">
+      <PageHeader
+        kicker={
+          <Link href="/admin/settings" className="font-semibold">
             ← SETTINGS
           </Link>
-          <div className="display text-[56px] leading-none">AUDIT LOG</div>
-        </div>
-      </div>
+        }
+        title="AUDIT LOG"
+      />
       <div className="flex border-b-2 border-ink">
         <Link href="/admin/audit?log=changes" className={cn("px-4 py-2.5 text-[14px] font-semibold", log === "changes" && "bg-ink text-white")}>
           Changes

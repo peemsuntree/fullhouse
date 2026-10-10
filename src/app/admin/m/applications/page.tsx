@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 import { joinApplications, people, users } from "@/db/schema";
 import { withAuth } from "@/server/auth";
 import { fileUrl } from "@/server/files";
 import { Badge, Empty, Facts, Photo, type Tone } from "@/components/ui";
-import { BackLink, Screen } from "@/components/admin/mobile/ui";
+import { Screen } from "@/components/admin/mobile/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { ApplicationDecide } from "@/components/admin/mobile/application-decide";
 import { followersShort } from "@/lib/money";
 import { cn } from "@/lib/cn";
@@ -59,8 +61,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
   if (!d)
     return (
       <Screen>
-        <BackLink href="/admin/m/inbox">INBOX</BackLink>
-        <h1 className="display text-[40px]">Applications</h1>
+        <PageHeader kicker={<Link href="/admin/m/inbox">← INBOX</Link>} title="Applications" />
         <Empty title="No applications" />
       </Screen>
     );
@@ -89,13 +90,15 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
 
   return (
     <Screen>
-      <BackLink href="/admin/m/inbox">INBOX</BackLink>
-      <div className="flex items-end justify-between">
-        <h1 className="display text-[40px]">Applications</h1>
-        <span className="font-mono text-[13px] font-semibold">
-          {d.pos + 1} / {d.total}
-        </span>
-      </div>
+      <PageHeader
+        kicker={<Link href="/admin/m/inbox">← INBOX</Link>}
+        title="Applications"
+        right={
+          <span className="font-mono text-[13px] font-semibold">
+            {d.pos + 1} / {d.total}
+          </span>
+        }
+      />
 
       <div className="flex gap-2">
         <div className="w-[110px] shrink-0">

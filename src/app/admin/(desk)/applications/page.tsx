@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Page } from "@/components/shell/app-shell";
-import { Badge, Empty, Label, Photo } from "@/components/ui";
+import { Badge, Empty, Photo } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { ApplicationDetail } from "@/components/admin/applications/application-detail";
 import { JOIN_STATUS, ago } from "@/components/admin/people/labels";
 import { requireUser } from "@/server/auth";
@@ -26,24 +27,17 @@ export default async function ApplicationsPage(props: PageProps<"/admin/applicat
 
   return (
     <Page>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <Label size={12}>SELF SIGN-UPS · NO APP ACCESS UNTIL APPROVED</Label>
-          <h1 className="display text-[44px] leading-[1.1] lg:text-[56px]">
-            APPLICATIONS <span className="text-brand">{toReview}</span>
-          </h1>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {JOIN_TABS.map((t) => (
-            <Link
-              key={t}
-              href={`/admin/applications?tab=${t}`}
-              className={cn("border px-3.5 py-2 text-[13px] font-semibold", tab === t ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink")}
-            >
-              {TAB_LABEL[t]} <span className={cn("font-mono text-[11px]", t === "held" && d.counts.held && tab !== t ? "text-brand" : "opacity-70")}>{d.counts[t]}</span>
-            </Link>
-          ))}
-        </div>
+      <PageHeader kicker="SELF SIGN-UPS · NO APP ACCESS UNTIL APPROVED" title="APPLICATIONS" count={toReview} />
+      <div className="flex flex-wrap gap-1.5">
+        {JOIN_TABS.map((t) => (
+          <Link
+            key={t}
+            href={`/admin/applications?tab=${t}`}
+            className={cn("border px-3.5 py-2 text-[13px] font-semibold", tab === t ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink")}
+          >
+            {TAB_LABEL[t]} <span className={cn("font-mono text-[11px]", t === "held" && d.counts.held && tab !== t ? "text-brand" : "opacity-70")}>{d.counts[t]}</span>
+          </Link>
+        ))}
       </div>
 
       <div className="grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">

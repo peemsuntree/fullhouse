@@ -2,7 +2,8 @@ import Link from "next/link";
 import { and, asc, desc, eq, gte, inArray, isNull, ne, sql } from "drizzle-orm";
 import { bookings, groupGuests, nightApplications, people, settings, shortlistItems, shortlists, venueNights, venues } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
-import { Display, Empty, Label } from "@/components/ui";
+import { Empty } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { ApplicationsBoard, type AppGroup } from "@/components/pic/applications-board";
 import { getT } from "@/lib/i18n/server";
 import { businessNight, diffDays, fmtNight, fmtTime, hm } from "@/lib/time";
@@ -157,21 +158,26 @@ export default async function ApplicationsPage() {
 
   return (
     <Page>
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <Label>
+      <PageHeader
+        kicker={
+          <>
             {t("KOL สมัครคืนที่ร้านเปิด", "KOLs applying to open nights")}
             <span className="hidden lg:inline">{t(" · อนุมัติแล้วจะเข้า shortlist ของคืนนั้น", " · approved → that night's shortlist")}</span>
-          </Label>
-          <Display as="h1" className="text-[48px] lg:text-[56px]">
+          </>
+        }
+        title={
+          <>
             <span className="lg:hidden">APPLY</span>
-            <span className="hidden lg:inline">APPLICATIONS</span> <span className="text-brand">{data.left}</span>
-          </Display>
-        </div>
-        <Link href="/pic/shortlists" className="hidden font-mono text-[12px] font-semibold text-brand lg:block">
-          {t("เปิด SHORTLIST BUILDER →", "OPEN SHORTLIST BUILDER →")}
-        </Link>
-      </div>
+            <span className="hidden lg:inline">APPLICATIONS</span>
+          </>
+        }
+        count={data.left}
+        right={
+          <Link href="/pic/shortlists" className="hidden font-mono text-[12px] font-semibold text-brand lg:block">
+            {t("เปิด SHORTLIST BUILDER →", "OPEN SHORTLIST BUILDER →")}
+          </Link>
+        }
+      />
       {data.groups.length === 0 ? (
         <Empty title={t("ยังไม่มีใบสมัคร", "No applications")} />
       ) : (

@@ -5,7 +5,8 @@ import { alias } from "drizzle-orm/pg-core";
 import { bookings, contentPosts, incidents, people, settings, users, venues } from "@/db/schema";
 import { withAuth } from "@/server/auth";
 import { Badge, Label } from "@/components/ui";
-import { BackLink, Screen } from "@/components/admin/mobile/ui";
+import { Screen } from "@/components/admin/mobile/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { DisputeDecide } from "@/components/admin/mobile/dispute-decide";
 import { markLabel } from "@/components/admin/mobile/format";
 import { baht, num } from "@/lib/money";
@@ -100,19 +101,20 @@ export default async function DisputePage({ params, searchParams }: { params: Pr
 
   return (
     <Screen>
-      <div className="flex items-center justify-between">
-        <BackLink href="/admin/m/inbox">INBOX</BackLink>
-        <Badge tone={b.status === "disputed" ? "warnSoft" : b.status === "attended" ? "okSoft" : "brandSoft"} size={10}>
-          {b.status === "disputed" ? "DISPUTED" : `DECIDED · ${markLabel(b.status)}`}
-        </Badge>
-      </div>
-
-      <div>
-        <h1 className="display text-[48px]">{b.nickname}</h1>
-        <div className="mt-1 font-mono text-[12px] font-medium text-muted">
-          {b.venueName} · {fmtNight(b.night)} · {baht(b.venuePrice)} / {baht(b.netPay)}
-        </div>
-      </div>
+      <PageHeader
+        kicker={<Link href="/admin/m/inbox">← INBOX</Link>}
+        title={b.nickname}
+        sub={
+          <span className="font-mono text-[12px] font-medium">
+            {b.venueName} · {fmtNight(b.night)} · {baht(b.venuePrice)} / {baht(b.netPay)}
+          </span>
+        }
+        right={
+          <Badge tone={b.status === "disputed" ? "warnSoft" : b.status === "attended" ? "okSoft" : "brandSoft"} size={10}>
+            {b.status === "disputed" ? "DISPUTED" : `DECIDED · ${markLabel(b.status)}`}
+          </Badge>
+        }
+      />
 
       <div className="grid grid-cols-2 gap-px border border-line bg-line">
         <div className="bg-white p-3">

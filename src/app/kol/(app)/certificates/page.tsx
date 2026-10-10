@@ -7,6 +7,7 @@ import { bkkParts, fmtNight, monthLabel } from "@/lib/time";
 import { add, baht } from "@/lib/money";
 import { formLabel } from "@/lib/tax";
 import { SectionTitle } from "@/components/kol/ui";
+import { PageHeader } from "@/components/shell/page-header";
 
 export const metadata = { title: "50 ทวิ" };
 
@@ -39,25 +40,21 @@ export default async function CertificatesPage() {
 
   return (
     <div className="flex flex-col gap-3.5 px-4 pt-4">
-      <Link href="/kol/earnings" className="font-mono text-[11px] font-medium text-muted">
-        ← {t("รายได้", "EARNINGS")}
-      </Link>
-      <div>
-        <div className="display text-[48px] leading-none">50 ทวิ</div>
-        <div className="mt-1 text-[13px] text-muted">
-          {t(
-            "หนังสือรับรองการหักภาษี ณ ที่จ่าย · 1 ใบต่อการโอน 1 ครั้ง ใช้ยื่นภาษีปลายปี",
-            "Withholding tax certificates · one per transfer · use them for your annual tax return",
-          )}
-        </div>
-      </div>
+      <PageHeader
+        kicker={<Link href="/kol/earnings">← INCOME</Link>}
+        title="50 ทวิ"
+        sub={t(
+          "หนังสือรับรองการหักภาษี ณ ที่จ่าย · 1 ใบต่อการโอน 1 ครั้ง ใช้ยื่นภาษีปลายปี",
+          "Withholding tax certificates · one per transfer · use them for your annual tax return",
+        )}
+      />
       <div className="grid grid-cols-2 gap-px border border-line bg-line">
         <div className="flex flex-col gap-0.5 bg-white p-3">
           <span className="font-mono text-[10px] font-medium text-muted">{t(`ภาษีที่ถูกหัก ปี ${yearBe}`, `TAX WITHHELD ${yearBe - 543}`)}</span>
           <span className="display text-[26px]">{baht(add(...thisYear.map((r) => r.tax)), { decimals: true })}</span>
         </div>
         <div className="flex flex-col gap-0.5 bg-white p-3">
-          <span className="font-mono text-[10px] font-medium text-muted">{t("รายได้ทั้งปี", "INCOME THIS YEAR")}</span>
+          <span className="font-mono text-[10px] font-medium text-muted">{t("Income ทั้งปี", "INCOME THIS YEAR")}</span>
           <span className="display text-[26px]">{baht(add(...thisYear.map((r) => r.amountPaid)))}</span>
         </div>
       </div>

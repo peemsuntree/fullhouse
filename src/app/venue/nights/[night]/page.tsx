@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { bookings, venueNights } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { Empty, buttonClass } from "@/components/ui";
 import { ShortlistBoard } from "@/components/venue/shortlist-board";
 import type { CardItem } from "@/components/venue/kol-detail";
@@ -104,18 +105,15 @@ export default async function ShortlistPage({ params }: { params: Promise<{ nigh
     const notSet = !row || row.openSlots === null || row.closed || row.openSlots === 0;
     return (
       <Page>
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <Link href="/venue" className="font-mono text-[12px] font-medium text-muted lg:hidden">
-              ← {t("หน้าหลัก", "HOME")}
-            </Link>
-            <div className="label mt-3 lg:mt-0">{t("ชอร์ตลิสต์ · คัดโดย FULL HOUSE", "SHORTLIST · CURATED BY FULL HOUSE")}</div>
-            <div className="display mt-1 text-[52px] leading-[1.05] lg:text-[64px]">
-              {titleDow} <span className="text-brand">{titleRest}</span>
-            </div>
-          </div>
-          <NightChips chips={chips} />
-        </div>
+        <Link href="/venue" className="font-mono text-[12px] font-medium text-muted lg:hidden">
+          ← {t("หน้าหลัก", "HOME")}
+        </Link>
+        <PageHeader
+          kicker={t("ชอร์ตลิสต์ · คัดโดย FULL HOUSE", "SHORTLIST · CURATED BY FULL HOUSE")}
+          title={titleDow}
+          count={titleRest}
+          right={<NightChips chips={chips} className="lg:max-w-[440px]" />}
+        />
         {row?.closed ? (
           <Empty title={t("ปิดคืนนี้", "Closed this night")} />
         ) : notSet ? (
@@ -171,14 +169,6 @@ export default async function ShortlistPage({ params }: { params: Promise<{ nigh
 
   return (
     <Page>
-      {sl.status === "confirmed" && (
-        <div className="flex items-center justify-between gap-3 bg-ink px-3.5 py-2.5 text-[13px] text-white">
-          <span>{t("ส่งตัวเลือกครบแล้วสำหรับคืนนี้ — ที่ว่างเต็ม", "Picks are sent for this night — all slots are taken.")}</span>
-          <Link href={`/venue/requests?night=${night}`} className={buttonClass("white", { size: "sm" })}>
-            {t("ดูคำขอ →", "Requests →")}
-          </Link>
-        </div>
-      )}
       <ShortlistBoard
         night={night}
         venueNightId={row!.id}
@@ -191,6 +181,16 @@ export default async function ShortlistPage({ params }: { params: Promise<{ nigh
         budget={{ budget: data.budget.budget, booked: data.budget.booked, left: data.budget.left }}
         items={cardItems}
         chips={<NightChips chips={chips} />}
+        banner={
+          sl.status === "confirmed" && (
+            <div className="flex items-center justify-between gap-3 bg-ink px-3.5 py-2.5 text-[13px] text-white">
+              <span>{t("ส่งตัวเลือกครบแล้วสำหรับคืนนี้ — ที่ว่างเต็ม", "Picks are sent for this night — all slots are taken.")}</span>
+              <Link href={`/venue/requests?night=${night}`} className={buttonClass("white", { size: "sm" })}>
+                {t("ดูคำขอ →", "Requests →")}
+              </Link>
+            </div>
+          )
+        }
         confirmed={sl.status === "confirmed"}
       />
     </Page>

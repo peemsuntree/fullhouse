@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Page } from "@/components/shell/app-shell";
-import { Empty, PageTitle } from "@/components/ui";
+import { Empty } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { getT } from "@/lib/i18n/server";
 import { businessNight, fmtNight, hm, nightTime } from "@/lib/time";
 import { withAuth } from "@/server/auth";
@@ -29,7 +30,7 @@ export default async function CheckInIndex() {
   if (target) redirect(`/pic/check-in/${target}`);
   return (
     <Page>
-      <PageTitle kicker={fmtNight(tonight, lang)} title="CHECK-IN" size={52} />
+      <PageHeader kicker={fmtNight(tonight, lang)} title="CHECK-IN" />
       <Empty title={t("คืนนี้ไม่มีรายชื่อ", "No list tonight")} />
     </Page>
   );

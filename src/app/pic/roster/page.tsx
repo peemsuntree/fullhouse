@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Page } from "@/components/shell/app-shell";
-import { Badge, Display, Label, Photo, type Tone } from "@/components/ui";
+import { Badge, Photo, type Tone } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 import { RosterFilters } from "@/components/pic/roster-filters";
 import { PersonEditor } from "@/components/pic/person-editor";
+import { RouteDrawer } from "@/components/pic/route-drawer";
 import { AddPersonForm } from "@/components/pic/add-person-form";
 import { getT } from "@/lib/i18n/server";
 import { fmtNight } from "@/lib/time";
@@ -63,20 +65,24 @@ export default async function RosterPage(props: PageProps<"/pic/roster">) {
 
   return (
     <Page className="relative">
-      <div className={cn("grid gap-5", panel && "lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start")}>
+      <div className="grid gap-5">
         <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <Label className="hidden lg:block">{t("ทุกคนในระบบ · ยกเว้นข้อมูลบัตรและบัญชี", "Everyone in the roster · no ID or bank details")}</Label>
-              <Display as="h1" className="text-[48px] lg:text-[56px]">
+          <PageHeader
+            kicker={<span className="hidden lg:inline">{t("ทุกคนในระบบ · ยกเว้นข้อมูลบัตรและบัญชี", "Everyone in the roster · no ID or bank details")}</span>}
+            title={
+              <>
                 ROSTER <span className="hidden text-faint lg:inline">{roster.all}</span>
-              </Display>
-            </div>
-            <span className="font-mono text-[12px] font-medium text-muted lg:hidden">{t(`${roster.all} คน`, `${roster.all} people`)}</span>
-            <Link href={qs({ mode: "add", sel: null })} className="display hidden h-[46px] items-center bg-brand px-[18px] text-[18px] text-white lg:flex">
-              + {t("เพิ่มคน", "ADD PERSON")}
-            </Link>
-          </div>
+              </>
+            }
+            right={
+              <>
+                <span className="font-mono text-[12px] font-medium text-muted lg:hidden">{t(`${roster.all} คน`, `${roster.all} people`)}</span>
+                <Link href={qs({ mode: "add", sel: null })} className="display hidden h-[46px] items-center bg-brand px-[18px] text-[18px] text-white lg:flex">
+                  + {t("เพิ่มคน", "ADD PERSON")}
+                </Link>
+              </>
+            }
+          />
           <RosterFilters types={roster.types} />
 
           {/* desktop table */}
@@ -143,21 +149,26 @@ export default async function RosterPage(props: PageProps<"/pic/roster">) {
         </div>
 
         {panel && (
-          <div className="hidden lg:block">
+          <RouteDrawer closeHref={closeHref}>
             {adding ? (
-              <div className="flex flex-col border-2 border-brand bg-white">
-                <div className="border-b border-line p-4">
-                  <div className="label">{t("เพิ่มคนใหม่", "NEW PERSON")}</div>
-                  <div className="display text-[40px]">ADD PERSON</div>
+              <div className="flex flex-col">
+                <div className="flex items-start justify-between gap-3 border-b border-line p-4">
+                  <div>
+                    <div className="label">{t("เพิ่มคนใหม่", "NEW PERSON")}</div>
+                    <div className="display text-[40px]">ADD PERSON</div>
+                  </div>
+                  <Link href={closeHref} scroll={false} className="p-1 text-[20px] leading-none" aria-label="Close">
+                    ✕
+                  </Link>
                 </div>
                 <div className="p-4">
                   <AddPersonForm openHrefBase={qs({ mode: null, sel: "__ID__" })} closeHref={closeHref} types={roster.types} />
                 </div>
               </div>
             ) : person ? (
-              <PersonEditor key={person.person.id} data={person} closeHref={closeHref} types={roster.types} />
+              <PersonEditor key={person.person.id} data={person} closeHref={closeHref} types={roster.types} framed={false} />
             ) : null}
-          </div>
+          </RouteDrawer>
         )}
       </div>
 

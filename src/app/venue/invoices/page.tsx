@@ -1,6 +1,7 @@
 import { desc, eq, inArray } from "drizzle-orm";
 import { invoices, receipts, venueWhtCerts } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { Empty } from "@/components/ui";
 import { WhtUpload } from "@/components/venue/wht-upload";
 import { rangeLabel } from "@/components/venue/helpers";
@@ -150,10 +151,7 @@ export default async function InvoicesPage() {
 
   return (
     <Page>
-      <div className="flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between">
-        <div className="display text-[44px] leading-none lg:text-[56px]">{t("ใบแจ้งหนี้", "INVOICES")}</div>
-        {stats}
-      </div>
+      <PageHeader title={t("ใบแจ้งหนี้", "INVOICES")} right={stats} />
       {credits.length > 0 && (
         <div className="flex flex-col border border-line bg-white">
           {credits.map((c) => (

@@ -6,7 +6,8 @@ import { requireUser, withAuth, homeFor } from "@/server/auth";
 import { getT } from "@/lib/i18n/server";
 import { LangProvider } from "@/lib/i18n/client";
 import { fmtNight, fmtTime, bkkToday } from "@/lib/time";
-import { Display, Label, Empty } from "@/components/ui";
+import { Empty } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
 
 export const metadata = { title: "Notifications" };
 
@@ -29,21 +30,22 @@ export default async function NotificationsPage() {
   const unread = rows.filter((r) => !r.readAt).length;
   return (
     <LangProvider lang={lang}>
-      <div className="mx-auto flex min-h-dvh max-w-[640px] flex-col gap-3.5 bg-paper px-4 pb-10 pt-5">
-        <div className="flex items-center justify-between">
-          <Link href={homeFor(u)} className="label">
-            ← {t("กลับ", "BACK")}
-          </Link>
-          {unread > 0 && (
-            <form action={markAllRead}>
-              <button className="font-mono text-[11px] font-semibold text-brand">{t("อ่านทั้งหมด", "MARK ALL READ")}</button>
-            </form>
-          )}
-        </div>
-        <div>
-          <Label>{t(`ยังไม่อ่าน ${unread}`, `${unread} UNREAD`)}</Label>
-          <Display size={44}>{t("การแจ้งเตือน", "NOTIFICATIONS")}</Display>
-        </div>
+      <div className="mx-auto flex min-h-dvh max-w-[640px] flex-col gap-3.5 bg-paper px-4 pb-10 pt-3 lg:pt-7">
+        <PageHeader
+          kicker={
+            <>
+              <Link href={homeFor(u)}>← {t("กลับ", "BACK")}</Link> · {t(`ยังไม่อ่าน ${unread}`, `${unread} UNREAD`)}
+            </>
+          }
+          title={t("การแจ้งเตือน", "NOTIFICATIONS")}
+          right={
+            unread > 0 && (
+              <form action={markAllRead}>
+                <button className="font-mono text-[11px] font-semibold text-brand">{t("อ่านทั้งหมด", "MARK ALL READ")}</button>
+              </form>
+            )
+          }
+        />
         {rows.length === 0 ? (
           <Empty title={t("ยังไม่มี", "NOTHING YET")} />
         ) : (

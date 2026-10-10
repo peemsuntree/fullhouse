@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { changeLog, invites, users, venueContacts, venueSlotPatterns, venues } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
-import { Badge, Label } from "@/components/ui";
+import { PageHeader } from "@/components/shell/page-header";
+import { Badge } from "@/components/ui";
 import { ContactsPanel, PatternEditor, StageSelect, VenueSectionForm, VenueUsersPanel, type FieldValue } from "@/components/admin/venues/venue-forms";
 import { BILLING, SECTIONS, STAGES } from "@/components/admin/venues/fields";
 import { withAuth } from "@/server/auth";
@@ -94,33 +95,39 @@ export default async function VenueProfile({ params }: { params: Promise<{ id: s
 
   return (
     <Page>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0">
-          <Label>
+      <PageHeader
+        kicker={
+          <>
             <Link href="/admin/venues" className="hover:text-ink">
               VENUES
             </Link>{" "}
             / {[stageLabel, v.type, v.area, v.capacity ? `CAP ${v.capacity}` : null].filter(Boolean).join(" · ").toUpperCase()}
-          </Label>
-          <h1 className="display text-[44px] leading-none lg:text-[56px]">{v.name.toUpperCase()}</h1>
-          <div className="mt-1.5 text-[13px] leading-normal text-muted">
-            {[v.legalName ?? v.legalNameTh, v.taxId && `Tax ID ${v.taxId}`, v.branch && (v.branch === "สำนักงานใหญ่" ? "HQ branch" : `Branch ${v.branch}`)].filter(Boolean).join(" · ") || "Legal details missing"}
-            {v.address && <br />}
-            {v.address}
-          </div>
-          {v.nextAction && (
-            <div className="mt-1 text-[13px]">
-              <b>Next:</b> {v.nextAction}
-              {v.nextActionDate ? ` · ${fmtNight(v.nextActionDate, "en", { dow: false })}` : ""}
+          </>
+        }
+        title={v.name.toUpperCase()}
+        sub={
+          <>
+            <div className="leading-normal">
+              {[v.legalName ?? v.legalNameTh, v.taxId && `Tax ID ${v.taxId}`, v.branch && (v.branch === "สำนักงานใหญ่" ? "HQ branch" : `Branch ${v.branch}`)].filter(Boolean).join(" · ") || "Legal details missing"}
+              {v.address && <br />}
+              {v.address}
             </div>
-          )}
-        </div>
-        <div className="flex flex-col items-start gap-1.5 lg:items-end">
-          <span className="label text-[10px]">PIPELINE STAGE</span>
-          <StageSelect venueId={v.id} stage={v.stage} />
-          {missing.length ? <Badge tone="brandSoft">INVOICING: DETAILS MISSING</Badge> : <Badge tone="okSoft">✓ READY TO INVOICE</Badge>}
-        </div>
-      </div>
+            {v.nextAction && (
+              <div className="mt-1 text-ink">
+                <b>Next:</b> {v.nextAction}
+                {v.nextActionDate ? ` · ${fmtNight(v.nextActionDate, "en", { dow: false })}` : ""}
+              </div>
+            )}
+          </>
+        }
+        right={
+          <div className="flex flex-col items-start gap-1.5 lg:items-end">
+            <span className="label text-[10px]">PIPELINE STAGE</span>
+            <StageSelect venueId={v.id} stage={v.stage} />
+            {missing.length ? <Badge tone="brandSoft">INVOICING: DETAILS MISSING</Badge> : <Badge tone="okSoft">✓ READY TO INVOICE</Badge>}
+          </div>
+        }
+      />
 
       <div className="grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-5">
         {[

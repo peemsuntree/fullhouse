@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Page } from "@/components/shell/app-shell";
+import { PageHeader } from "@/components/shell/page-header";
 import { Photo } from "@/components/ui";
 import { RosterFilters } from "@/components/admin/people/roster-filters";
 import { MergeDuplicatesButton, RosterTable } from "@/components/admin/people/roster-table";
@@ -46,15 +47,19 @@ export default async function RosterPage(props: PageProps<"/admin/people">) {
 
   return (
     <Page>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="display text-[44px] leading-none lg:text-[56px]">
-          ROSTER <span className="text-faint">{d.counts.total_all}</span>
-        </h1>
-        <div className="flex gap-2">
-          <MergeDuplicatesButton dups={d.dups} />
-          <AddPersonButton pics={d.pics} types={d.types} />
-        </div>
-      </div>
+      <PageHeader
+        title={
+          <>
+            ROSTER <span className="text-faint">{d.counts.total_all}</span>
+          </>
+        }
+        right={
+          <div className="flex gap-2">
+            <MergeDuplicatesButton dups={d.dups} />
+            <AddPersonButton pics={d.pics} types={d.types} />
+          </div>
+        }
+      />
 
       <div className="flex overflow-x-auto border-b-2 border-ink">
         {tabs.map((t) => (

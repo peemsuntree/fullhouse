@@ -51,7 +51,7 @@ export function AppShell({
           )}
           {controls}
           <div className="flex items-center justify-between border-t border-hair pt-2.5 font-mono text-[10.5px] font-semibold text-muted">
-            <LangToggle bare />
+            <LangToggle className="px-2 py-1 text-[10.5px]" />
             <a href="/account/line" className="hover:text-ink">
               LINE
             </a>
