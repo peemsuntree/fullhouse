@@ -76,10 +76,14 @@ export function MonthNav({ month, href, label }: { month: string; href: (m: stri
   const prev = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
   const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
   return (
-    <div className="inline-flex items-center border-[1.5px] border-ink bg-white">
-      <Link href={href(prev)} className="px-3 py-2 font-mono text-[12px] font-semibold">‹</Link>
-      <span className="px-2 font-mono text-[12px] font-semibold">{label}</span>
-      <Link href={href(next)} className="px-3 py-2 font-mono text-[12px] font-semibold">›</Link>
+    <div className="inline-flex min-h-11 items-stretch border-[1.5px] border-ink bg-white">
+      <Link href={href(prev)} scroll={false} aria-label="Previous month" className="flex w-11 items-center justify-center font-mono text-[16px] font-semibold hover:bg-paper">
+        ‹
+      </Link>
+      <span className="flex items-center px-2 font-mono text-[12px] font-semibold">{label}</span>
+      <Link href={href(next)} scroll={false} aria-label="Next month" className="flex w-11 items-center justify-center font-mono text-[16px] font-semibold hover:bg-paper">
+        ›
+      </Link>
     </div>
   );
 }
