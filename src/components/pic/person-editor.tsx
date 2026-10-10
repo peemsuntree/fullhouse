@@ -1,8 +1,8 @@
 "use client";
-import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Photo } from "@/components/ui";
+import { DrawerClose } from "@/components/ui/client";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
 import { addPhotoAction, removePhotoAction, updatePersonAction, type PersonEdit } from "@/server/actions/pic";
@@ -138,9 +138,7 @@ export function PersonEditor({ data, closeHref, types, framed = true }: { data: 
           <button type="button" onClick={() => setShowHist((v) => !v)} className="font-mono text-[11px] font-semibold text-brand">
             {showHist ? t("ปิด HISTORY", "HIDE HISTORY") : "HISTORY"}
           </button>
-          <Link href={closeHref} className="p-1 text-[20px] leading-none text-ink" aria-label="Close">
-            ✕
-          </Link>
+          <DrawerClose href={closeHref} />
         </div>
       </div>
 

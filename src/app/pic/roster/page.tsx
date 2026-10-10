@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/shell/page-header";
 import { RosterFilters } from "@/components/pic/roster-filters";
 import { PersonEditor } from "@/components/pic/person-editor";
 import { RouteDrawer } from "@/components/pic/route-drawer";
+import { DrawerClose } from "@/components/ui/client";
 import { AddPersonForm } from "@/components/pic/add-person-form";
 import { getT } from "@/lib/i18n/server";
 import { fmtNight } from "@/lib/time";
@@ -157,9 +158,7 @@ export default async function RosterPage(props: PageProps<"/pic/roster">) {
                     <div className="label">{t("เพิ่มคนใหม่", "NEW PERSON")}</div>
                     <div className="display text-[40px]">ADD PERSON</div>
                   </div>
-                  <Link href={closeHref} scroll={false} className="p-1 text-[20px] leading-none" aria-label="Close">
-                    ✕
-                  </Link>
+                  <DrawerClose href={closeHref} />
                 </div>
                 <div className="p-4">
                   <AddPersonForm openHrefBase={qs({ mode: null, sel: "__ID__" })} closeHref={closeHref} types={roster.types} />

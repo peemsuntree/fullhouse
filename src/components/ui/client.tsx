@@ -2,7 +2,7 @@
 /**
  * Interactive UI pieces (client components).
  */
-import { useEffect, useState, useTransition } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
@@ -249,6 +249,24 @@ export function Tabs<T extends string>({
   );
 }
 
+const DrawerCloseCtx = createContext<(() => void) | null>(null);
+
+/** ✕ for content inside a bare Drawer — plays the slide-out, then closes. Falls back to a link outside a drawer. */
+export function DrawerClose({ href, className }: { href?: string; className?: string }) {
+  const close = useContext(DrawerCloseCtx);
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      onClick={() => (close ? close() : href && router.push(href, { scroll: false }))}
+      className={cn("p-1 text-[20px] leading-none text-ink", className)}
+      aria-label="Close"
+    >
+      ✕
+    </button>
+  );
+}
+
 /**
  * Right-hand drawer over the page (desktop editing panels). Full-screen sheet on
  * phone. Closes on ✕, Esc and a click on the backdrop.
@@ -273,9 +291,18 @@ export function Drawer({
   children: React.ReactNode;
   width?: number;
 }) {
+  // play the slide-out, then tell the parent to close
+  const [closing, setClosing] = useState(false);
+  const close = useCallback(() => {
+    setClosing(true);
+    setTimeout(() => {
+      onClose();
+      setClosing(false);
+    }, 180);
+  }, [onClose]);
   useEffect(() => {
     if (!open) return;
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const k = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", k);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -283,14 +310,14 @@ export function Drawer({
       window.removeEventListener("keydown", k);
       document.body.style.overflow = prev;
     };
-  }, [open, onClose]);
+  }, [open, close]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-[rgba(20,17,17,.35)]" onClick={onClose}>
+    <div className="fh-drawer-backdrop fixed inset-0 z-50 flex justify-end" data-closing={closing || undefined} onClick={close}>
       <aside
         role="dialog"
         aria-modal="true"
-        className="flex h-full w-full flex-col border-l-4 border-ink bg-white shadow-[0_0_60px_rgba(20,17,17,.25)]"
+        className="fh-drawer-panel flex h-full w-full flex-col border-l-4 border-ink bg-white shadow-[0_0_60px_rgba(20,17,17,.25)]"
         style={{ maxWidth: width }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -299,13 +326,15 @@ export function Drawer({
             <span className="label">{title}</span>
             <div className="flex items-center gap-3">
               {actions}
-              <button type="button" onClick={onClose} className="p-1 text-[20px] leading-none" aria-label="Close">
+              <button type="button" onClick={close} className="p-1 text-[20px] leading-none" aria-label="Close">
                 ✕
               </button>
             </div>
           </div>
         )}
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <DrawerCloseCtx.Provider value={close}>{children}</DrawerCloseCtx.Provider>
+        </div>
       </aside>
     </div>
   );
