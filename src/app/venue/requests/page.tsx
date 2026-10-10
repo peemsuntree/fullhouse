@@ -53,8 +53,11 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
     const open = rowBy.get(n)?.openSlots ?? 0;
     return {
       href: `/venue/requests?night=${n}`,
-      label: `${dowLabel(dow(n), lang)} ${Number(n.slice(8))}${st.used || open ? ` · ${st.used}/${open}` : ""}`,
+      dow: dowLabel(dow(n), lang),
+      day: Number(n.slice(8)),
+      status: st.used || open ? `${st.used}/${open}` : "–",
       active: n === sel,
+      dim: !st.used && !open,
     };
   });
 

@@ -79,23 +79,24 @@ export default async function ShortlistPage({ params }: { params: Promise<{ nigh
   const guests = sl ? await guestPhotosForShortlist(u, sl.id) : new Map<string, (string | null)[]>();
   const stats = slotStats(bks as VBooking[]);
 
-  const chipFor = (n: string): Chip | null => {
+  // date strip: a week from tonight, shifted so the selected night is always in it
+  const stripStart = night < tonight ? night : night > addDays(tonight, 6) ? addDays(night, -3) : tonight;
+  const chips: Chip[] = Array.from({ length: 7 }, (_, i) => addDays(stripStart, i)).map((n) => {
     const info = data.ni.infos.get(n);
-    if (!info) return null;
-    const lbl = `${dowLabel(dow(n), lang)} ${Number(n.slice(8))}`;
-    const open = info.openSlots ?? 0;
-    if (info.shortlist?.status === "published") return { href: `/venue/nights/${n}`, label: `${lbl} · ${t("ชอร์ตลิสต์", "shortlist")}`, active: n === night };
-    if (info.used > 0 || info.shortlist?.status === "confirmed") return { href: `/venue/nights/${n}`, label: `${lbl} · ${info.used}/${open}`, active: n === night };
-    if (open > 0 && !info.closed && n >= tonight) return { href: `/venue/nights/${n}`, label: `${lbl} · ${t("กำลังคัด", "curating")}`, active: n === night };
-    return n === night ? { href: `/venue/nights/${n}`, label: lbl, active: true } : null;
-  };
-  const chipNights = [...data.ni.infos.keys()].filter((n) => n >= tonight || n === night);
-  const chips: Chip[] = [];
-  for (const n of chipNights) {
-    const c = chipFor(n);
-    if (c) chips.push(c);
-    if (chips.length >= 5 && n > night) break;
-  }
+    const open = info?.openSlots ?? 0;
+    const listed = info?.shortlist?.status === "published";
+    const status = !info || info.closed || !open ? "–" : listed ? t("ลิสต์", "LIST") : info.used > 0 || info.shortlist?.status === "confirmed" ? `${info.used}/${open}` : `${open}`;
+    return {
+      href: `/venue/nights/${n}`,
+      dow: dowLabel(dow(n), lang),
+      today: n === tonight,
+      day: Number(n.slice(8)),
+      status,
+      active: n === night,
+      dot: listed,
+      dim: !info || info.closed || !open,
+    };
+  });
 
   const titleDow = `${dowLabel(dow(night), "en").toUpperCase()} ${Number(night.slice(8))}`;
   const titleRest = monthLabel(Number(night.slice(5, 7)), "en").toUpperCase();

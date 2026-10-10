@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { companyMissing } from "@/lib/tax";
+import { MonthPicker } from "./month-picker";
 
 /** Shared money-screen pieces (server-safe). */
 
@@ -80,7 +81,7 @@ export function MonthNav({ month, href, label }: { month: string; href: (m: stri
       <Link href={href(prev)} scroll={false} aria-label="Previous month" className="flex w-11 items-center justify-center font-mono text-[16px] font-semibold hover:bg-paper">
         ‹
       </Link>
-      <span className="flex items-center px-2 font-mono text-[12px] font-semibold">{label}</span>
+      <MonthPicker month={month} label={label} template={href("__M__")} />
       <Link href={href(next)} scroll={false} aria-label="Next month" className="flex w-11 items-center justify-center font-mono text-[16px] font-semibold hover:bg-paper">
         ›
       </Link>

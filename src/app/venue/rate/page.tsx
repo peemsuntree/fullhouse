@@ -61,7 +61,7 @@ export default async function RatePage({ searchParams }: { searchParams: Promise
     });
 
   const kicker = `${sel === yesterday ? t("เมื่อคืน", "LAST NIGHT") : t("คืน", "NIGHT")} · ${fmtNight(sel, lang).toUpperCase()}`;
-  const chips = nights.slice(0, 5).map((n) => ({ href: `/venue/rate?night=${n}`, label: `${dowLabel(dow(n), lang)} ${Number(n.slice(8))}`, active: n === sel }));
+  const chips = nights.slice(0, 7).map((n) => ({ href: `/venue/rate?night=${n}`, dow: dowLabel(dow(n), lang), day: Number(n.slice(8)), active: n === sel }));
   return (
     <Page>
       <RateNight key={sel} rows={rows} kicker={kicker} chips={<NightChips chips={chips} tone="ink" />} />
