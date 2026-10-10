@@ -38,7 +38,8 @@ export function PageHeader({
     >
       <div className="min-w-0">
         {/* the kicker line is always there so headlines line up page to page */}
-        <div className="label min-h-[15px] lg:truncate">{kicker ?? " "}</div>
+        {/* above the headline: Anton's tall line box overlaps it and would swallow back-link clicks */}
+        <div className="label relative z-10 min-h-[15px] lg:truncate">{kicker ?? " "}</div>
         <h1 className="display mt-1 text-[48px] leading-[0.95] lg:text-[56px]">
           {title}
           {count !== undefined && count !== null && <span className="text-brand"> {count}</span>}
