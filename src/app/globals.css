@@ -1,26 +1,111 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Full House design tokens — taken from the Claude Design files (design/*.dc.html).
+ * Raw club-culture look: square corners, hairline borders, Anton display type,
+ * IBM Plex Mono labels, IBM Plex Sans Thai body. Light theme everywhere.
+ */
+@theme {
+  --color-ink: #141111;
+  --color-paper: #f5f2ef;
+  --color-card: #ffffff;
+  --color-canvas: #dcd5cf;
+  --color-line: #e2dcd7;
+  --color-hair: #efeae6;
+  --color-edge: #cfc7c1;
+  --color-muted: #6b6360;
+  --color-faint: #8a817d;
+  --color-body2: #3a3434;
+  --color-chip: #efeae6;
+  --color-brand: #d6121f;
+  --color-brand-soft: #fbedee;
+  --color-brand-tint: #fff8f8;
+  --color-ok: #1f9d55;
+  --color-ok-ink: #1f7a45;
+  --color-ok-soft: #e6f4ec;
+  --color-warn: #f2b544;
+  --color-warn-ink: #9a6400;
+  --color-warn-soft: #fdf3de;
+  --color-line-app: #06c755;
+  --color-stripe-a: #ece6e1;
+  --color-stripe-b: #e3dcd6;
+
+  --font-sans: var(--font-plex-thai), "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), var(--font-plex-thai), ui-monospace, monospace;
+  --font-display: var(--font-anton), var(--font-kanit), Impact, sans-serif;
+
+  --radius: 0px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html,
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-family: var(--font-sans);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  input,
+  textarea,
+  select,
+  button {
+    font-family: inherit;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 1px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Anton display headline — always uppercase, tight */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+/* Mono label: "SAT 10 OCT · IN BY 22:30" */
+@utility label {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--color-muted);
+  text-transform: uppercase;
+}
+
+/* Photo placeholder stripes */
+@utility stripes {
+  background: repeating-linear-gradient(135deg, var(--color-stripe-a) 0 8px, var(--color-stripe-b) 8px 16px);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
 }

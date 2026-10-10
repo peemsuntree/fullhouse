@@ -1,0 +1,67 @@
+/**
+ * Money is numeric(12,2) in Postgres and arrives as strings. Do arithmetic in
+ * satang (integers) to avoid float drift, then format.
+ */
+export type Money = string | number | null | undefined;
+
+export function toSatang(v: Money): number {
+  if (v === null || v === undefined || v === "") return 0;
+  const n = typeof v === "number" ? v : Number(v);
+  return Math.round(n * 100);
+}
+export function fromSatang(s: number): string {
+  const neg = s < 0;
+  const a = Math.abs(s);
+  return `${neg ? "-" : ""}${Math.floor(a / 100)}.${String(a % 100).padStart(2, "0")}`;
+}
+export function num(v: Money): number {
+  return toSatang(v) / 100;
+}
+export function add(...vals: Money[]): string {
+  return fromSatang(vals.reduce<number>((s, v) => s + toSatang(v), 0));
+}
+export function sub(a: Money, b: Money): string {
+  return fromSatang(toSatang(a) - toSatang(b));
+}
+/** Multiply then round half-up to 2 decimals. */
+export function mulRound(v: Money, rate: number): string {
+  const x = (toSatang(v) * rate) / 100;
+  return (Math.round((x + Number.EPSILON) * 100) / 100).toFixed(2);
+}
+
+/** ฿5,500 (no decimals) */
+export function baht(v: Money, opts: { decimals?: boolean; sign?: boolean } = {}): string {
+  if (v === null || v === undefined || v === "") return "—";
+  const n = num(v);
+  const s = Math.abs(n).toLocaleString("en-US", {
+    minimumFractionDigits: opts.decimals ? 2 : 0,
+    maximumFractionDigits: opts.decimals ? 2 : 0,
+  });
+  return `${n < 0 ? "−" : opts.sign && n > 0 ? "+" : ""}฿${s}`;
+}
+/** 24,500.00 — documents */
+export function amount(v: Money): string {
+  return num(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+/** ฿28.7K */
+export function bahtShort(v: Money): string {
+  const n = num(v);
+  const a = Math.abs(n);
+  const s = a >= 1_000_000 ? `${(a / 1_000_000).toFixed(1)}M` : a >= 1000 ? `${(a / 1000).toFixed(1)}K` : `${a}`;
+  return `${n < 0 ? "−" : ""}฿${s}`;
+}
+/** 126K / 9.8K / 1.2M */
+export function followersShort(n: number | null | undefined): string {
+  if (n === null || n === undefined) return "—";
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 10_000) return `${Math.round(n / 1000)}K`;
+  if (n >= 1000) return `${(n / 1000).toFixed(1)}K`;
+  return String(n);
+}
+export function margin(venuePrice: Money, netPay: Money): string {
+  return sub(venuePrice, netPay);
+}
+export function marginPct(venuePrice: Money, netPay: Money): number {
+  const vp = toSatang(venuePrice);
+  return vp ? Math.round(((vp - toSatang(netPay)) / vp) * 100) : 0;
+}

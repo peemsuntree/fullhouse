@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Kanit:wght@700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+html,body{background:#DCD5CF}body{margin:0;font-family:'IBM Plex Sans Thai',sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#D6121F}a:hover{color:#141111}button{font-family:inherit;cursor:pointer}
+.dv-turn{width:max-content;min-width:100%;box-sizing:border-box;padding:48px;scroll-margin-top:16px}
+.dv-thd{display:flex;align-items:center;gap:14px;margin:0 0 28px}
+.dv-tid{font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:4px 8px;background:#D6121F;color:#fff;text-decoration:none}
+.dv-tname{font:600 14px 'IBM Plex Sans Thai',sans-serif;color:#141111}
+.dv-opts{display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start;max-width:2980px}
+.dv-opt{flex:none;display:flex;flex-direction:column;gap:10px;scroll-margin-top:16px}
+.dv-oid{font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:3px 7px;background:#141111;color:#fff;text-decoration:none}
+.dv-olabel{display:flex;align-items:baseline;gap:8px;font:500 12px 'IBM Plex Sans Thai',sans-serif;color:#4A4342}
+.dv-opt:target .dv-oid{background:#D6121F}
+</style>
+</helmet>
+<section class="dv-turn" id="fmoney">
+<div class="dv-thd"><img src="assets/fh-logo.png" alt="Full House" style="height:34px"><a class="dv-tid" href="#fmoney">FOUNDER ADMIN · MONEY</a><span class="dv-tname">F8–F14 · desktop 1440 · light · VAT off · only Attended bookings count</span></div>
+<div class="dv-opts">
+
+<!-- F8 -->
+<div class="dv-opt" id="F8"><div class="dv-olabel"><a class="dv-oid" href="#F8">F8</a>Billing — venue-weeks, issue invoice</div>
+<div style="width:1440px;min-height:860px;background:#F5F2EF;display:grid;grid-template-columns:220px minmax(0,1fr);color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.15)">
+<div style="background:#fff;border-right:1px solid #E2DCD7;padding:24px 14px;display:flex;flex-direction:column;gap:22px"><img src="assets/fh-logo.png" alt="Full House" style="width:110px;margin-left:6px"><div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><sc-for list="{{ navs.f8 }}" as="n" hint-placeholder-count="14"><div style="padding:8px 10px;background:{{ n.bg }};color:{{ n.fg }};display:flex;justify-content:space-between"><span>{{ n.label }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ n.badge }}</span></div></sc-for></div><div style="margin-top:auto;padding:10px;border-top:1px solid #E2DCD7;display:flex;flex-direction:column;gap:10px"><div><div style="font-size:14px;font-weight:600">Peem</div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">FOUNDER · PIC</div></div><div style="display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #141111"><span style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:#141111;color:#fff">FOUNDER</span><a href="FH PIC App.dc.html#P1-d" style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#141111;text-decoration:none">PIC ⇄</a></div></div></div>
+<div style="padding:28px 32px 40px;display:flex;flex-direction:column;gap:18px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font:56px/1 'Anton','Kanit',sans-serif">BILLING</div><div style="font-size:14px;color:#6B6360">Venue charged the sum of venue prices on Attended bookings. No fee on top, no-shows never charged.</div></div><span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:6px 10px;background:#E6F4EC;color:#1F7A45">✓ COMPANY DETAILS COMPLETE · VAT OFF</span></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:20px;align-items:start">
+<div style="background:#fff;border:1px solid #E2DCD7">
+<div style="display:grid;grid-template-columns:minmax(0,1.2fr) 110px 60px 50px 100px minmax(0,1fr) 90px 130px;gap:10px;padding:10px 16px;font:500 10.5px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360;border-bottom:1px solid #E2DCD7"><span>VENUE</span><span>WEEK</span><span style="text-align:right">KOL</span><span style="text-align:right">F&amp;F</span><span style="text-align:right">AMOUNT</span><span>TERMS</span><span style="text-align:right">UNSPENT</span><span></span></div>
+<sc-for list="{{ vweeks }}" as="w" hint-placeholder-count="7"><div style="display:grid;grid-template-columns:minmax(0,1.2fr) 110px 60px 50px 100px minmax(0,1fr) 90px 130px;gap:10px;padding:11px 16px;border-bottom:1px solid #EFEAE6;align-items:center;font-size:13px;background:{{ w.bg }}"><span style="font:18px 'Anton','Kanit',sans-serif">{{ w.v }}</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ w.wk }}</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ w.k }}</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ w.f }}</span><span style="font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ w.amt }}</span><span style="color:#6B6360;font-size:12px">{{ w.terms }}</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right;color:#6B6360">{{ w.un }}</span><span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:6px 8px;text-align:center;background:{{ w.sbg }};color:{{ w.sfg }}">{{ w.st }}</span></div></sc-for>
+</div>
+<div style="background:#fff;border:2px solid #141111;display:flex;flex-direction:column">
+<div style="padding:16px;border-bottom:1px solid #E2DCD7"><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">DRAFT · NUMBER ASSIGNED ON ISSUE</div><div style="font:30px 'Anton','Kanit',sans-serif">SUGAR RAY · 5–11 OCT</div><div style="font-size:12px;color:#6B6360">ใบแจ้งหนี้ / Invoice · after the week · 7 days · withholds 3%</div></div>
+<sc-for list="{{ invLines }}" as="l" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:minmax(0,1fr) 40px 80px;gap:8px;padding:8px 16px;border-bottom:1px solid #EFEAE6;font-size:12px"><span>{{ l.d }}</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ l.q }}</span><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ l.a }}</span></div></sc-for>
+<div style="padding:12px 16px;display:flex;flex-direction:column;gap:6px;font-size:13px">
+<div style="display:flex;justify-content:space-between"><span style="color:#6B6360">Subtotal</span><span style="font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">฿24,500.00</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#6B6360">VAT</span><span style="font:500 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#8A817D">not registered</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#6B6360">Total</span><span style="font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">฿24,500.00</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#6B6360">Venue withholds 3%</span><span style="font:500 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">− ฿735.00</span></div>
+<div style="display:flex;justify-content:space-between;border-top:1px solid #141111;padding-top:8px"><span style="font-weight:700">Expected payment</span><span style="font:24px 'Anton','Kanit',sans-serif">฿23,765.00</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#6B6360">Invoice date · due</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">12 OCT · 19 OCT</span></div>
+</div>
+<div style="padding:0 16px 16px;display:grid;grid-template-columns:1fr 2fr;gap:8px"><button style="height:50px;background:#fff;border:1.5px solid #141111;font-size:14px;font-weight:600">Preview PDF</button><button style="height:50px;background:#D6121F;color:#fff;border:none;font:18px 'Anton','Kanit',sans-serif">ISSUE INV-2026-0005</button></div>
+</div>
+</div></div></div></div>
+
+<!-- F9 -->
+<div class="dv-opt" id="F9"><div class="dv-olabel"><a class="dv-oid" href="#F9">F9</a>Payments received — receipts, part payments, venue WHT certs</div>
+<div style="width:1440px;min-height:860px;background:#F5F2EF;display:grid;grid-template-columns:220px minmax(0,1fr);color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.15)">
+<div style="background:#fff;border-right:1px solid #E2DCD7;padding:24px 14px;display:flex;flex-direction:column;gap:22px"><img src="assets/fh-logo.png" alt="Full House" style="width:110px;margin-left:6px"><div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><sc-for list="{{ navs.f9 }}" as="n" hint-placeholder-count="14"><div style="padding:8px 10px;background:{{ n.bg }};color:{{ n.fg }};display:flex;justify-content:space-between"><span>{{ n.label }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ n.badge }}</span></div></sc-for></div><div style="margin-top:auto;padding:10px;border-top:1px solid #E2DCD7;display:flex;flex-direction:column;gap:10px"><div><div style="font-size:14px;font-weight:600">Peem</div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">FOUNDER · PIC</div></div><div style="display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #141111"><span style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:#141111;color:#fff">FOUNDER</span><a href="FH PIC App.dc.html#P1-d" style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#141111;text-decoration:none">PIC ⇄</a></div></div></div>
+<div style="padding:28px 32px 40px;display:flex;flex-direction:column;gap:18px;min-width:0">
+<div style="font:56px/1 'Anton','Kanit',sans-serif">PAYMENTS RECEIVED</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#E2DCD7;border:1px solid #E2DCD7">
+<div style="background:#fff;padding:16px"><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">OPEN · EXPECTED</div><div style="font:36px 'Anton','Kanit',sans-serif">฿99,610</div><div style="font-size:12px;color:#6B6360">4 invoices, after venue WHT</div></div>
+<div style="background:#fff;padding:16px"><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">OVERDUE</div><div style="font:36px 'Anton','Kanit',sans-serif;color:#D6121F">฿21,340</div><div style="font-size:12px;color:#6B6360">Velvet Room · 3 days</div></div>
+<div style="background:#fff;padding:16px"><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">VENUE WHT CERTS OWED</div><div style="font:36px 'Anton','Kanit',sans-serif">3 · ฿2,880</div><div style="font-size:12px;color:#6B6360">needed for Full House's own tax filing</div></div>
+</div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="background:#fff;border:1px solid #E2DCD7"><div style="padding:14px 16px;border-bottom:1px solid #E2DCD7;font:24px 'Anton','Kanit',sans-serif">OPEN INVOICES</div>
+<div style="display:grid;grid-template-columns:130px minmax(0,1fr) 100px 90px 100px 100px 110px;gap:10px;padding:10px 16px;font:500 10.5px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360;border-bottom:1px solid #E2DCD7"><span>NUMBER</span><span>VENUE</span><span style="text-align:right">TOTAL</span><span style="text-align:right">WHT</span><span style="text-align:right">RECEIVED</span><span>DUE</span><span>STATUS</span></div>
+<sc-for list="{{ openInv }}" as="i" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:130px minmax(0,1fr) 100px 90px 100px 100px 110px;gap:10px;padding:11px 16px;border-bottom:1px solid #EFEAE6;align-items:center;font-size:13px;background:{{ i.bg }}"><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ i.no }}</span><span>{{ i.v }}</span><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ i.t }}</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right;color:#6B6360">{{ i.w }}</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ i.r }}</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ i.d }}</span><span style="font:600 10.5px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:3px 7px;background:{{ i.sbg }};color:{{ i.sfg }};justify-self:start">{{ i.s }}</span></div></sc-for></div>
+<div style="background:#fff;border:1px solid #E2DCD7"><div style="padding:14px 16px;border-bottom:1px solid #E2DCD7;font:24px 'Anton','Kanit',sans-serif">VENUE WHT CERTIFICATES (50 ทวิ TO FULL HOUSE)</div>
+<sc-for list="{{ vcerts }}" as="c" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:130px minmax(0,1fr) 100px 140px 120px;gap:10px;padding:11px 16px;border-bottom:1px solid #EFEAE6;align-items:center;font-size:13px"><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ c.no }}</span><span>{{ c.v }}</span><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ c.a }}</span><span style="font-size:12px;color:{{ c.fg }}">{{ c.s }}</span><span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#D6121F">{{ c.act }}</span></div></sc-for></div>
+</div>
+<div style="background:#fff;border:2px solid #141111;padding:16px;display:flex;flex-direction:column;gap:12px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">RECORD RECEIPT</span><span style="font:28px/1 'Anton','Kanit',sans-serif">INV-2026-0004 · MAISON NOIR</span><span style="font-size:12px;color:#6B6360">Expected ฿37,345.00 · received so far ฿20,000.00</span>
+<sc-for list="{{ receiptForm }}" as="f" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ f.l }}</span><div style="height:44px;border:1px solid {{ f.line }};display:flex;align-items:center;padding:0 10px;font:500 14px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ f.v }}</div></div></sc-for>
+<div style="background:#FDF3DE;color:#9A6400;padding:10px 12px;font-size:12px">Part payment. Invoice stays open with ฿0.00 left after this receipt → marked Paid.</div>
+<button style="height:50px;background:#D6121F;color:#fff;border:none;font:18px 'Anton','Kanit',sans-serif">ISSUE RC-2026-0006</button></div>
+</div></div></div></div>
+
+<!-- F10 -->
+<div class="dv-opt" id="F10"><div class="dv-olabel"><a class="dv-oid" href="#F10">F10</a>Pay run — one payout per KOL per night</div>
+<div style="width:1440px;min-height:860px;background:#F5F2EF;display:grid;grid-template-columns:220px minmax(0,1fr);color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.15)">
+<div style="background:#fff;border-right:1px solid #E2DCD7;padding:24px 14px;display:flex;flex-direction:column;gap:22px"><img src="assets/fh-logo.png" alt="Full House" style="width:110px;margin-left:6px"><div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><sc-for list="{{ navs.f10 }}" as="n" hint-placeholder-count="14"><div style="padding:8px 10px;background:{{ n.bg }};color:{{ n.fg }};display:flex;justify-content:space-between"><span>{{ n.label }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ n.badge }}</span></div></sc-for></div><div style="margin-top:auto;padding:10px;border-top:1px solid #E2DCD7;display:flex;flex-direction:column;gap:10px"><div><div style="font-size:14px;font-weight:600">Peem</div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">FOUNDER · PIC</div></div><div style="display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #141111"><span style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:#141111;color:#fff">FOUNDER</span><a href="FH PIC App.dc.html#P1-d" style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#141111;text-decoration:none">PIC ⇄</a></div></div></div>
+<div style="padding:28px 32px 40px;display:flex;flex-direction:column;gap:18px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">NIGHT FRI 9 OCT · LOCKED 04:00 · DUE TODAY</div><div style="font:56px/1 'Anton','Kanit',sans-serif">PAY RUN</div></div>
+<div style="display:flex;gap:8px"><button style="height:48px;padding:0 18px;background:#fff;border:1.5px solid #141111;font-size:14px;font-weight:600">Export transfer list (CSV)</button><button onClick="{{ markAll }}" style="height:48px;padding:0 22px;background:#D6121F;color:#fff;border:none;font:18px 'Anton','Kanit',sans-serif">MARK {{ selCount }} PAID…</button></div></div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#E2DCD7;border:1px solid #E2DCD7">
+<div style="background:#fff;padding:16px"><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">READY</div><div style="font:36px 'Anton','Kanit',sans-serif">{{ readyCount }} · {{ readyNet }}</div><div style="font-size:12px;color:#6B6360">net to transfer</div></div>
+<div style="background:#fff;padding:16px"><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">WHT 3% WITHHELD</div><div style="font:36px 'Anton','Kanit',sans-serif">{{ readyWht }}</div><div style="font-size:12px;color:#6B6360">one 50 ทวิ per payment</div></div>
+<div style="background:#fff;padding:16px"><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">BLOCKED</div><div style="font:36px 'Anton','Kanit',sans-serif;color:#D6121F">2</div><div style="font-size:12px;color:#6B6360">missing details</div></div>
+<div style="background:#fff;padding:16px"><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ON HOLD</div><div style="font:36px 'Anton','Kanit',sans-serif">1</div><div style="font-size:12px;color:#6B6360">founder hold · disputed</div></div>
+</div>
+<div style="background:#fff;border:1px solid #E2DCD7">
+<div style="display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 90px 90px 100px minmax(0,1.2fr) 150px;gap:10px;padding:10px 16px;font:500 10.5px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360;border-bottom:1px solid #E2DCD7"><span></span><span>KOL</span><span>VENUE</span><span style="text-align:right">GROSS</span><span style="text-align:right">WHT 3%</span><span style="text-align:right">NET</span><span>BANK / PROMPTPAY</span><span>STATUS</span></div>
+<sc-for list="{{ payouts }}" as="p" hint-placeholder-count="9"><div style="display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 90px 90px 100px minmax(0,1.2fr) 150px;gap:10px;padding:11px 16px;border-bottom:1px solid #EFEAE6;align-items:center;font-size:13px;background:{{ p.bg }}">
+<button onClick="{{ p.onSel }}" style="width:22px;height:22px;border:1.5px solid {{ p.boxLine }};background:{{ p.boxBg }};color:#fff;font-size:12px;padding:0">{{ p.tick }}</button>
+<div style="display:flex;flex-direction:column"><span style="font:18px 'Anton','Kanit',sans-serif">{{ p.n }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ p.legal }}</span></div>
+<span>{{ p.v }}</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ p.g }}</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right;color:#6B6360">{{ p.w }}</span><span style="font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ p.net }}</span>
+<span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:{{ p.bankFg }}">{{ p.bank }}</span>
+<span style="font:600 10.5px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:4px 7px;background:{{ p.sbg }};color:{{ p.sfg }};justify-self:start">{{ p.s }}</span>
+</div></sc-for>
+</div>
+<div style="font-size:12px;color:#6B6360">Payment is blocked while legal name, tax ID, address, bank account / PromptPay, ID copy or book bank copy is missing, the book bank name doesn't match the legal name, or the KOL isn't verified 20+. Mark paid asks for transfer ref and slip; several payments per payout allowed.</div>
+</div></div></div>
+
+<!-- F11 -->
+<div class="dv-opt" id="F11"><div class="dv-olabel"><a class="dv-oid" href="#F11">F11</a>Tax — monthly ภ.ง.ด.3 / 53 lists</div>
+<div style="width:1440px;min-height:860px;background:#F5F2EF;display:grid;grid-template-columns:220px minmax(0,1fr);color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.15)">
+<div style="background:#fff;border-right:1px solid #E2DCD7;padding:24px 14px;display:flex;flex-direction:column;gap:22px"><img src="assets/fh-logo.png" alt="Full House" style="width:110px;margin-left:6px"><div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><sc-for list="{{ navs.f11 }}" as="n" hint-placeholder-count="14"><div style="padding:8px 10px;background:{{ n.bg }};color:{{ n.fg }};display:flex;justify-content:space-between"><span>{{ n.label }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ n.badge }}</span></div></sc-for></div><div style="margin-top:auto;padding:10px;border-top:1px solid #E2DCD7;display:flex;flex-direction:column;gap:10px"><div><div style="font-size:14px;font-weight:600">Peem</div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">FOUNDER · PIC</div></div><div style="display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #141111"><span style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:#141111;color:#fff">FOUNDER</span><a href="FH PIC App.dc.html#P1-d" style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#141111;text-decoration:none">PIC ⇄</a></div></div></div>
+<div style="padding:28px 32px 40px;display:flex;flex-direction:column;gap:18px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font:56px/1 'Anton','Kanit',sans-serif">TAX · ต.ค. 2569</div><div style="font-size:14px;color:#6B6360">Form decided by payee type only — individuals ภ.ง.ด.3, companies ภ.ง.ด.53</div></div>
+<div style="display:flex;gap:8px"><button style="height:48px;padding:0 18px;background:#fff;border:1.5px solid #141111;font-size:14px;font-weight:600">Print certificates (4 copies)</button><button style="height:48px;padding:0 22px;background:#D6121F;color:#fff;border:none;font:18px 'Anton','Kanit',sans-serif">EXPORT FILING LIST</button></div></div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#E2DCD7;border:1px solid #E2DCD7">
+<div style="background:#D6121F;color:#fff;padding:16px"><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">FILING DUE</div><div style="font:36px 'Anton','Kanit',sans-serif">7 NOV</div><div style="font-size:12px">or 15 Nov if filed online</div></div>
+<div style="background:#fff;padding:16px"><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ภ.ง.ด.3 · LINES</div><div style="font:36px 'Anton','Kanit',sans-serif">42</div><div style="font-size:12px;color:#6B6360">WHT ฿6,915.00</div></div>
+<div style="background:#fff;padding:16px"><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ภ.ง.ด.53 · LINES</div><div style="font:36px 'Anton','Kanit',sans-serif">3</div><div style="font-size:12px;color:#6B6360">WHT ฿540.00</div></div>
+<div style="background:#fff;padding:16px"><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">CERTIFICATES ISSUED</div><div style="font:36px 'Anton','Kanit',sans-serif">45</div><div style="font-size:12px;color:#6B6360">2569/0098 – 2569/0142</div></div>
+</div>
+<div style="display:flex;border-bottom:2px solid #141111"><span style="padding:10px 18px;font-size:14px;font-weight:600;background:#141111;color:#fff">ภ.ง.ด.3 · Individuals</span><span style="padding:10px 18px;font-size:14px;font-weight:600">ภ.ง.ด.53 · Companies</span></div>
+<div style="background:#fff;border:1px solid #E2DCD7">
+<div style="display:grid;grid-template-columns:60px minmax(0,1.3fr) 170px minmax(0,1.6fr) 100px 100px 90px 110px;gap:10px;padding:10px 16px;font:500 10.5px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360;border-bottom:1px solid #E2DCD7"><span>LINE</span><span>PAYEE (LEGAL NAME)</span><span>TAX ID</span><span>ADDRESS</span><span>PAID</span><span style="text-align:right">INCOME</span><span style="text-align:right">WHT</span><span>CERT NO.</span></div>
+<sc-for list="{{ taxRows }}" as="t" hint-placeholder-count="8"><div style="display:grid;grid-template-columns:60px minmax(0,1.3fr) 170px minmax(0,1.6fr) 100px 100px 90px 110px;gap:10px;padding:10px 16px;border-bottom:1px solid #EFEAE6;font-size:13px;align-items:center"><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ t.l }}</span><span>{{ t.n }}</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ t.id }}</span><span style="color:#6B6360;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.a }}</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ t.d }}</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ t.inc }}</span><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ t.w }}</span><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#D6121F">{{ t.c }}</span></div></sc-for>
+<div style="display:grid;grid-template-columns:60px minmax(0,1.3fr) 170px minmax(0,1.6fr) 100px 100px 90px 110px;gap:10px;padding:12px 16px;font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:#F5F2EF"><span></span><span>42 LINES</span><span></span><span></span><span></span><span style="text-align:right">฿230,500</span><span style="text-align:right">฿6,915.00</span><span></span></div>
+</div>
+<div style="font-size:12px;color:#6B6360">Line numbers follow this month's filing order for the form. Certificate numbers are fixed at issue and never renumbered. Income line 5 (configurable in Settings).</div>
+</div></div></div>
+
+<!-- F12 -->
+<div class="dv-opt" id="F12"><div class="dv-olabel"><a class="dv-oid" href="#F12">F12</a>Expenses — log by category</div>
+<div style="width:1440px;min-height:860px;background:#F5F2EF;display:grid;grid-template-columns:220px minmax(0,1fr);color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.15)">
+<div style="background:#fff;border-right:1px solid #E2DCD7;padding:24px 14px;display:flex;flex-direction:column;gap:22px"><img src="assets/fh-logo.png" alt="Full House" style="width:110px;margin-left:6px"><div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><sc-for list="{{ navs.f12 }}" as="n" hint-placeholder-count="14"><div style="padding:8px 10px;background:{{ n.bg }};color:{{ n.fg }};display:flex;justify-content:space-between"><span>{{ n.label }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ n.badge }}</span></div></sc-for></div><div style="margin-top:auto;padding:10px;border-top:1px solid #E2DCD7;display:flex;flex-direction:column;gap:10px"><div><div style="font-size:14px;font-weight:600">Peem</div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">FOUNDER · PIC</div></div><div style="display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #141111"><span style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:#141111;color:#fff">FOUNDER</span><a href="FH PIC App.dc.html#P1-d" style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#141111;text-decoration:none">PIC ⇄</a></div></div></div>
+<div style="padding:28px 32px 40px;display:flex;flex-direction:column;gap:18px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font:56px/1 'Anton','Kanit',sans-serif">EXPENSES</div><div style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">OCT 2026 · ฿48,620 · COUNTED IN FULL WHILE NOT VAT-REGISTERED</div></div><button style="height:48px;padding:0 22px;background:#D6121F;color:#fff;border:none;font:18px 'Anton','Kanit',sans-serif">+ ADD EXPENSE</button></div>
+<div style="display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;align-items:start">
+<div style="background:#fff;border:1px solid #E2DCD7;padding:16px;display:flex;flex-direction:column;gap:10px"><span style="font:22px 'Anton','Kanit',sans-serif">BY CATEGORY</span>
+<sc-for list="{{ cats }}" as="c" hint-placeholder-count="12"><div style="display:grid;grid-template-columns:130px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:12px"><span>{{ c.l }}</span><div style="height:10px;background:#EFEAE6"><div style="width:{{ c.w }}%;height:10px;background:{{ c.c }}"></div></div><span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ c.v }}</span></div></sc-for></div>
+<div style="background:#fff;border:1px solid #E2DCD7">
+<div style="display:grid;grid-template-columns:80px 130px minmax(0,1.5fr) minmax(0,1fr) 90px 70px 70px 70px;gap:10px;padding:10px 16px;font:500 10.5px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360;border-bottom:1px solid #E2DCD7"><span>PAID</span><span>CATEGORY</span><span>DESCRIPTION</span><span>VENDOR</span><span style="text-align:right">AMOUNT</span><span>TAX INV.</span><span>WHT</span><span>RECEIPT</span></div>
+<sc-for list="{{ expenses }}" as="e" hint-placeholder-count="10"><div style="display:grid;grid-template-columns:80px 130px minmax(0,1.5fr) minmax(0,1fr) 90px 70px 70px 70px;gap:10px;padding:10px 16px;border-bottom:1px solid #EFEAE6;font-size:13px;align-items:center"><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ e.d }}</span><span style="font-size:12px">{{ e.c }}</span><span>{{ e.desc }}</span><span style="color:#6B6360">{{ e.v }}</span><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ e.a }}</span><span style="font-size:12px;color:#6B6360">{{ e.ti }}</span><span style="font-size:12px;color:#6B6360">{{ e.w }}</span><span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:{{ e.rf }}">{{ e.r }}</span></div></sc-for>
+</div>
+</div></div></div></div>
+
+<!-- F13 -->
+<div class="dv-opt" id="F13"><div class="dv-olabel"><a class="dv-oid" href="#F13">F13</a>P&amp;L and cash</div>
+<div style="width:1440px;min-height:860px;background:#F5F2EF;display:grid;grid-template-columns:220px minmax(0,1fr);color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.15)">
+<div style="background:#fff;border-right:1px solid #E2DCD7;padding:24px 14px;display:flex;flex-direction:column;gap:22px"><img src="assets/fh-logo.png" alt="Full House" style="width:110px;margin-left:6px"><div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><sc-for list="{{ navs.f13 }}" as="n" hint-placeholder-count="14"><div style="padding:8px 10px;background:{{ n.bg }};color:{{ n.fg }};display:flex;justify-content:space-between"><span>{{ n.label }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ n.badge }}</span></div></sc-for></div><div style="margin-top:auto;padding:10px;border-top:1px solid #E2DCD7;display:flex;flex-direction:column;gap:10px"><div><div style="font-size:14px;font-weight:600">Peem</div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">FOUNDER · PIC</div></div><div style="display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #141111"><span style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:#141111;color:#fff">FOUNDER</span><a href="FH PIC App.dc.html#P1-d" style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#141111;text-decoration:none">PIC ⇄</a></div></div></div>
+<div style="padding:28px 32px 40px;display:flex;flex-direction:column;gap:18px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="font:56px/1 'Anton','Kanit',sans-serif">P&amp;L AND CASH</div><div style="display:flex;gap:8px"><div style="display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #141111"><button onClick="{{ viewPL }}" style="height:44px;padding:0 16px;border:none;background:{{ plBg }};color:{{ plFg }};font-size:13px;font-weight:600">P&amp;L (accrual)</button><button onClick="{{ viewCash }}" style="height:44px;padding:0 16px;border:none;background:{{ cashBg }};color:{{ cashFg }};font-size:13px;font-weight:600">Cash view</button></div><button style="height:44px;padding:0 16px;background:#fff;border:1.5px solid #141111;font-size:13px;font-weight:600">Export</button></div></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start">
+<div style="background:#fff;border:1px solid #E2DCD7">
+<div style="display:grid;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr)) minmax(0,1fr);background:#141111;color:#fff;font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace"><span style="padding:12px 16px">{{ plTitle }}</span><span style="padding:12px;text-align:right">JUL</span><span style="padding:12px;text-align:right">AUG</span><span style="padding:12px;text-align:right">SEP</span><span style="padding:12px;text-align:right">OCT (MTD)</span><span style="padding:12px;text-align:right;background:#D6121F">YTD</span></div>
+<sc-for list="{{ plRows }}" as="r" hint-placeholder-count="10"><div style="display:grid;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr)) minmax(0,1fr);border-bottom:1px solid #EFEAE6;background:{{ r.bg }};font-weight:{{ r.fw }}"><span style="padding:10px 16px;font-size:13px;padding-left:{{ r.pad }}px">{{ r.l }}</span><sc-for list="{{ r.v }}" as="v" hint-placeholder-count="5"><span style="padding:10px 12px;text-align:right;font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;font-weight:inherit;color:{{ r.fg }}">{{ v }}</span></sc-for></div></sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="background:#fff;border:1px solid #E2DCD7;padding:16px;display:flex;flex-direction:column;gap:10px"><span style="font:22px 'Anton','Kanit',sans-serif">{{ chartTitle }}</span>
+<div style="display:flex;align-items:flex-end;gap:12px;height:180px"><sc-for list="{{ chart }}" as="b" hint-placeholder-count="4"><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%"><span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ b.v }}</span><div style="width:100%;height:{{ b.h }}%;background:{{ b.c }}"></div><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ b.l }}</span></div></sc-for></div></div>
+<div style="background:#fff;border:1px solid #E2DCD7;padding:16px;font-size:13px;line-height:1.6;color:#3A3434"><b>Revenue</b> = venue price − net pay on Attended bookings, by night.<br><b>Cash</b> = venue receipts after venue WHT − KOL payments − expenses.<br>Expenses count in full while not VAT-registered.</div>
+<div style="background:#FDF3DE;color:#9A6400;padding:14px 16px;font-size:13px;line-height:1.5"><b>Cash gap:</b> KOLs paid next morning; after-week venues pay ~10 days later. Float needed this week ≈ ฿118,000.</div>
+</div>
+</div></div></div></div>
+
+<!-- F14 -->
+<div class="dv-opt" id="F14"><div class="dv-olabel"><a class="dv-oid" href="#F14">F14</a>Settings and users</div>
+<div style="width:1440px;min-height:860px;background:#F5F2EF;display:grid;grid-template-columns:220px minmax(0,1fr);color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.15)">
+<div style="background:#fff;border-right:1px solid #E2DCD7;padding:24px 14px;display:flex;flex-direction:column;gap:22px"><img src="assets/fh-logo.png" alt="Full House" style="width:110px;margin-left:6px"><div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><sc-for list="{{ navs.f14 }}" as="n" hint-placeholder-count="14"><div style="padding:8px 10px;background:{{ n.bg }};color:{{ n.fg }};display:flex;justify-content:space-between"><span>{{ n.label }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ n.badge }}</span></div></sc-for></div><div style="margin-top:auto;padding:10px;border-top:1px solid #E2DCD7;display:flex;flex-direction:column;gap:10px"><div><div style="font-size:14px;font-weight:600">Peem</div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">FOUNDER · PIC</div></div><div style="display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #141111"><span style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:#141111;color:#fff">FOUNDER</span><a href="FH PIC App.dc.html#P1-d" style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#141111;text-decoration:none">PIC ⇄</a></div></div></div>
+<div style="padding:28px 32px 40px;display:flex;flex-direction:column;gap:18px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="font:56px/1 'Anton','Kanit',sans-serif">SETTINGS</div><button style="height:48px;padding:0 22px;background:#D6121F;color:#fff;border:none;font:18px 'Anton','Kanit',sans-serif">SAVE</button></div>
+<div style="display:flex;border-bottom:2px solid #141111"><sc-for list="{{ setTabs }}" as="t" hint-placeholder-count="5"><span style="padding:10px 16px;font-size:14px;font-weight:600;background:{{ t.bg }};color:{{ t.fg }}">{{ t.l }}</span></sc-for></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start">
+<div style="background:#fff;border:1px solid #E2DCD7;padding:16px;display:flex;flex-direction:column;gap:10px"><span style="font:22px 'Anton','Kanit',sans-serif">COMPANY</span>
+<sc-for list="{{ company }}" as="f" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ f.l }}</span><div style="min-height:42px;border:1px solid #CFC7C1;display:flex;align-items:center;padding:6px 10px;font-size:13px">{{ f.v }}</div></div></sc-for>
+<div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px"><div style="display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">VAT registered</span><span style="font-size:12px;color:#6B6360">Off: documents titled ใบแจ้งหนี้ / ใบเสร็จรับเงิน</span></div><div style="width:48px;height:26px;background:#CFC7C1;position:relative"><div style="position:absolute;left:3px;top:3px;width:20px;height:20px;background:#fff"></div></div></div>
+</div>
+<div style="background:#fff;border:1px solid #E2DCD7;padding:16px;display:flex;flex-direction:column;gap:0"><span style="font:22px 'Anton','Kanit',sans-serif;padding-bottom:8px">TAX + TIME RULES</span>
+<sc-for list="{{ rules }}" as="r" hint-placeholder-count="8"><div style="padding:9px 0;border-bottom:1px solid #EFEAE6;display:flex;justify-content:space-between;gap:10px;font-size:13px"><span style="color:#6B6360">{{ r.l }}</span><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ r.v }}</span></div></sc-for>
+<span style="font:18px 'Anton','Kanit',sans-serif;padding:14px 0 6px">HOLIDAYS 2026</span>
+<div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{ holidays }}" as="h" hint-placeholder-count="6"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:4px 8px;border:1px solid #CFC7C1">{{ h }}</span></sc-for><span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:4px 8px;color:#D6121F">+ ADD</span></div>
+</div>
+<div style="background:#fff;border:1px solid #E2DCD7;display:flex;flex-direction:column"><div style="padding:16px 16px 8px;display:flex;justify-content:space-between;align-items:baseline"><span style="font:22px 'Anton','Kanit',sans-serif">FULL HOUSE USERS</span><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#D6121F">+ INVITE</span></div>
+<sc-for list="{{ users }}" as="u" hint-placeholder-count="5"><div style="padding:10px 16px;border-top:1px solid #EFEAE6;display:flex;justify-content:space-between;align-items:center;font-size:13px"><div style="display:flex;flex-direction:column"><b>{{ u.n }}</b><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ u.e }}</span></div><div style="display:flex;gap:4px"><sc-for list="{{ u.r }}" as="r" hint-placeholder-count="1"><span style="font:600 10.5px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:3px 7px;background:#141111;color:#fff">{{ r }}</span></sc-for></div></div></sc-for>
+<div style="padding:14px 16px;border-top:1px solid #E2DCD7;display:flex;justify-content:space-between;font-size:13px"><span>Audit log · every change, sign-in and ID/bank view</span><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#D6121F">OPEN →</span></div>
+</div>
+</div></div></div></div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const NAV = [['Dashboard','',''],['Roster','4',''],['Rate card','',''],['Shortlists','2',''],['Bookings','',''],['Venues','11',''],['Billing','3','f8'],['Payments received','1','f9'],['Pay run','9','f10'],['Tax','','f11'],['Expenses','','f12'],['P&L and cash','','f13'],['Blacklist','',''],['Settings','','f14']];
+const fmt2 = n => '฿' + n.toLocaleString('en-US',{ minimumFractionDigits:2, maximumFractionDigits:2 });
+const PAY = [
+  { id:1, n:'MINT', legal:'Supitcha K.', v:'Maison Noir', g:2000, bank:'KBANK •••4821', ok:true },
+  { id:2, n:'BAM', legal:'Pimchanok S.', v:'Maison Noir', g:3000, bank:'SCB •••0937', ok:true },
+  { id:3, n:'KAO', legal:'Kittipong R.', v:'Sugar Ray', g:1500, bank:'PromptPay 08x••5512', ok:true },
+  { id:4, n:'JUNE', legal:'Junjira P.', v:'Lumen', g:2500, bank:'BBL •••7710', ok:true },
+  { id:5, n:'TAR', legal:'Thana W.', v:'Maison Noir', g:6000, bank:'KBANK •••4821', ok:true, note:'Left early · founder may reduce' },
+  { id:6, n:'BENZ CO.', legal:'Benz Studio Co., Ltd.', v:'Velvet Room', g:3500, bank:'KTB •••2209', ok:true, co:true },
+  { id:7, n:'NENE', legal:'Nalinee C.', v:'Velvet Room', g:1500, bank:'KBANK •••1180', ok:true },
+  { id:8, n:'PLOY', legal:'— missing', v:'Lumen', g:4000, bank:'—', block:'NO TAX ID' },
+  { id:9, n:'OAT', legal:'Oattawut T.', v:'Sugar Ray', g:2200, bank:'SCB •••6623', block:'NO BOOK BANK COPY' },
+  { id:10, n:'KAI', legal:'Kaiwan L.', v:'Maison Noir', g:2000, bank:'BAY •••3301', hold:true },
+];
+const PL = {
+  pl: [ ['Venue billings (attended)',['฿182,000','฿241,500','฿268,000','฿96,000','฿787,500'],0,'#6B6360'],
+    ['− Net pay to KOLs',['฿113,400','฿150,200','฿166,100','฿59,500','฿489,200'],0,'#6B6360'],
+    ['Revenue (margin)',['฿68,600','฿91,300','฿101,900','฿36,500','฿298,300'],1,'#141111'],
+    ['Staff / PIC',['฿30,000','฿30,000','฿36,000','฿18,000','฿114,000'],0,'#6B6360',28],
+    ['Marketing',['฿8,200','฿12,400','฿9,800','฿6,100','฿36,500'],0,'#6B6360',28],
+    ['Transport',['฿3,100','฿4,600','฿5,200','฿2,400','฿15,300'],0,'#6B6360',28],
+    ['Software',['฿2,400','฿2,400','฿3,900','฿3,900','฿12,600'],0,'#6B6360',28],
+    ['Other (8 categories)',['฿9,800','฿11,300','฿12,700','฿18,220','฿52,020'],0,'#6B6360',28],
+    ['Total expenses',['฿53,500','฿60,700','฿67,600','฿48,620','฿230,420'],1,'#141111'],
+    ['Net profit',['฿15,100','฿30,600','฿34,300','−฿12,120','฿67,880'],2,'#141111'] ],
+  cash: [ ['Venue receipts',['฿160,000','฿228,000','฿251,400','฿110,000','฿749,400'],0,'#6B6360'],
+    ['− Venue WHT 3% withheld',['฿4,800','฿6,840','฿7,542','฿3,300','฿22,482'],0,'#6B6360'],
+    ['Cash in',['฿155,200','฿221,160','฿243,858','฿106,700','฿726,918'],1,'#141111'],
+    ['− KOL payments (net of WHT)',['฿110,000','฿145,700','฿161,100','฿69,400','฿486,200'],0,'#6B6360'],
+    ['− WHT paid to Revenue Dept',['฿3,300','฿4,500','฿4,980','฿2,080','฿14,860'],0,'#6B6360'],
+    ['− Expenses',['฿53,500','฿60,700','฿67,600','฿48,620','฿230,420'],0,'#6B6360'],
+    ['Net cash',['−฿11,600','฿10,260','฿10,178','−฿13,400','−฿4,562'],2,'#141111'] ],
+};
+
+class Component extends DCLogic {
+  state = { sel:{1:1,2:1,3:1,4:1,6:1,7:1}, paid:{}, view:'pl' };
+  renderVals() {
+    const { sel, paid, view } = this.state;
+    const navs = {}; ['f8','f9','f10','f11','f12','f13','f14'].forEach(k => navs[k] = NAV.map(([l,b,id])=>({ label:l, badge:b, bg: id===k ? '#D6121F' : 'transparent', fg: id===k ? '#fff' : '#3A3434' })));
+    const ready = PAY.filter(p=>p.ok && !paid[p.id]);
+    const sum = (arr,f) => arr.reduce((s,p)=>s+f(p),0);
+    const rows = PL[view];
+    return {
+      navs,
+      vweeks: [
+        ['SUGAR RAY','5–11 OCT','14','2','฿24,500','After week · 7d','—','REVIEW →','#FBEDEE','#D6121F','#fff'],
+        ['MAISON NOIR','5–11 OCT','22','3','฿58,500','After week · 7d','฿1,500','WEEK OPEN','#EFEAE6','#6B6360','#fff'],
+        ['LUMEN','5–11 OCT','9','0','฿36,000','Prepaid budget','฿4,000 refund','RECONCILE','#FDF3DE','#9A6400','#fff'],
+        ['VELVET ROOM','10 OCT','4','0','฿14,000','Per night · 3d','—','ISSUE','#D6121F','#fff','#fff'],
+        ['NEON GARDEN','5–11 OCT','6','1','฿18,000','After week · 7d','—','WEEK OPEN','#EFEAE6','#6B6360','#fff'],
+        ['MAISON NOIR','28 SEP–4 OCT','21','2','฿38,500','After week · 7d','฿21,500 carry','INV-0004','#141111','#fff','#fff'],
+        ['SUGAR RAY','28 SEP–4 OCT','12','1','฿22,000','After week · 7d','—','INV-0003','#141111','#fff','#fff'],
+      ].map(([v,wk,k,f,amt,terms,un,st,sbg,sfg,bg],i)=>({ v,wk,k,f,amt,terms,un,st,sbg,sfg, bg: i===0 ? '#FBEDEE' : bg })),
+      invLines: [['Mint · KOL · Fri 9 Oct','1','฿3,000'],['Kao · KOL · Fri 9 Oct','1','฿3,000'],['Oat · KOL · Sat 10 Oct','1','฿3,500'],['Bam · KOL · 3 nights','3','฿15,000'],['F&F guests · 2 nights (no charge)','2','฿0'],['No-shows (not charged)','1','฿0']].map(([d,q,a])=>({ d,q,a })),
+      openInv: [
+        ['INV-2026-0001','Velvet Room','฿22,000','฿660','฿0','7 OCT','OVERDUE','#FBEDEE','#D6121F','#FBEDEE'],
+        ['INV-2026-0004','Maison Noir','฿38,500','฿1,155','฿20,000','13 OCT','PART PAID','#FDF3DE','#9A6400','#fff'],
+        ['INV-2026-0003','Sugar Ray','฿22,000','฿660','฿0','11 OCT','ISSUED','#EFEAE6','#141111','#fff'],
+        ['INV-2026-0005','Lumen','฿18,000','—','฿0','PREPAID','ISSUED','#EFEAE6','#141111','#fff'],
+      ].map(([no,v,t,w,r,d,s,sbg,sfg,bg])=>({ no,v,t,w,r,d,s,sbg,sfg,bg })),
+      vcerts: [['INV-2026-0004','Maison Noir','฿1,155.00','Owed · payment part-received','#9A6400','Remind on LINE'],['INV-2026-0003','Sugar Ray','฿660.00','Owed','#9A6400','Remind on LINE'],['INV-2026-0001','Velvet Room','฿660.00','Owed · invoice overdue','#D6121F','Remind on LINE'],['INV-2026-0002','Maison Noir','฿930.00','✓ Received 26 Sep · PDF','#1F7A45','View']].map(([no,v,a,s,fg,act])=>({ no,v,a,s,fg,act })),
+      receiptForm: [['AMOUNT RECEIVED','฿17,345.00','#141111'],['DATE','10 OCT 2026','#CFC7C1'],['METHOD','Bank transfer · KBANK ▾','#CFC7C1'],['VENUE WHT CERT','Not yet — track as owed ▾','#CFC7C1']].map(([l,v,line])=>({ l,v,line })),
+      selCount: ready.filter(p=>sel[p.id]).length,
+      readyCount: ready.length, readyNet: fmt2(sum(ready,p=>p.g*0.97)), readyWht: fmt2(sum(ready,p=>p.g*0.03)),
+      markAll: () => this.setState(s=>{ const pd={...s.paid}; PAY.forEach(p=>{ if(p.ok && s.sel[p.id]) pd[p.id]=1; }); return { paid:pd }; }),
+      payouts: PAY.map(p => { const isPaid = !!paid[p.id], isSel = !!sel[p.id] && p.ok && !isPaid;
+        const S = isPaid ? ['PAID · 50 ทวิ ISSUED','#E6F4EC','#1F7A45'] : p.block ? [`BLOCKED · ${p.block}`,'#FBEDEE','#D6121F'] : p.hold ? ['ON HOLD · DISPUTED','#FDF3DE','#9A6400'] : [p.co ? 'READY · ภ.ง.ด.53' : (p.note ? 'READY · LEFT EARLY' : 'READY · ภ.ง.ด.3'),'#EFEAE6','#141111'];
+        return { n:p.n, legal:p.legal, v:p.v, g:fmt2(p.g), w:fmt2(p.g*0.03), net:fmt2(p.g*0.97), bank:p.bank, bankFg: p.block ? '#D6121F' : '#141111',
+          s:S[0], sbg:S[1], sfg:S[2], bg: p.block ? '#FFF8F8' : '#fff',
+          tick: isSel || isPaid ? '✓' : '', boxBg: isPaid ? '#1F9D55' : isSel ? '#141111' : '#fff', boxLine: p.ok ? (isPaid ? '#1F9D55' : '#141111') : '#E2DCD7',
+          onSel: () => p.ok && !isPaid && this.setState(s=>({ sel:{...s.sel,[p.id]:!s.sel[p.id]} })) }; }),
+      taxRows: [
+        ['1','นางสาวสุพิชชา ก.','1-1037-00xxx-xx-1','99/12 ซ.สุขุมวิท 49 แขวงคลองตันเหนือ เขตวัฒนา','02/10/2569','฿5,000','฿150.00','2569/0101'],
+        ['2','นายธนา ว.','1-1037-00xxx-xx-2','12 ถ.สาทร แขวงยานนาวา เขตสาทร','02/10/2569','฿5,500','฿165.00','2569/0102'],
+        ['3','นางสาวพิมพ์ชนก ส.','1-2099-00xxx-xx-4','8/3 ซ.อารีย์ 4 แขวงสามเสนใน เขตพญาไท','03/10/2569','฿3,000','฿90.00','2569/0103'],
+        ['4','นายกิตติพงศ์ ร.','3-1005-00xxx-xx-9','45 ถ.เอกมัย แขวงคลองตันเหนือ เขตวัฒนา','03/10/2569','฿1,500','฿45.00','2569/0104'],
+        ['5','นางสาวจุฬาลักษณ์ พ.','1-1002-00xxx-xx-3','201 ถ.พระราม 4 แขวงสีลม เขตบางรัก','04/10/2569','฿2,500','฿75.00','2569/0105'],
+        ['6','นางสาวนลินี ช.','1-5099-00xxx-xx-7','77 ซ.ทองหล่อ 10 แขวงคลองตันเหนือ เขตวัฒนา','04/10/2569','฿1,500','฿45.00','2569/0106'],
+        ['7','นางสาวสุพิชชา ก.','1-1037-00xxx-xx-1','99/12 ซ.สุขุมวิท 49 แขวงคลองตันเหนือ เขตวัฒนา','05/10/2569','฿2,000','฿60.00','2569/0107'],
+        ['…','38 more lines','','','','','',''],
+      ].map(([l,n,id,a,d,inc,w,c])=>({ l,n,id,a,d,inc,w,c })),
+      cats: [['Staff / PIC',18000],['Marketing',6100],['Software',3900],['Transport',2400],['Entertainment',5800],['Office',3200],['Professional fees',4500],['Photography',2600],['Bank fees',420],['Travel',1200],['Gifts / F&F',500],['Other',0]].map(([l,v])=>({ l, v:'฿'+v.toLocaleString('en-US'), w: v/180, c: v===18000 ? '#D6121F' : '#141111' })),
+      expenses: [
+        ['08 OCT','Staff / PIC','PIC stipend · Nat · week 40','Nat','฿6,000','—','3%','✓','#1F7A45'],
+        ['08 OCT','Professional fees','Accountant · September close','Siam Accounting','฿4,500','Yes','3%','✓','#1F7A45'],
+        ['07 OCT','Entertainment','Venue tasting · Neon Garden trial','Neon Garden','฿5,800','No','—','✓','#1F7A45'],
+        ['06 OCT','Software','Supabase + Vercel','Supabase Inc.','฿1,450','—','—','✓','#1F7A45'],
+        ['05 OCT','Marketing','IG ads · Oct week 1','Meta','฿3,100','—','—','✓','#1F7A45'],
+        ['04 OCT','Photography','KOL portfolio shoot · 6 people','Studio 22','฿2,600','No','3%','MISSING','#D6121F'],
+        ['03 OCT','Transport','Grab · PIC to venues','Grab','฿1,240','—','—','✓','#1F7A45'],
+        ['02 OCT','Office','Co-working · October','The Hive','฿3,200','Yes','—','✓','#1F7A45'],
+        ['01 OCT','Staff / PIC','PIC stipend · Fon · week 39','Fon','฿6,000','—','3%','✓','#1F7A45'],
+        ['01 OCT','Bank fees','Transfer fees · Sep','KBANK','฿420','—','—','✓','#1F7A45'],
+      ].map(([d,c,desc,v,a,ti,w,r,rf])=>({ d,c,desc,v,a,ti,w,r,rf })),
+      plTitle: view==='pl' ? 'P&L · 2026' : 'CASH · 2026',
+      plRows: rows.map(([l,v,lvl,fg,pad])=>({ l, v, fg: lvl===2 ? '#141111' : fg, fw: lvl ? 700 : 400, bg: lvl===2 ? '#FBEDEE' : lvl ? '#F5F2EF' : '#fff', pad: pad || 16 })),
+      chartTitle: view==='pl' ? 'REVENUE VS EXPENSES' : 'CASH IN VS OUT',
+      chart: (view==='pl' ? [['JUL','฿68.6K',67],['AUG','฿91.3K',90],['SEP','฿101.9K',100],['OCT','฿36.5K',36]] : [['JUL','−฿11.6K',30],['AUG','฿10.3K',26],['SEP','฿10.2K',26],['OCT','−฿13.4K',34]]).map(([l,v,h],i)=>({ l,v,h, c: v.startsWith('−') ? '#D6121F' : (i===2 ? '#D6121F' : '#141111') })),
+      plBg: view==='pl' ? '#141111' : '#fff', plFg: view==='pl' ? '#fff' : '#141111', cashBg: view==='cash' ? '#141111' : '#fff', cashFg: view==='cash' ? '#fff' : '#141111',
+      viewPL: ()=>this.setState({ view:'pl' }), viewCash: ()=>this.setState({ view:'cash' }),
+      setTabs: ['Company + tax','Tiers','Holidays','Users and roles','Audit log'].map((l,i)=>({ l, bg: i===0 ? '#141111' : 'transparent', fg: i===0 ? '#fff' : '#141111' })),
+      company: [['COMPANY NAME (TH / EN)','บริษัท ฟูลเฮาส์ เอเจนซี่ จำกัด / Full House Agency Co., Ltd.'],['TAX ID','0105569xxxxxx'],['ADDRESS','88/8 Sukhumvit 63, Khlong Tan Nuea, Watthana, Bangkok 10110'],['BANK FOR VENUE PAYMENTS','KBANK · 123-4-56789-0']].map(([l,v])=>({ l,v })),
+      rules: [['WHT rate on KOL payments','3% · no minimum'],['WHT rounding','2 decimals'],['50 ทวิ income line','5'],['Pay day','Day after the night'],['Night cut-off','06:00'],['Night lock','04:00 or check-out + 30m'],['Late flag','> 15 min after check-in'],['Default venue terms','7 days']].map(([l,v])=>({ l,v })),
+      holidays: ['1 JAN','13–15 APR','1 MAY','3 JUN','28 JUL','12 AUG','13 OCT','23 OCT','5 DEC','31 DEC'],
+      users: [['Peem','peem@fullhouse.agency',['FOUNDER','PIC']],['Ice','ice@fullhouse.agency',['FOUNDER']],['Nat','nat@fullhouse.agency',['PIC']],['Fon','fon@fullhouse.agency',['PIC']],['Accountant','acc@siamaccounting.co',['VIEW CSV']]].map(([n,e,r])=>({ n,e,r })),
+    };
+  }
+}
+</script>
+</body>
+</html>

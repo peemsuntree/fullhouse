@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Kanit:wght@700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+html,body{background:#DCD5CF}body{margin:0;font-family:'IBM Plex Sans Thai',sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#D6121F}a:hover{color:#141111}button{font-family:inherit;cursor:pointer}input,textarea{font-family:inherit}
+.dv-turn{width:max-content;min-width:100%;box-sizing:border-box;padding:48px;scroll-margin-top:16px}
+.dv-thd{display:flex;align-items:center;gap:14px;margin:0 0 28px}
+.dv-tid{font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:4px 8px;background:#D6121F;color:#fff;text-decoration:none}
+.dv-tname{font:600 14px 'IBM Plex Sans Thai',sans-serif;color:#141111}
+.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start;max-width:2200px}
+.dv-opt{flex:none;display:flex;flex-direction:column;gap:10px;scroll-margin-top:16px}
+.dv-oid{font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:3px 7px;background:#141111;color:#fff;text-decoration:none}
+.dv-olabel{display:flex;align-items:baseline;gap:8px;font:500 12px 'IBM Plex Sans Thai',sans-serif;color:#4A4342}
+.dv-opt:target .dv-oid{background:#D6121F}
+</style>
+</helmet>
+<section class="dv-turn" id="pic-apps">
+<div class="dv-thd"><img src="assets/fh-logo.png" alt="Full House" style="height:34px"><a class="dv-tid" href="#pic-apps">PIC · APPLICATIONS</a><span class="dv-tname">P9 · KOLs apply to open venue nights (K8) · PIC sets this send's venue price + net pay, then approves → shortlist · venue never sees unapproved applicants</span></div>
+<div class="dv-opts">
+
+<!-- P9 desktop -->
+<div class="dv-opt" id="P9-d"><div class="dv-olabel"><a class="dv-oid" href="#P9-d">P9</a>Applications — desktop</div>
+<div style="width:1440px;min-height:860px;background:#F5F2EF;color:#141111;display:grid;grid-template-columns:220px minmax(0,1fr);box-shadow:0 24px 60px rgba(20,17,17,.15)">
+<div style="background:#fff;border-right:1px solid #E2DCD7;padding:24px 14px;display:flex;flex-direction:column;gap:20px"><img src="assets/fh-logo.png" alt="Full House" style="width:110px;margin-left:6px"><div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><sc-for list="{{ dnav.apps }}" as="t" hint-placeholder-count="8"><div style="padding:9px 10px;background:{{ t.bg }};color:{{ t.fg }};display:flex;justify-content:space-between;align-items:baseline;font-weight:600"><span>{{ t.th }}</span><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;opacity:.75">{{ t.en }}</span></div></sc-for></div><div style="margin-top:auto;padding:10px;border-top:1px solid #E2DCD7;display:flex;flex-direction:column;gap:8px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;border:1px solid #CFC7C1;padding:6px 9px;align-self:flex-start">TH / EN</span><div><div style="font-size:14px;font-weight:600">พีม</div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">PIC</div></div></div></div>
+<div style="padding:28px 32px 40px;display:flex;flex-direction:column;gap:18px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">KOL สมัครคืนที่ร้านเปิด · อนุมัติแล้วจะเข้า shortlist ของคืนนั้น</div><div style="font:56px/1.1 'Anton','Kanit',sans-serif">APPLICATIONS <span style="color:#D6121F">{{ appsLeft }}</span></div></div><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#D6121F">เปิด SHORTLIST BUILDER →</span></div>
+<sc-for list="{{ appGroups }}" as="g" hint-placeholder-count="2">
+<div style="background:#fff;border:1px solid #E2DCD7">
+<div style="padding:14px 18px;border-bottom:1px solid #E2DCD7;display:flex;justify-content:space-between;align-items:center;gap:16px;background:#FAF8F6"><div style="display:flex;align-items:baseline;gap:12px"><span style="font:26px/1.1 'Anton','Kanit',sans-serif">{{ g.venue }}</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ g.night }}</span></div><div style="display:flex;gap:18px;font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace"><span>SLOTS {{ g.sl }} FILLED ON LIST</span><span style="color:#6B6360">BUDGET LEFT {{ g.budget }}</span></div></div>
+<div style="display:grid;grid-template-columns:44px minmax(0,1.2fr) 64px 50px 56px 104px 96px 70px 72px 230px;gap:10px;padding:8px 18px;font:500 10.5px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360;border-bottom:1px solid #EFEAE6"><span></span><span>KOL · TYPE</span><span style="text-align:right">FOLLOW.</span><span style="text-align:right">REST</span><span style="text-align:right">RATING</span><span>ราคาร้าน · ตั้งเอง</span><span>KOL ได้รับ</span><span style="text-align:right">MARGIN</span><span>สมัคร</span><span></span></div>
+<sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:44px minmax(0,1.2fr) 64px 50px 56px 104px 96px 70px 72px 230px;gap:10px;padding:10px 18px;border-bottom:1px solid #EFEAE6;align-items:center;font-size:13px;background:{{ r.rowBg }};opacity:{{ r.op }}">
+<div style="width:40px;height:40px;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px)"></div>
+<div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font:20px/1.1 'Anton','Kanit',sans-serif;text-transform:uppercase">{{ r.nick }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.type }}</span><div style="display:flex;gap:3px;align-items:center"><sc-for list="{{ r.guests }}" as="x" hint-placeholder-count="0"><div style="width:20px;height:24px;background:repeating-linear-gradient(135deg,#ECE6E1 0 4px,#E3DCD6 4px 8px);border:1px solid #CFC7C1"></div></sc-for><span style="font:600 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#141111">{{ r.paxLabel }}</span></div></div>
+<span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ r.f }}</span><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ r.rest }}</span><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ r.rating }}</span><div style="display:flex;flex-direction:column;gap:2px"><div style="height:34px;border:1.5px solid #141111;display:flex;align-items:center;padding:0 6px;gap:2px;background:#fff"><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">฿</span><input value="{{ r.pIn }}" onChange="{{ r.onP }}" style="width:100%;min-width:0;border:none;outline:none;font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:none"></div><span style="font:500 9.5px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#8A817D">{{ r.hint }}</span></div><div style="height:34px;border:1px solid #CFC7C1;display:flex;align-items:center;padding:0 6px;gap:2px;background:#fff;align-self:start"><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">฿</span><input value="{{ r.nIn }}" onChange="{{ r.onN }}" style="width:100%;min-width:0;border:none;outline:none;font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:none"></div><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right;color:{{ r.mFg }}">{{ r.margin }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ r.at }}</span>
+<div>
+<sc-if value="{{ r.pending }}" hint-placeholder-val="{{ true }}"><div style="display:grid;grid-template-columns:1.5fr 1fr;gap:6px"><button onClick="{{ r.onYes }}" style="height:40px;background:#141111;color:#fff;border:none;font-size:13px;font-weight:700">อนุมัติ → shortlist</button><button onClick="{{ r.onNo }}" style="height:40px;background:#fff;color:#141111;border:1.5px solid #CFC7C1;font-size:13px;font-weight:700">ไม่ผ่าน</button></div></sc-if>
+<sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}"><div style="height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:{{ r.doneBg }};color:{{ r.doneFg }};font-size:12px;font-weight:700"><span>{{ r.doneLabel }}</span><sc-if value="{{ r.canUndo }}" hint-placeholder-val="{{ true }}"><button onClick="{{ r.onUndo }}" style="background:none;border:none;color:inherit;font:600 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:8px 0 8px 8px">UNDO</button></sc-if></div></sc-if>
+</div></div></sc-for>
+</div>
+</sc-for>
+<div style="font-size:12px;color:#6B6360;line-height:1.5">Blacklisted and Inactive people can't apply. Anyone the venue passed as “Not a fit” is declined automatically. The PIC sets the price for this send — last time's price is only a hint. Approving puts that price on the shortlist item; if the shortlist is already published, the venue sees the new card right away.</div>
+</div></div></div>
+
+<!-- P9 phone -->
+<div class="dv-opt" id="P9"><div class="dv-olabel"><a class="dv-oid" href="#P9">P9</a>Applications — phone</div>
+<div style="width:390px;height:844px;border:10px solid #141111;border-radius:48px;background:#F5F2EF;position:relative;overflow:hidden;display:flex;flex-direction:column;color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.18)">
+<div style="display:flex;justify-content:space-between;padding:14px 28px 6px;font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;flex:none"><span>14:45</span><span>5G ▮▮▮</span></div>
+<div style="flex:1;min-height:0;overflow-y:auto;padding:8px 16px 20px;display:flex;flex-direction:column;gap:12px">
+<div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">KOL สมัครคืนที่ร้านเปิด</div><div style="font:48px/1.1 'Anton','Kanit',sans-serif">APPLY <span style="color:#D6121F">{{ appsLeft }}</span></div></div>
+<sc-for list="{{ appGroups }}" as="g" hint-placeholder-count="2">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:22px/1.1 'Anton','Kanit',sans-serif">{{ g.venue }} · {{ g.nightShort }}</span><span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">SLOTS {{ g.sl }}</span></div>
+<sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="2"><div style="background:#fff;border:1px solid #E2DCD7;display:flex;flex-direction:column;opacity:{{ r.op }}">
+<div style="padding:12px 14px;display:flex;gap:12px;align-items:center"><div style="width:48px;height:48px;flex:none;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px)"></div><div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:22px/1.1 'Anton','Kanit',sans-serif">{{ r.nick }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ r.f }} · พัก {{ r.rest }} · ★ {{ r.rating }}</span><div style="display:flex;gap:3px;align-items:center;margin-top:2px"><sc-for list="{{ r.guests }}" as="x" hint-placeholder-count="0"><div style="width:22px;height:26px;background:repeating-linear-gradient(135deg,#ECE6E1 0 4px,#E3DCD6 4px 8px);border:1px solid #CFC7C1"></div></sc-for><span style="font:600 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ r.paxLabel }}</span></div></div></div>
+<sc-if value="{{ r.pending }}" hint-placeholder-val="{{ true }}"><div style="padding:0 14px 12px;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end"><div style="display:flex;flex-direction:column;gap:3px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ราคาร้าน · {{ r.hint }}</span><div style="height:44px;border:1.5px solid #141111;display:flex;align-items:center;padding:0 8px;gap:2px"><span style="font:600 14px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">฿</span><input value="{{ r.pIn }}" onChange="{{ r.onP }}" inputmode="numeric" style="width:100%;min-width:0;border:none;outline:none;font:600 15px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:none"></div></div><div style="display:flex;flex-direction:column;gap:3px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">KOL ได้รับ</span><div style="height:44px;border:1px solid #CFC7C1;display:flex;align-items:center;padding:0 8px;gap:2px"><span style="font:600 14px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">฿</span><input value="{{ r.nIn }}" onChange="{{ r.onN }}" inputmode="numeric" style="width:100%;min-width:0;border:none;outline:none;font:600 15px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:none"></div></div><div style="text-align:right;padding-bottom:6px"><div style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">MARGIN</div><div style="font:600 14px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:{{ r.mFg }}">{{ r.margin }}</div></div></div></sc-if>
+<sc-if value="{{ r.pending }}" hint-placeholder-val="{{ true }}"><div style="display:grid;grid-template-columns:1.5fr 1fr;border-top:1px solid #E2DCD7"><button onClick="{{ r.onYes }}" style="height:50px;background:#141111;color:#fff;border:none;font-size:15px;font-weight:700">อนุมัติ</button><button onClick="{{ r.onNo }}" style="height:50px;background:#fff;color:#141111;border:none;border-left:1px solid #E2DCD7;font-size:15px;font-weight:700">ไม่ผ่าน</button></div></sc-if>
+<sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}"><div style="height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:{{ r.doneBg }};color:{{ r.doneFg }};font-size:13px;font-weight:700"><span>{{ r.doneLabel }}</span><sc-if value="{{ r.canUndo }}" hint-placeholder-val="{{ true }}"><button onClick="{{ r.onUndo }}" style="background:none;border:none;color:inherit;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:10px 0 10px 10px">UNDO</button></sc-if></div></sc-if>
+</div></sc-for>
+</div>
+</sc-for>
+</div>
+<div style="flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #E2DCD7;background:#fff;padding:0 4px 20px"><sc-for list="{{ tabs.confirm }}" as="t" hint-placeholder-count="4"><div style="height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:{{ t.fg }};border-top:3px solid {{ t.line }}"><span style="font:15px 'Anton','Kanit',sans-serif">{{ t.en }}</span><span style="font-size:11px">{{ t.th }}</span></div></sc-for></div>
+</div></div>
+
+</div>
+</section>
+<section class="dv-turn" id="pic-roster">
+<div class="dv-thd"><img src="assets/fh-logo.png" alt="Full House" style="height:34px"><a class="dv-tid" href="#pic-roster">PIC · ROSTER</a><span class="dv-tname">P7–P8 · PICs add and edit people · no ID / tax / bank · can't blacklist · tiers set by founders · every edit logged</span></div>
+<div class="dv-opts">
+
+<!-- P7 desktop -->
+<div class="dv-opt" id="P7-d"><div class="dv-olabel"><a class="dv-oid" href="#P7-d">P7 + P8</a>Roster with edit panel — desktop</div>
+<div style="width:1440px;min-height:880px;background:#F5F2EF;color:#141111;display:grid;grid-template-columns:220px minmax(0,1fr);box-shadow:0 24px 60px rgba(20,17,17,.15)">
+<div style="background:#fff;border-right:1px solid #E2DCD7;padding:24px 14px;display:flex;flex-direction:column;gap:20px"><img src="assets/fh-logo.png" alt="Full House" style="width:110px;margin-left:6px"><div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><sc-for list="{{ dnav.roster }}" as="t" hint-placeholder-count="7"><div style="padding:9px 10px;background:{{ t.bg }};color:{{ t.fg }};display:flex;justify-content:space-between;align-items:baseline;font-weight:600"><span>{{ t.th }}</span><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;opacity:.75">{{ t.en }}</span></div></sc-for></div><div style="margin-top:auto;padding:10px;border-top:1px solid #E2DCD7;display:flex;flex-direction:column;gap:8px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;border:1px solid #CFC7C1;padding:6px 9px;align-self:flex-start">TH / EN</span><div><div style="font-size:14px;font-weight:600">นัท</div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">PIC</div></div></div></div>
+<div style="padding:28px 32px 40px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start;min-width:0">
+<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ทุกคนในระบบ · ยกเว้นข้อมูลบัตรและบัญชี</div><div style="font:56px/1 'Anton','Kanit',sans-serif">ROSTER <span style="color:#8A817D">276</span></div></div><button onClick="{{ openAdd }}" style="height:46px;padding:0 18px;background:#D6121F;color:#fff;border:none;font:18px 'Anton','Kanit',sans-serif">+ เพิ่มคน</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:8px;border:1px solid #E2DCD7;background:#fff;height:40px;padding:0 10px;width:240px"><span style="color:#6B6360">⌕</span><span style="color:#8A817D;font-size:14px">ชื่อเล่น, IG, เบอร์</span></div><sc-for list="{{ rFilters }}" as="f" hint-placeholder-count="5"><span style="height:40px;padding:0 12px;border:1px solid #E2DCD7;background:#fff;display:flex;align-items:center;font-size:13px">{{ f }} ▾</span></sc-for></div>
+<div style="background:#fff;border:1px solid #E2DCD7">
+<div style="display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(0,1fr) 70px 100px 80px 70px;gap:10px;padding:10px 16px;font:500 10.5px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360;border-bottom:1px solid #E2DCD7"><span></span><span>คน · LIST</span><span>TYPE</span><span style="text-align:right">FOLLOW.</span><span>STATUS</span><span>LAST</span><span>PIC</span></div>
+<sc-for list="{{ rRows }}" as="p" hint-placeholder-count="10"><button onClick="{{ p.onOpen }}" style="width:100%;display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(0,1fr) 70px 100px 80px 70px;gap:10px;padding:9px 16px;border:none;border-bottom:1px solid #EFEAE6;align-items:center;font-size:13px;background:{{ p.rowBg }};text-align:left;color:#141111">
+<div style="width:40px;height:40px;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px)"></div>
+<div style="display:flex;flex-direction:column;gap:1px;min-width:0"><div style="display:flex;gap:6px;align-items:baseline"><span style="font:18px/1.05 'Anton','Kanit',sans-serif;text-transform:uppercase">{{ p.nick }}</span><span style="font:600 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ p.lists }}</span></div><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@{{ p.h }}</span></div>
+<span style="color:#3A3434;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.type }}</span>
+<span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ p.f }}</span>
+<span style="font:600 10.5px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:3px 7px;background:{{ p.sbg }};color:{{ p.sfg }};justify-self:start">{{ p.st }}</span>
+<span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ p.last }}</span><span>{{ p.pic }}</span>
+</button></sc-for>
+<div style="padding:12px 16px;font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">10 จาก 276 · ‹ 1 2 3 … 28 ›</div>
+</div></div>
+
+<sc-if value="{{ editing }}" hint-placeholder-val="{{ true }}">
+<div style="background:#fff;border:2px solid #141111;display:flex;flex-direction:column">
+<div style="padding:16px;border-bottom:1px solid #E2DCD7;display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">แก้ไข · P8</div><div style="font:40px/1 'Anton','Kanit',sans-serif">{{ ed.nick }}</div><div style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">@{{ ed.h }}</div></div><span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#D6121F">HISTORY</span></div>
+<div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px"><div style="aspect-ratio:3/4;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px)"></div><div style="aspect-ratio:3/4;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px)"></div><div style="aspect-ratio:3/4;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px)"></div><div style="aspect-ratio:3/4;border:1.5px dashed #CFC7C1;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6B6360">+ รูป</div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ ed.fields }}" as="f" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ f.l }}</span><div style="height:40px;border:1px solid #CFC7C1;display:flex;align-items:center;padding:0 10px;font-size:13px">{{ f.v }}</div></div></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">LISTS</span><div style="display:flex;gap:4px"><sc-for list="{{ ed.lists }}" as="l" hint-placeholder-count="4"><button onClick="{{ l.onClick }}" style="height:34px;padding:0 12px;background:{{ l.bg }};color:{{ l.fg }};border:1px solid {{ l.line }};font-size:13px;font-weight:600">{{ l.l }}</button></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">STATUS</span><div style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{ ed.statuses }}" as="s" hint-placeholder-count="5"><button onClick="{{ s.onClick }}" style="height:34px;padding:0 10px;background:{{ s.bg }};color:{{ s.fg }};border:1px solid {{ s.line }};font-size:12px;font-weight:600">{{ s.l }}</button></sc-for></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#E2DCD7;border:1px solid #E2DCD7"><div style="background:#FAF8F6;padding:10px"><div style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">DEFAULT OFFER · TIER</div><div style="font-size:13px;font-weight:600">{{ ed.tier }}</div><div style="font-size:11px;color:#8A817D">ผู้ก่อตั้งเป็นคนตั้ง</div></div><div style="background:#FAF8F6;padding:10px"><div style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">PAYEE</div><div style="font-size:13px;font-weight:600;color:{{ ed.payFg }}">{{ ed.payee }}</div><div style="font-size:11px;color:#8A817D">ไม่แสดงบัตร / บัญชี</div></div></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">REMARKS</span><div style="min-height:56px;border:1px solid #CFC7C1;padding:8px 10px;font-size:13px;line-height:1.5">{{ ed.remarks }}</div></div>
+<div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><button onClick="{{ closeEdit }}" style="height:46px;background:#fff;border:1.5px solid #CFC7C1;font-size:14px;font-weight:600">ยกเลิก</button><button style="height:46px;background:#141111;color:#fff;border:none;font-size:15px;font-weight:700">บันทึก · ลงประวัติ</button></div>
+<span style="font-size:11px;color:#6B6360">Blacklist ได้เฉพาะผู้ก่อตั้ง · แจ้งผู้ก่อตั้งถ้ามีปัญหา</span>
+</div></div>
+</sc-if>
+
+<sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
+<div style="background:#fff;border:2px solid #D6121F;display:flex;flex-direction:column">
+<div style="padding:16px;border-bottom:1px solid #E2DCD7"><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">P8 · เพิ่มคนใหม่</div><div style="font:40px/1 'Anton','Kanit',sans-serif">ADD PERSON</div></div>
+<div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">IG HANDLE · ลองพิมพ์ “@Mint.ss”</span><div style="display:flex;align-items:center;gap:6px;height:46px;border:2px solid #141111;padding:0 10px"><input value="{{ addIg }}" onChange="{{ onAddIg }}" placeholder="instagram.com/… หรือ @handle" style="flex:1;border:none;outline:none;font:500 14px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:none;min-width:0"></div><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">บันทึกเป็น: <b style="color:#141111">{{ addNorm }}</b></span></div>
+<sc-if value="{{ addDup }}" hint-placeholder-val="{{ false }}"><div style="background:#FDF3DE;color:#9A6400;padding:10px 12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span>มีในระบบแล้ว: <b>{{ addDupNick }}</b> · ห้ามซ้ำ</span><span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#D6121F">เปิด →</span></div></sc-if>
+<sc-if value="{{ addBlocked }}" hint-placeholder-val="{{ false }}"><div style="background:#FBEDEE;color:#D6121F;padding:10px 12px;font-size:13px">ตรงกับคนที่ถูกระงับ — ส่งให้ผู้ก่อตั้งตรวจ</div></sc-if>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ addFields }}" as="f" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ f.l }}</span><div style="height:40px;border:1px solid #CFC7C1;display:flex;align-items:center;padding:0 10px;font-size:13px;color:#8A817D">{{ f.v }}</div></div></sc-for></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px"><div style="aspect-ratio:3/4;border:1.5px dashed #CFC7C1;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6B6360">+ รูป 1</div><div style="aspect-ratio:3/4;border:1.5px dashed #CFC7C1;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6B6360">+ รูป 2</div><div style="aspect-ratio:3/4;border:1.5px dashed #CFC7C1;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6B6360">+ รูป 3</div></div>
+<label style="display:flex;gap:8px;align-items:center;font-size:13px"><span style="width:18px;height:18px;background:#141111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px">✓</span>ส่งคำเชิญให้ KOL ทำ onboarding ทางอีเมล</label>
+<div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><button onClick="{{ closeEdit }}" style="height:46px;background:#fff;border:1.5px solid #CFC7C1;font-size:14px;font-weight:600">ยกเลิก</button><button style="height:46px;background:{{ addBtnBg }};color:#fff;border:none;font-size:15px;font-weight:700">เพิ่ม · สถานะ New</button></div>
+</div></div>
+</sc-if>
+</div></div></div>
+
+<!-- P7 phone -->
+<div class="dv-opt" id="P7"><div class="dv-olabel"><a class="dv-oid" href="#P7">P7</a>Roster — phone</div>
+<div style="width:390px;height:844px;border:10px solid #141111;border-radius:48px;background:#F5F2EF;position:relative;overflow:hidden;display:flex;flex-direction:column;color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.18)">
+<div style="display:flex;justify-content:space-between;padding:14px 28px 6px;font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;flex:none"><span>15:20</span><span>5G ▮▮▮</span></div>
+<div style="flex:1;min-height:0;overflow-y:auto;padding:8px 16px 90px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="font:48px/1 'Anton','Kanit',sans-serif">ROSTER</div><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">276 คน</span></div>
+<div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E2DCD7;padding:0 14px;height:48px"><span style="color:#6B6360">⌕</span><span style="color:#8A817D;font-size:15px">ชื่อเล่น, IG, เบอร์</span></div>
+<div style="display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px"><span style="flex:none;padding:8px 12px;background:#141111;color:#fff;font-size:13px;font-weight:600">ทั้งหมด</span><span style="flex:none;padding:8px 12px;background:#fff;border:1px solid #E2DCD7;font-size:13px">Main</span><span style="flex:none;padding:8px 12px;background:#fff;border:1px solid #E2DCD7;font-size:13px">KOL</span><span style="flex:none;padding:8px 12px;background:#fff;border:1px solid #E2DCD7;font-size:13px">F&amp;F</span><span style="flex:none;padding:8px 12px;background:#fff;border:1px solid #E2DCD7;font-size:13px">พัก ≥ 7 วัน</span></div>
+<div style="background:#fff;border:1px solid #E2DCD7"><sc-for list="{{ rRows }}" as="p" hint-placeholder-count="8"><div style="padding:10px 14px;border-bottom:1px solid #EFEAE6;display:flex;align-items:center;gap:12px"><div style="width:44px;height:44px;flex:none;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px)"></div><div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:20px/1 'Anton','Kanit',sans-serif;text-transform:uppercase">{{ p.nick }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@{{ p.h }} · {{ p.type }}</span></div><span style="font:600 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:3px 6px;background:{{ p.sbg }};color:{{ p.sfg }};flex:none">{{ p.st }}</span></div></sc-for></div>
+</div>
+<button style="position:absolute;right:18px;bottom:100px;height:56px;padding:0 20px;background:#D6121F;color:#fff;border:none;font:18px 'Anton','Kanit',sans-serif;box-shadow:0 8px 20px rgba(214,18,31,.3)">+ เพิ่มคน</button>
+<div style="flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #E2DCD7;background:#fff;padding:0 4px 20px"><sc-for list="{{ tabs5.roster }}" as="t" hint-placeholder-count="5"><div style="height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:{{ t.fg }};border-top:3px solid {{ t.line }}"><span style="font:13px 'Anton','Kanit',sans-serif">{{ t.en }}</span><span style="font-size:10px">{{ t.th }}</span></div></sc-for></div>
+</div></div>
+
+<!-- P8 phone -->
+<div class="dv-opt" id="P8"><div class="dv-olabel"><a class="dv-oid" href="#P8">P8</a>Add person — phone, duplicate check on IG</div>
+<div style="width:390px;height:844px;border:10px solid #141111;border-radius:48px;background:#F5F2EF;position:relative;overflow:hidden;display:flex;flex-direction:column;color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.18)">
+<div style="display:flex;justify-content:space-between;padding:14px 28px 6px;font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;flex:none"><span>15:24</span><span>5G ▮▮▮</span></div>
+<div style="flex:1;min-height:0;overflow-y:auto;padding:8px 16px 110px;display:flex;flex-direction:column;gap:14px">
+<span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">✕ ปิด</span>
+<div style="font:44px/1 'Anton','Kanit',sans-serif">ADD PERSON</div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">IG HANDLE · ลองพิมพ์ “@Mint.ss”</span><div style="display:flex;align-items:center;height:52px;border:2px solid #141111;background:#fff;padding:0 12px"><input value="{{ addIg }}" onChange="{{ onAddIg }}" placeholder="@handle หรือลิงก์" style="flex:1;border:none;outline:none;font:500 15px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:none;min-width:0"></div><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">บันทึกเป็น: <b style="color:#141111">{{ addNorm }}</b></span></div>
+<sc-if value="{{ addDup }}" hint-placeholder-val="{{ false }}"><div style="background:#FDF3DE;color:#9A6400;padding:12px;font-size:13px;display:flex;justify-content:space-between;align-items:center"><span>มีในระบบแล้ว: <b>{{ addDupNick }}</b></span><span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#D6121F">เปิด →</span></div></sc-if>
+<sc-if value="{{ addBlocked }}" hint-placeholder-val="{{ false }}"><div style="background:#FBEDEE;color:#D6121F;padding:12px;font-size:13px">ตรงกับคนที่ถูกระงับ — ส่งให้ผู้ก่อตั้งตรวจ</div></sc-if>
+<sc-for list="{{ addFields }}" as="f" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ f.l }}</span><div style="height:48px;background:#fff;border:1px solid #CFC7C1;display:flex;align-items:center;padding:0 12px;font-size:15px;color:#8A817D">{{ f.v }}</div></div></sc-for>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><div style="aspect-ratio:3/4;border:1.5px dashed #CFC7C1;background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6B6360">+ รูป 1</div><div style="aspect-ratio:3/4;border:1.5px dashed #CFC7C1;background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6B6360">+ รูป 2</div><div style="aspect-ratio:3/4;border:1.5px dashed #CFC7C1;background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6B6360">+ รูป 3</div></div>
+<div style="font-size:12px;color:#6B6360;line-height:1.5">ไม่ต้องกรอกบัตรหรือบัญชี — KOL อัปโหลดสำเนาบัตรและสมุดบัญชีเองตอน onboarding</div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #E2DCD7;padding:12px 16px 28px"><button style="width:100%;height:56px;background:{{ addBtnBg }};color:#fff;border:none;font-size:16px;font-weight:700">เพิ่ม + ส่งคำเชิญ onboarding</button></div>
+</div></div>
+
+</div>
+</section>
+<section class="dv-turn" id="pic-desktop">
+<div class="dv-thd"><img src="assets/fh-logo.png" alt="Full House" style="height:34px"><a class="dv-tid" href="#pic-desktop">PIC · DESKTOP</a><span class="dv-tname">P1–P6 at 1440 · left nav · Thai default · shares live data with the phone screens · Shortlists opens the builder (F5)</span></div>
+<div class="dv-opts">
+
+<!-- P1 desktop -->
+<div class="dv-opt" id="P1-d"><div class="dv-olabel"><a class="dv-oid" href="#P1-d">P1</a>PIC tonight</div>
+<div style="width:1440px;min-height:760px;background:#F5F2EF;color:#141111;display:grid;grid-template-columns:220px minmax(0,1fr);box-shadow:0 24px 60px rgba(20,17,17,.15)">
+<div style="background:#fff;border-right:1px solid #E2DCD7;padding:24px 14px;display:flex;flex-direction:column;gap:20px"><img src="assets/fh-logo.png" alt="Full House" style="width:110px;margin-left:6px"><div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><sc-for list="{{ dnav.tonight }}" as="t" hint-placeholder-count="6"><div style="padding:9px 10px;background:{{ t.bg }};color:{{ t.fg }};display:flex;justify-content:space-between;align-items:baseline;font-weight:600"><span>{{ t.th }}</span><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;opacity:.75">{{ t.en }}</span></div></sc-for></div><div style="margin-top:auto;padding:10px;border-top:1px solid #E2DCD7;display:flex;flex-direction:column;gap:8px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;border:1px solid #CFC7C1;padding:6px 9px;align-self:flex-start">TH / EN</span><div><div style="font-size:14px;font-weight:600">พีม</div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">FOUNDER · PIC</div></div><div style="display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #141111"><a href="FH Founder Ops.dc.html#F1" style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#141111;text-decoration:none">⇄ FOUNDER</a><span style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:#141111;color:#fff">PIC</span></div></div></div>
+<div style="padding:28px 32px 40px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ส. 10 ต.ค. · 3 ร้าน · 14 คนยืนยันแล้ว · ล็อก 04:00</div><div style="font:64px/1 'Anton','Kanit',sans-serif">TONIGHT</div></div>
+<div style="background:#D6121F;color:#fff;padding:14px 18px;display:flex;align-items:center;gap:24px"><div style="display:flex;flex-direction:column;gap:2px"><span style="font:24px 'Anton','Kanit',sans-serif">3 PICKS รอคุณยืนยัน</span><span style="font-size:12px">ติดต่อ KOL แล้วกดยืนยันหรือไม่ว่าง</span></div><span style="font:28px 'Anton','Kanit',sans-serif">→</span></div></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+<sc-for list="{{ venues }}" as="v" hint-placeholder-count="3">
+<div style="background:#fff;border:1px solid #E2DCD7;display:flex;flex-direction:column">
+<div style="padding:18px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:2px"><span style="font:36px/1 'Anton','Kanit',sans-serif">{{ v.name }}</span><span style="font-size:13px;color:#6B6360">{{ v.sub }}</span></div><div style="text-align:right"><div style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">มาแล้ว</div><div style="font:40px/1 'Anton','Kanit',sans-serif">{{ v.arrived }}</div></div></div>
+<div style="display:flex;gap:4px"><sc-for list="{{ v.segs }}" as="s" hint-placeholder-count="5"><div style="flex:1;height:8px;background:{{ s.bg }}"></div></sc-for></div>
+<div style="display:flex;justify-content:space-between;font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360"><span>{{ v.slots }}</span><span>MARGIN {{ v.margin }}</span></div>
+</div>
+<button style="height:54px;background:{{ v.btnBg }};color:{{ v.btnFg }};border:none;border-top:1px solid #E2DCD7;font:20px 'Anton','Kanit',sans-serif;margin-top:auto">{{ v.btn }}</button>
+</div>
+</sc-for>
+</div>
+<div style="background:#fff;border:1px solid #E2DCD7"><div style="padding:14px 18px;border-bottom:1px solid #E2DCD7;display:flex;justify-content:space-between;align-items:baseline"><span style="font:24px 'Anton','Kanit',sans-serif">SHORTLISTS ของคุณ</span><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#D6121F">เปิดตัวสร้าง SHORTLIST →</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">
+<div style="padding:14px 18px;border-right:1px solid #EFEAE6"><div style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">อา. 11 · MAISON NOIR</div><div style="font-size:15px;font-weight:600">เผยแพร่แล้ว · ร้านเลือก 4/5</div></div>
+<div style="padding:14px 18px;border-right:1px solid #EFEAE6"><div style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">พ. 14 · MAISON NOIR</div><div style="font-size:15px;font-weight:600;color:#D6121F">ร่าง · 4 คน</div></div>
+<div style="padding:14px 18px;border-right:1px solid #EFEAE6"><div style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">พ. 14 · LUMEN</div><div style="font-size:15px;font-weight:600">ยังไม่เริ่ม · 3 ช่อง</div></div>
+<div style="padding:14px 18px"><div style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">พฤ. 15 · ทุกร้าน</div><div style="font-size:15px;font-weight:600;color:#9A6400">ร้านยังไม่ตั้งช่องว่าง</div></div>
+</div></div>
+</div></div></div>
+
+<!-- P2 + P4 desktop -->
+<div class="dv-opt" id="P2-d"><div class="dv-olabel"><a class="dv-oid" href="#P2-d">P2 + P4</a>Check-in list with walk-in F&amp;F panel — PIC doesn't check out</div>
+<div style="width:1440px;min-height:860px;background:#F5F2EF;color:#141111;display:grid;grid-template-columns:220px minmax(0,1fr);box-shadow:0 24px 60px rgba(20,17,17,.15)">
+<div style="background:#fff;border-right:1px solid #E2DCD7;padding:24px 14px;display:flex;flex-direction:column;gap:20px"><img src="assets/fh-logo.png" alt="Full House" style="width:110px;margin-left:6px"><div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><sc-for list="{{ dnav.checkin }}" as="t" hint-placeholder-count="6"><div style="padding:9px 10px;background:{{ t.bg }};color:{{ t.fg }};display:flex;justify-content:space-between;align-items:baseline;font-weight:600"><span>{{ t.th }}</span><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;opacity:.75">{{ t.en }}</span></div></sc-for></div><div style="margin-top:auto;padding:10px;border-top:1px solid #E2DCD7;display:flex;flex-direction:column;gap:8px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;border:1px solid #CFC7C1;padding:6px 9px;align-self:flex-start">TH / EN</span><div><div style="font-size:14px;font-weight:600">พีม</div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">FOUNDER · PIC</div></div><div style="display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #141111"><a href="FH Founder Ops.dc.html#F1" style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#141111;text-decoration:none">⇄ FOUNDER</a><span style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:#141111;color:#fff">PIC</span></div></div></div>
+<div style="padding:28px 32px 40px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px"><div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ส. 10 ต.ค. · เช็คอินก่อน 22:30 · ออกได้ 03:30 · ล็อก 04:00</div><div style="font:56px/1 'Anton','Kanit',sans-serif">MAISON NOIR</div></div><div style="text-align:right"><div style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">มาแล้ว · PAX {{ paxIn }} · ไม่มา {{ noShows }}</div><div style="font:72px/0.9 'Anton','Kanit',sans-serif">{{ arrived }}<span style="color:#D6121F">/</span>{{ guestTotal }}</div></div></div>
+<div style="display:flex;gap:4px"><sc-for list="{{ gSegs }}" as="s" hint-placeholder-count="7"><div style="flex:1;height:8px;background:{{ s.bg }}"></div></sc-for></div>
+<div style="display:flex;gap:12px;align-items:center"><div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E2DCD7;padding:0 14px;height:46px;flex:1"><span style="color:#6B6360">⌕</span><input value="{{ q }}" onChange="{{ onSearch }}" placeholder="ค้นหาชื่อเล่น หรือ IG — ลอง “kris”" style="flex:1;background:none;border:none;outline:none;color:#141111;font-size:15px"></div><div style="display:grid;grid-template-columns:repeat(4,76px);border:1px solid #E2DCD7;background:#fff;flex:none"><sc-for list="{{ ftabs }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.onClick }}" style="height:44px;background:{{ t.bg }};color:{{ t.fg }};border:none;font-size:13px;font-weight:600">{{ t.label }}</button></sc-for></div></div>
+<sc-if value="{{ blocked }}" hint-placeholder-val="{{ false }}"><div style="background:#D6121F;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column;gap:2px"><span style="font:26px/1 'Anton','Kanit',sans-serif">KRIS · NOT ALLOWED</span><span style="font-size:13px">ไม่อนุญาตให้เข้าร้าน — ห้ามเช็คอิน</span></div><span style="font:40px/1 'Anton','Kanit',sans-serif">✕</span></div></sc-if>
+<div style="background:#fff;border:1px solid #E2DCD7">
+<div style="display:grid;grid-template-columns:48px minmax(0,1fr) 116px minmax(0,1.1fr) 224px;gap:12px;padding:10px 18px;font:500 10.5px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360;border-bottom:1px solid #E2DCD7"><span></span><span>ชื่อ · IG</span><span>PAX</span><span>สถานะ</span><span></span></div>
+<sc-for list="{{ guests }}" as="g" hint-placeholder-count="7"><div style="display:grid;grid-template-columns:48px minmax(0,1fr) 116px minmax(0,1.1fr) 224px;gap:12px;padding:12px 18px;border-bottom:1px solid #EFEAE6;align-items:center">
+<div style="width:44px;height:44px;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px);opacity:{{ g.op }}"></div>
+<div style="display:flex;flex-direction:column;gap:3px;min-width:0;opacity:{{ g.op }}"><div style="display:flex;align-items:center;gap:8px"><span style="font:24px/1 'Anton','Kanit',sans-serif;text-transform:uppercase">{{ g.nick }}</span><span style="font:600 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:2px 5px;border:1px solid {{ g.typeLine }};color:{{ g.typeLine }}">{{ g.type }}</span></div><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">@{{ g.handle }}</span></div>
+<div style="display:flex;align-items:center;border:1px solid #CFC7C1;justify-self:start"><button onClick="{{ g.onMinus }}" style="width:34px;height:40px;background:none;border:none;color:#6B6360;font-size:17px">−</button><span style="font:600 14px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;min-width:22px;text-align:center">{{ g.pax }}</span><button onClick="{{ g.onPlus }}" style="width:34px;height:40px;background:none;border:none;color:#6B6360;font-size:17px">+</button></div>
+<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start"><div style="display:flex;gap:6px;flex-wrap:wrap"><span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:4px 8px;background:{{ g.badgeBg }};color:{{ g.badgeFg }};white-space:nowrap">{{ g.badge }}</span><sc-if value="{{ g.late }}" hint-placeholder-val="{{ false }}"><span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:4px 8px;background:#FDF3DE;color:#9A6400;white-space:nowrap">สาย {{ g.lateBy }}</span></sc-if></div><sc-if value="{{ g.isOut }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#6B6360">หน้าร้านเช็คเอาท์ {{ g.exit }}</span></sc-if><sc-if value="{{ g.isDisputed }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;line-height:1.4;color:#9A6400">คุณ: มาแล้ว 22:41 · ร้าน: ไม่มา<br>รอผู้ก่อตั้งตัดสิน</span></sc-if></div>
+<div>
+<sc-if value="{{ g.isWait }}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:1.5fr 1fr;gap:6px"><button onClick="{{ g.onIn }}" style="height:44px;background:#1F9D55;color:#fff;border:none;font-size:15px;font-weight:700">มาแล้ว</button><button onClick="{{ g.onNo }}" style="height:44px;background:#fff;color:#141111;border:1.5px solid #CFC7C1;font-size:15px;font-weight:700">ไม่มา</button></div></sc-if>
+<sc-if value="{{ g.isIn }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:12px;line-height:1.3;color:#6B6360">หน้าร้าน<br>เช็คเอาท์ให้</span><button onClick="{{ g.onUndo }}" style="height:40px;padding:0 14px;flex:none;background:#fff;color:#6B6360;border:1px solid #CFC7C1;font-size:13px">แก้ไข</button></div></sc-if>
+<sc-if value="{{ g.isNo }}" hint-placeholder-val="{{ false }}"><button onClick="{{ g.onUndo }}" style="height:40px;padding:0 14px;background:#fff;color:#6B6360;border:1px solid #CFC7C1;font-size:13px">แก้ไข</button></sc-if>
+</div></div></sc-for>
+</div></div>
+<div style="background:#fff;border:2px solid #141111;padding:18px;display:flex;flex-direction:column;gap:14px">
+<span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">P4 · เพิ่ม F&amp;F WALK-IN</span>
+<div style="background:#FDF3DE;color:#9A6400;padding:10px 12px;font-size:13px">ช่องว่างคืนนี้ 0 — เพิ่มได้ แต่จะเกินจำนวนที่ร้านเปิด แจ้งร้านก่อน</div>
+<div style="display:flex;align-items:center;gap:10px;border:2px solid #141111;padding:0 12px;height:48px"><span>⌕</span><span style="font-size:15px">may</span></div>
+<div style="border:1px solid #E2DCD7">
+<div style="padding:10px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #EFEAE6;background:#FBEDEE"><div style="width:40px;height:40px;flex:none;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px)"></div><div style="flex:1;display:flex;flex-direction:column"><span style="font:20px/1 'Anton','Kanit',sans-serif">MAY</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">@may.mayy · F&amp;F · 3 ครั้ง</span></div><span style="width:26px;height:26px;background:#D6121F;color:#fff;display:flex;align-items:center;justify-content:center">✓</span></div>
+<div style="padding:10px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #EFEAE6"><div style="width:40px;height:40px;flex:none;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px)"></div><div style="flex:1;display:flex;flex-direction:column"><span style="font:20px/1 'Anton','Kanit',sans-serif">MAYA</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">KOL · จองที่ Lumen คืนนี้</span></div><span style="font:600 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#8A817D">BOOKED</span></div>
+<div style="padding:10px 12px;font-size:14px;font-weight:600;color:#D6121F">+ เพิ่มคนใหม่ที่ไม่มีบัญชี</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">จำนวนคน (PAX)</span><div style="display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #E2DCD7"><span style="height:44px;display:flex;align-items:center;justify-content:center;font:20px 'Anton','Kanit',sans-serif">1</span><span style="height:44px;display:flex;align-items:center;justify-content:center;font:20px 'Anton','Kanit',sans-serif;background:#141111;color:#fff">2</span><span style="height:44px;display:flex;align-items:center;justify-content:center;font:20px 'Anton','Kanit',sans-serif">3</span><span style="height:44px;display:flex;align-items:center;justify-content:center;font:20px 'Anton','Kanit',sans-serif">4+</span></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ราคาร้าน / ค่าตอบแทน (ไม่บังคับ)</span><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div style="border:1px solid #E2DCD7;height:44px;display:flex;align-items:center;padding:0 10px;font:500 14px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#8A817D">฿ 0</div><div style="border:1px solid #E2DCD7;height:44px;display:flex;align-items:center;padding:0 10px;font:500 14px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#8A817D">฿ 0</div></div></div>
+<button style="height:52px;background:#D6121F;color:#fff;border:none;font-size:16px;font-weight:700">เพิ่ม MAY · 2 คน · เช็คอินเลย</button>
+</div>
+</div></div></div>
+
+<!-- P3 desktop -->
+<div class="dv-opt" id="P3-d"><div class="dv-olabel"><a class="dv-oid" href="#P3-d">P3</a>Confirm queue</div>
+<div style="width:1440px;min-height:640px;background:#F5F2EF;color:#141111;display:grid;grid-template-columns:220px minmax(0,1fr);box-shadow:0 24px 60px rgba(20,17,17,.15)">
+<div style="background:#fff;border-right:1px solid #E2DCD7;padding:24px 14px;display:flex;flex-direction:column;gap:20px"><img src="assets/fh-logo.png" alt="Full House" style="width:110px;margin-left:6px"><div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><sc-for list="{{ dnav.confirm }}" as="t" hint-placeholder-count="6"><div style="padding:9px 10px;background:{{ t.bg }};color:{{ t.fg }};display:flex;justify-content:space-between;align-items:baseline;font-weight:600"><span>{{ t.th }}</span><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;opacity:.75">{{ t.en }}</span></div></sc-for></div><div style="margin-top:auto;padding:10px;border-top:1px solid #E2DCD7;display:flex;flex-direction:column;gap:8px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;border:1px solid #CFC7C1;padding:6px 9px;align-self:flex-start">TH / EN</span><div><div style="font-size:14px;font-weight:600">พีม</div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">FOUNDER · PIC</div></div><div style="display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #141111"><a href="FH Founder Ops.dc.html#F1" style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#141111;text-decoration:none">⇄ FOUNDER</a><span style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:#141111;color:#fff">PIC</span></div></div></div>
+<div style="padding:28px 32px 40px;display:flex;flex-direction:column;gap:18px">
+<div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ร้านเลือกแล้ว · ติดต่อ KOL แล้วกดยืนยันหรือไม่ว่าง</div><div style="font:56px/1 'Anton','Kanit',sans-serif">CONFIRM <span style="color:#D6121F">{{ queueLeft }}</span></div></div>
+<div style="background:#fff;border:1px solid #E2DCD7">
+<div style="display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 90px 90px 76px 124px 250px;gap:12px;padding:10px 18px;font:500 10.5px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360;border-bottom:1px solid #E2DCD7"><span></span><span>KOL</span><span>ร้าน · คืน</span><span style="text-align:right">ราคาร้าน</span><span style="text-align:right">KOL ได้รับ</span><span>เลือกเมื่อ</span><span>ติดต่อ</span><span></span></div>
+<sc-for list="{{ queue }}" as="r" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 90px 90px 76px 124px 250px;gap:12px;padding:12px 18px;border-bottom:1px solid #EFEAE6;align-items:center">
+<div style="width:48px;height:48px;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px)"></div>
+<div style="display:flex;flex-direction:column"><span style="font:24px/1 'Anton','Kanit',sans-serif">{{ r.nick }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">@{{ r.handle }}</span></div>
+<span style="font-size:14px;font-weight:600">{{ r.venue }}</span>
+<span style="font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right">{{ r.price }}</span>
+<span style="font:500 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;text-align:right;color:#6B6360">{{ r.net }}</span>
+<span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ r.ago }}</span>
+<div style="display:flex;gap:6px"><span style="height:40px;padding:0 12px;border:1px solid #CFC7C1;display:flex;align-items:center;font-size:13px;font-weight:600">โทร</span><span style="height:40px;padding:0 12px;border:1px solid #CFC7C1;display:flex;align-items:center;font-size:13px;font-weight:600">LINE</span></div>
+<div>
+<sc-if value="{{ r.pending }}" hint-placeholder-val="{{ true }}"><div style="display:grid;grid-template-columns:1.4fr 1fr;gap:6px"><button onClick="{{ r.onYes }}" style="height:44px;background:#1F9D55;color:#fff;border:none;font-size:15px;font-weight:700">ยืนยันแล้ว</button><button onClick="{{ r.onNo }}" style="height:44px;background:#fff;color:#141111;border:1.5px solid #CFC7C1;font-size:15px;font-weight:700">ไม่ว่าง</button></div></sc-if>
+<sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}"><div style="height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:{{ r.doneBg }};color:{{ r.doneFg }};font-size:13px;font-weight:700"><span>{{ r.doneLabel }}</span><button onClick="{{ r.onUndo }}" style="background:none;border:none;color:inherit;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:10px 0 10px 10px">UNDO</button></div></sc-if>
+</div></div></sc-for>
+</div></div></div></div>
+
+<!-- P5 desktop -->
+<div class="dv-opt" id="P5-d"><div class="dv-olabel"><a class="dv-oid" href="#P5-d">P5</a>Incident note</div>
+<div style="width:1440px;min-height:700px;background:#F5F2EF;color:#141111;display:grid;grid-template-columns:220px minmax(0,1fr);box-shadow:0 24px 60px rgba(20,17,17,.15)">
+<div style="background:#fff;border-right:1px solid #E2DCD7;padding:24px 14px;display:flex;flex-direction:column;gap:20px"><img src="assets/fh-logo.png" alt="Full House" style="width:110px;margin-left:6px"><div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><sc-for list="{{ dnav.incident }}" as="t" hint-placeholder-count="6"><div style="padding:9px 10px;background:{{ t.bg }};color:{{ t.fg }};display:flex;justify-content:space-between;align-items:baseline;font-weight:600"><span>{{ t.th }}</span><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;opacity:.75">{{ t.en }}</span></div></sc-for></div><div style="margin-top:auto;padding:10px;border-top:1px solid #E2DCD7;display:flex;flex-direction:column;gap:8px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;border:1px solid #CFC7C1;padding:6px 9px;align-self:flex-start">TH / EN</span><div><div style="font-size:14px;font-weight:600">พีม</div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">FOUNDER · PIC</div></div><div style="display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #141111"><a href="FH Founder Ops.dc.html#F1" style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#141111;text-decoration:none">⇄ FOUNDER</a><span style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:#141111;color:#fff">PIC</span></div></div></div>
+<div style="padding:28px 32px 40px;display:grid;grid-template-columns:560px minmax(0,1fr);gap:24px;align-items:start">
+<div style="background:#fff;border:2px solid #141111;padding:22px;display:flex;flex-direction:column;gap:16px">
+<div style="font:48px/1 'Anton','Kanit',sans-serif">NEW INCIDENT</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">บุคคล</span><div style="border:1px solid #CFC7C1;height:48px;display:flex;align-items:center;padding:0 12px;gap:10px"><div style="width:30px;height:30px;background:repeating-linear-gradient(135deg,#ECE6E1 0 5px,#E3DCD6 5px 10px)"></div><span style="font:20px 'Anton','Kanit',sans-serif">KAO</span></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">คืน · ร้าน</span><div style="border:1px solid #CFC7C1;height:48px;display:flex;align-items:center;padding:0 12px;font-size:14px">ส. 10 ต.ค. · Maison Noir ▾</div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ประเภท</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><sc-for list="{{ kinds }}" as="k" hint-placeholder-count="3"><button onClick="{{ k.onClick }}" style="height:60px;background:{{ k.bg }};color:{{ k.fg }};border:1.5px solid {{ k.line }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:15px;font-weight:700">{{ k.th }}</span><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ k.en }}</span></button></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">รายละเอียด</span><div style="border:1px solid #E2DCD7;min-height:120px;padding:12px;font-size:15px;line-height:1.5">มาช้า 19 นาที แจ้งว่ารถติด ไม่ได้แจ้งล่วงหน้า</div></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:#6B6360">เห็นเฉพาะทีม Full House · ร้านและ KOL ไม่เห็น</span><button style="height:50px;padding:0 28px;background:#141111;color:#fff;border:none;font-size:16px;font-weight:700">บันทึก</button></div>
+</div>
+<div style="background:#fff;border:1px solid #E2DCD7"><div style="padding:14px 18px;border-bottom:1px solid #E2DCD7;font:24px 'Anton','Kanit',sans-serif">ล่าสุดในร้านของคุณ</div>
+<sc-for list="{{ recentIncidents }}" as="i" hint-placeholder-count="4"><div style="padding:12px 18px;border-bottom:1px solid #EFEAE6;display:grid;grid-template-columns:110px 120px minmax(0,1fr) 120px;gap:14px;align-items:center;font-size:13px"><span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:3px 7px;background:{{ i.bg }};color:{{ i.fg }};justify-self:start">{{ i.k }}</span><b>{{ i.n }}</b><span style="color:#6B6360">{{ i.note }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360;text-align:right">{{ i.d }}</span></div></sc-for>
+</div>
+</div></div></div>
+
+<!-- P6 desktop -->
+<div class="dv-opt" id="P6-d"><div class="dv-olabel"><a class="dv-oid" href="#P6-d">P6</a>My KPI — switch week / month</div>
+<div style="width:1440px;min-height:720px;background:#F5F2EF;color:#141111;display:grid;grid-template-columns:220px minmax(0,1fr);box-shadow:0 24px 60px rgba(20,17,17,.15)">
+<div style="background:#fff;border-right:1px solid #E2DCD7;padding:24px 14px;display:flex;flex-direction:column;gap:20px"><img src="assets/fh-logo.png" alt="Full House" style="width:110px;margin-left:6px"><div style="display:flex;flex-direction:column;gap:2px;font-size:14px"><sc-for list="{{ dnav.kpi }}" as="t" hint-placeholder-count="6"><div style="padding:9px 10px;background:{{ t.bg }};color:{{ t.fg }};display:flex;justify-content:space-between;align-items:baseline;font-weight:600"><span>{{ t.th }}</span><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;opacity:.75">{{ t.en }}</span></div></sc-for></div><div style="margin-top:auto;padding:10px;border-top:1px solid #E2DCD7;display:flex;flex-direction:column;gap:8px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;border:1px solid #CFC7C1;padding:6px 9px;align-self:flex-start">TH / EN</span><div><div style="font-size:14px;font-weight:600">พีม</div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">FOUNDER · PIC</div></div><div style="display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #141111"><a href="FH Founder Ops.dc.html#F1" style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#141111;text-decoration:none">⇄ FOUNDER</a><span style="height:34px;display:flex;align-items:center;justify-content:center;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;background:#141111;color:#fff">PIC</span></div></div></div>
+<div style="padding:28px 32px 40px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ k.range }}</div><div style="font:56px/1 'Anton','Kanit',sans-serif">MY KPI</div></div><div style="display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #141111;background:#fff"><sc-for list="{{ periods }}" as="p" hint-placeholder-count="2"><button onClick="{{ p.onClick }}" style="height:44px;padding:0 22px;background:{{ p.bg }};color:{{ p.fg }};border:none;font-size:14px;font-weight:600">{{ p.label }}</button></sc-for></div></div>
+<div style="display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:1px;background:#E2DCD7;border:1px solid #E2DCD7">
+<div style="background:#D6121F;color:#fff;padding:18px"><div style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">MARGIN ที่ทำได้</div><div style="font:64px/0.95 'Anton','Kanit',sans-serif">{{ k.margin }}</div><div style="font-size:12px">{{ k.marginSub }}</div></div>
+<div style="background:#fff;padding:18px"><div style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">คืนที่ดูแล</div><div style="font:48px 'Anton','Kanit',sans-serif">{{ k.nights }}</div></div>
+<div style="background:#fff;padding:18px"><div style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">มาตามนัด</div><div style="font:48px 'Anton','Kanit',sans-serif;color:#1F7A45">{{ k.att }}</div></div>
+<div style="background:#fff;padding:18px"><div style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ไม่มา</div><div style="font:48px 'Anton','Kanit',sans-serif;color:#D6121F">{{ k.ns }}</div></div>
+</div>
+<div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start">
+<div style="background:#fff;border:1px solid #E2DCD7;padding:18px;display:flex;flex-direction:column;gap:12px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">MARGIN ต่อ{{ k.unit }}</span><div style="display:flex;align-items:flex-end;gap:10px;height:220px"><sc-for list="{{ k.bars }}" as="b" hint-placeholder-count="6"><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end"><div style="width:100%;height:{{ b.h }}%;background:{{ b.bg }}"></div><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ b.l }}</span></div></sc-for></div></div>
+<div style="background:#fff;border:1px solid #E2DCD7"><div style="padding:14px 18px;border-bottom:1px solid #E2DCD7;font:24px 'Anton','Kanit',sans-serif">VENUE RATINGS</div><sc-for list="{{ k.venues }}" as="v" hint-placeholder-count="3"><div style="padding:14px 18px;border-bottom:1px solid #EFEAE6;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ v.name }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ v.sub }}</span></div><span style="font:28px 'Anton','Kanit',sans-serif">★ {{ v.r }}</span></div></sc-for><div style="padding:14px 18px;font-size:12px;color:#6B6360;line-height:1.5">Margin นับเฉพาะคืนที่ KOL มาจริง และดูคู่กับอัตรามาตามนัดและคะแนนจากร้าน</div></div>
+</div></div></div></div>
+
+</div>
+</section>
+<section class="dv-turn" id="pic">
+<div class="dv-thd"><img src="assets/fh-logo.png" alt="Full House" style="height:34px"><a class="dv-tid" href="#pic">PIC APP</a><span class="dv-tname">P1–P6 · phone · Thai default · PIC checks in / marks no-show; front of house checks out</span></div>
+<div class="dv-opts">
+
+<!-- P1 -->
+<div class="dv-opt" id="P1"><div class="dv-olabel"><a class="dv-oid" href="#P1">P1</a>PIC tonight — assigned venue nights</div>
+<div style="width:390px;height:844px;border:10px solid #141111;border-radius:48px;background:#F5F2EF;position:relative;overflow:hidden;display:flex;flex-direction:column;color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.18)">
+<div style="display:flex;justify-content:space-between;padding:14px 28px 6px;font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;flex:none"><span>21:30</span><span>5G ▮▮▮</span></div>
+<div style="flex:1;overflow-y:auto;padding:8px 16px 20px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center"><img src="assets/fh-logo.png" alt="" style="height:30px"><div style="display:flex;gap:6px"><a href="FH Founder Ops.dc.html#F1" style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;border:1.5px solid #141111;padding:6px 9px;background:#fff;color:#141111;text-decoration:none">⇄ FOUNDER</a><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;border:1px solid #CFC7C1;padding:6px 9px;background:#fff">TH / EN</span></div></div>
+<div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">สวัสดี พีม · ส. 10 ต.ค.</div><div style="font:52px/1 'Anton','Kanit',sans-serif">TONIGHT</div><div style="font-size:13px;color:#6B6360">3 ร้านคืนนี้ · 14 คนยืนยันแล้ว</div></div>
+<div style="background:#D6121F;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column;gap:2px"><span style="font:22px 'Anton','Kanit',sans-serif">3 PICKS รอคุณยืนยัน</span><span style="font-size:12px">ติดต่อ KOL แล้วกดยืนยันหรือไม่ว่าง</span></div><span style="font:28px 'Anton','Kanit',sans-serif">→</span></div>
+<sc-for list="{{ venues }}" as="v" hint-placeholder-count="3">
+<div style="background:#fff;border:1px solid #E2DCD7;display:flex;flex-direction:column">
+<div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:2px"><span style="font:30px/1 'Anton','Kanit',sans-serif">{{ v.name }}</span><span style="font-size:12px;color:#6B6360">{{ v.sub }}</span></div><div style="text-align:right"><div style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">มาแล้ว</div><div style="font:30px/1 'Anton','Kanit',sans-serif">{{ v.arrived }}</div></div></div>
+<div style="display:flex;gap:3px"><sc-for list="{{ v.segs }}" as="s" hint-placeholder-count="5"><div style="flex:1;height:6px;background:{{ s.bg }}"></div></sc-for></div>
+<div style="display:flex;justify-content:space-between;font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360"><span>{{ v.slots }}</span><span>MARGIN {{ v.margin }}</span></div>
+</div>
+<button style="height:50px;background:{{ v.btnBg }};color:{{ v.btnFg }};border:none;border-top:1px solid #E2DCD7;font:18px 'Anton','Kanit',sans-serif">{{ v.btn }}</button>
+</div>
+</sc-for>
+</div>
+<div style="flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #E2DCD7;background:#fff;padding:0 4px 20px"><sc-for list="{{ tabs.tonight }}" as="t" hint-placeholder-count="4"><div style="height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:{{ t.fg }};border-top:3px solid {{ t.line }}"><span style="font:15px 'Anton','Kanit',sans-serif">{{ t.en }}</span><span style="font-size:11px">{{ t.th }}</span></div></sc-for></div>
+</div></div>
+
+<!-- P2 -->
+<div class="dv-opt" id="P2"><div class="dv-olabel"><a class="dv-oid" href="#P2">P2</a>Check-in list — มาแล้ว / ไม่มา; try search “kris”</div>
+<div style="width:390px;height:844px;border:10px solid #141111;border-radius:48px;background:#F5F2EF;position:relative;overflow:hidden;display:flex;flex-direction:column;color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.18)">
+<div style="display:flex;justify-content:space-between;padding:14px 28px 6px;font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;flex:none"><span>22:52</span><span>5G ▮▮▮</span></div>
+<div style="flex:1;overflow-y:auto;padding-bottom:20px">
+<div style="padding:8px 16px 14px;display:flex;flex-direction:column;gap:14px;border-bottom:1px solid #E2DCD7">
+<span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">← คืนนี้ · ส. 10 ต.ค.</span>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font:40px/0.95 'Anton','Kanit',sans-serif">MAISON<br>NOIR</span><span style="font-size:13px;color:#6B6360">เช็คอินก่อน 22:30 · ออกได้ 03:30</span></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">มาแล้ว</span><span style="font:72px/0.9 'Anton','Kanit',sans-serif">{{ arrived }}<span style="color:#D6121F">/</span>{{ guestTotal }}</span></div>
+</div>
+<div style="display:flex;gap:3px"><sc-for list="{{ gSegs }}" as="s" hint-placeholder-count="7"><div style="flex:1;height:6px;background:{{ s.bg }}"></div></sc-for></div>
+<div style="display:flex;justify-content:space-between;font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360"><span>PAX {{ paxIn }} คน</span><span>ไม่มา {{ noShows }}</span><span>ล็อกคืนนี้ 04:00</span></div>
+<div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E2DCD7;padding:0 14px;height:48px"><span style="color:#6B6360">⌕</span><input value="{{ q }}" onChange="{{ onSearch }}" placeholder="ค้นหาชื่อเล่น หรือ IG" style="flex:1;background:none;border:none;outline:none;color:#141111;font-size:15px"></div>
+<sc-if value="{{ blocked }}" hint-placeholder-val="{{ false }}"><div style="background:#D6121F;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column;gap:2px"><span style="font:24px/1 'Anton','Kanit',sans-serif">KRIS · NOT ALLOWED</span><span style="font-size:13px">ไม่อนุญาตให้เข้าร้าน — ห้ามเช็คอิน</span></div><span style="font:40px/1 'Anton','Kanit',sans-serif">✕</span></div></sc-if>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #E2DCD7;background:#fff"><sc-for list="{{ ftabs }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.onClick }}" style="height:40px;background:{{ t.bg }};color:{{ t.fg }};border:none;font-size:13px;font-weight:600">{{ t.label }}</button></sc-for></div>
+</div>
+<sc-for list="{{ guests }}" as="g" hint-placeholder-count="5">
+<div style="padding:14px 16px;border-bottom:1px solid #E2DCD7;display:flex;flex-direction:column;gap:12px;background:#fff">
+<div style="display:flex;align-items:center;gap:12px">
+<div style="width:48px;height:48px;flex:none;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px);opacity:{{ g.op }}"></div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;opacity:{{ g.op }}"><div style="display:flex;align-items:center;gap:8px"><span style="font:24px/1 'Anton','Kanit',sans-serif;text-transform:uppercase">{{ g.nick }}</span><span style="font:600 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:2px 5px;border:1px solid {{ g.typeLine }};color:{{ g.typeLine }}">{{ g.type }}</span></div><span style="font:500 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">@{{ g.handle }}</span></div>
+<div style="display:flex;align-items:center;border:1px solid #CFC7C1;flex:none"><button onClick="{{ g.onMinus }}" style="width:36px;height:44px;background:none;border:none;color:#6B6360;font-size:18px">−</button><span style="font:600 14px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;min-width:22px;text-align:center">{{ g.pax }}</span><button onClick="{{ g.onPlus }}" style="width:36px;height:44px;background:none;border:none;color:#6B6360;font-size:18px">+</button></div>
+</div>
+<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+<span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:4px 8px;background:{{ g.badgeBg }};color:{{ g.badgeFg }}">{{ g.badge }}</span>
+<sc-if value="{{ g.late }}" hint-placeholder-val="{{ false }}"><span style="font:600 12px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:4px 8px;background:#FDF3DE;color:#9A6400">สาย {{ g.lateBy }}</span></sc-if>
+<sc-if value="{{ g.isOut }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#6B6360">หน้าร้านเช็คเอาท์ {{ g.exit }}</span></sc-if>
+</div>
+<sc-if value="{{ g.isWait }}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:1.6fr 1fr;gap:8px"><button onClick="{{ g.onIn }}" style="height:52px;background:#1F9D55;color:#fff;border:none;font-size:17px;font-weight:700">มาแล้ว</button><button onClick="{{ g.onNo }}" style="height:52px;background:#fff;color:#141111;border:1.5px solid #CFC7C1;font-size:17px;font-weight:700">ไม่มา</button></div></sc-if>
+<sc-if value="{{ g.isIn }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-size:12px;color:#6B6360">หน้าร้านจะเช็คเอาท์ให้</span><button onClick="{{ g.onUndo }}" style="height:44px;padding:0 18px;background:#fff;color:#6B6360;border:1px solid #CFC7C1;font-size:14px">แก้ไข</button></div></sc-if>
+<sc-if value="{{ g.isNo }}" hint-placeholder-val="{{ false }}"><button onClick="{{ g.onUndo }}" style="height:44px;background:#fff;color:#6B6360;border:1px solid #CFC7C1;font-size:14px">แก้ไข</button></sc-if>
+<sc-if value="{{ g.isDisputed }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;line-height:1.5;color:#9A6400;background:#FDF3DE;padding:10px 12px">คุณบันทึก “มาแล้ว 22:41” แต่ร้านบันทึก “ไม่มา” — ไม่นำไปคิดเงินจนกว่าผู้ก่อตั้งตัดสิน</div></sc-if>
+</div>
+</sc-for>
+<div style="padding:16px"><button style="width:100%;height:52px;background:#fff;border:1.5px dashed #D6121F;color:#D6121F;font-size:15px;font-weight:600">+ เพิ่ม F&amp;F walk-in</button></div>
+</div>
+<div style="flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #E2DCD7;background:#fff;padding:0 4px 20px"><sc-for list="{{ tabs.checkin }}" as="t" hint-placeholder-count="4"><div style="height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:{{ t.fg }};border-top:3px solid {{ t.line }}"><span style="font:15px 'Anton','Kanit',sans-serif">{{ t.en }}</span><span style="font-size:11px">{{ t.th }}</span></div></sc-for></div>
+</div></div>
+
+<!-- P3 -->
+<div class="dv-opt" id="P3"><div class="dv-olabel"><a class="dv-oid" href="#P3">P3</a>Confirm queue — after contacting the KOL</div>
+<div style="width:390px;height:844px;border:10px solid #141111;border-radius:48px;background:#F5F2EF;position:relative;overflow:hidden;display:flex;flex-direction:column;color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.18)">
+<div style="display:flex;justify-content:space-between;padding:14px 28px 6px;font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;flex:none"><span>21:32</span><span>5G ▮▮▮</span></div>
+<div style="flex:1;overflow-y:auto;padding:8px 16px 20px;display:flex;flex-direction:column;gap:12px">
+<div><div style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ร้านเลือกแล้ว · รอคุณยืนยันกับ KOL</div><div style="font:52px/1 'Anton','Kanit',sans-serif">CONFIRM <span style="color:#D6121F">{{ queueLeft }}</span></div></div>
+<sc-for list="{{ queue }}" as="r" hint-placeholder-count="3">
+<div style="background:#fff;border:1px solid {{ r.line }};display:flex;flex-direction:column">
+<div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:12px"><div style="width:52px;height:52px;flex:none;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px)"></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font:26px/1 'Anton','Kanit',sans-serif">{{ r.nick }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">@{{ r.handle }}</span></div>
+<span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360;text-align:right">{{ r.ago }}</span></div>
+<div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;border-top:1px solid #EFEAE6;border-bottom:1px solid #EFEAE6">
+<div style="padding:8px 0;display:flex;flex-direction:column;gap:2px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ร้าน · คืน</span><span style="font-size:13px;font-weight:600">{{ r.venue }}</span></div>
+<div style="padding:8px 0 8px 10px;border-left:1px solid #EFEAE6;display:flex;flex-direction:column;gap:2px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ราคาร้าน</span><span style="font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ r.price }}</span></div>
+<div style="padding:8px 0 8px 10px;border-left:1px solid #EFEAE6;display:flex;flex-direction:column;gap:2px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">KOL ได้รับ</span><span style="font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ r.net }}</span></div>
+</div>
+<div style="display:flex;gap:8px"><span style="flex:1;height:40px;border:1px solid #CFC7C1;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">โทร</span><span style="flex:1;height:40px;border:1px solid #CFC7C1;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">LINE</span></div>
+</div>
+<sc-if value="{{ r.pending }}" hint-placeholder-val="{{ true }}"><div style="display:grid;grid-template-columns:1.5fr 1fr"><button onClick="{{ r.onYes }}" style="height:54px;background:#1F9D55;color:#fff;border:none;font-size:16px;font-weight:700">ยืนยันแล้ว</button><button onClick="{{ r.onNo }}" style="height:54px;background:#fff;color:#141111;border:none;border-left:1px solid #E2DCD7;font-size:16px;font-weight:700">ไม่ว่าง</button></div></sc-if>
+<sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}"><div style="height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:{{ r.doneBg }};color:{{ r.doneFg }}"><span style="font-size:14px;font-weight:700">{{ r.doneLabel }}</span><button onClick="{{ r.onUndo }}" style="background:none;border:none;color:inherit;font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;padding:12px 0 12px 12px">UNDO</button></div></sc-if>
+</div>
+</sc-for>
+</div>
+<div style="flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #E2DCD7;background:#fff;padding:0 4px 20px"><sc-for list="{{ tabs.confirm }}" as="t" hint-placeholder-count="4"><div style="height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:{{ t.fg }};border-top:3px solid {{ t.line }}"><span style="font:15px 'Anton','Kanit',sans-serif">{{ t.en }}</span><span style="font-size:11px">{{ t.th }}</span></div></sc-for></div>
+</div></div>
+
+<!-- P4 -->
+<div class="dv-opt" id="P4"><div class="dv-olabel"><a class="dv-oid" href="#P4">P4</a>Add walk-in F&amp;F</div>
+<div style="width:390px;height:844px;border:10px solid #141111;border-radius:48px;background:#F5F2EF;position:relative;overflow:hidden;display:flex;flex-direction:column;color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.18)">
+<div style="display:flex;justify-content:space-between;padding:14px 28px 6px;font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;flex:none"><span>23:05</span><span>5G ▮▮▮</span></div>
+<div style="flex:1;overflow-y:auto;padding:8px 16px 110px;display:flex;flex-direction:column;gap:14px">
+<span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">✕ ปิด · MAISON NOIR · ส. 10 ต.ค.</span>
+<div style="font:44px/1 'Anton','Kanit',sans-serif">ADD WALK-IN</div>
+<div style="background:#FDF3DE;color:#9A6400;padding:10px 12px;font-size:13px">ช่องว่างคืนนี้ 0 — เพิ่มได้ แต่จะเกินจำนวนที่ร้านเปิด แจ้งร้านก่อน</div>
+<div style="display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #141111;padding:0 14px;height:52px"><span>⌕</span><span style="font-size:16px">may</span><span style="width:2px;height:22px;background:#D6121F"></span></div>
+<div style="background:#fff;border:1px solid #E2DCD7">
+<div style="padding:12px 14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #EFEAE6;background:#FBEDEE"><div style="width:44px;height:44px;flex:none;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px)"></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font:22px/1 'Anton','Kanit',sans-serif">MAY</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">@may.mayy · F&amp;F · มาแล้ว 3 ครั้ง</span></div><span style="width:28px;height:28px;background:#D6121F;color:#fff;display:flex;align-items:center;justify-content:center">✓</span></div>
+<div style="padding:12px 14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #EFEAE6"><div style="width:44px;height:44px;flex:none;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px)"></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font:22px/1 'Anton','Kanit',sans-serif">MAYA</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">@maya.th · KOL · จองที่ Lumen คืนนี้</span></div><span style="font:600 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#8A817D">BOOKED</span></div>
+<div style="padding:12px 14px;display:flex;align-items:center;gap:12px"><span style="font-size:14px;font-weight:600;color:#D6121F">+ เพิ่มคนใหม่ที่ไม่มีบัญชี</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">จำนวนคน (PAX)</span>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #E2DCD7;background:#fff"><span style="height:48px;display:flex;align-items:center;justify-content:center;font:20px 'Anton','Kanit',sans-serif">1</span><span style="height:48px;display:flex;align-items:center;justify-content:center;font:20px 'Anton','Kanit',sans-serif;background:#141111;color:#fff">2</span><span style="height:48px;display:flex;align-items:center;justify-content:center;font:20px 'Anton','Kanit',sans-serif">3</span><span style="height:48px;display:flex;align-items:center;justify-content:center;font:20px 'Anton','Kanit',sans-serif">4+</span></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ราคาร้าน / ค่าตอบแทน (ไม่บังคับ)</span>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="background:#fff;border:1px solid #E2DCD7;height:48px;display:flex;align-items:center;padding:0 12px;font:500 14px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#8A817D">฿ 0</div><div style="background:#fff;border:1px solid #E2DCD7;height:48px;display:flex;align-items:center;padding:0 12px;font:500 14px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#8A817D">฿ 0</div></div></div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #E2DCD7;padding:12px 16px 28px"><button style="width:100%;height:56px;background:#D6121F;color:#fff;border:none;font-size:17px;font-weight:700">เพิ่ม MAY · 2 คน · เช็คอินเลย</button></div>
+</div></div>
+
+<!-- P5 -->
+<div class="dv-opt" id="P5"><div class="dv-olabel"><a class="dv-oid" href="#P5">P5</a>Incident note</div>
+<div style="width:390px;height:844px;border:10px solid #141111;border-radius:48px;background:#F5F2EF;position:relative;overflow:hidden;display:flex;flex-direction:column;color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.18)">
+<div style="display:flex;justify-content:space-between;padding:14px 28px 6px;font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;flex:none"><span>00:40</span><span>5G ▮▮▮</span></div>
+<div style="flex:1;overflow-y:auto;padding:8px 16px 110px;display:flex;flex-direction:column;gap:16px">
+<span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">✕ ปิด</span>
+<div style="font:44px/1 'Anton','Kanit',sans-serif">INCIDENT</div>
+<div style="background:#fff;border:1px solid #E2DCD7;padding:12px 14px;display:flex;align-items:center;gap:12px"><div style="width:44px;height:44px;flex:none;background:repeating-linear-gradient(135deg,#ECE6E1 0 6px,#E3DCD6 6px 12px)"></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font:22px/1 'Anton','Kanit',sans-serif">KAO</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">Maison Noir · ส. 10 ต.ค. · มาแล้ว 22:49</span></div><span style="font:600 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#D6121F">เปลี่ยน</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ประเภท</span>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><sc-for list="{{ kinds }}" as="k" hint-placeholder-count="3"><button onClick="{{ k.onClick }}" style="height:64px;background:{{ k.bg }};color:{{ k.fg }};border:1.5px solid {{ k.line }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:15px;font-weight:700">{{ k.th }}</span><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">{{ k.en }}</span></button></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">รายละเอียด</span>
+<div style="background:#fff;border:1px solid #E2DCD7;min-height:140px;padding:12px;font-size:15px;line-height:1.5">มาช้า 19 นาที แจ้งว่ารถติด ไม่ได้แจ้งล่วงหน้า</div></div>
+<div style="font-size:12px;color:#6B6360;line-height:1.5">บันทึกนี้เห็นเฉพาะทีม Full House · ร้านและ KOL ไม่เห็น</div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #E2DCD7;padding:12px 16px 28px"><button style="width:100%;height:56px;background:#141111;color:#fff;border:none;font-size:17px;font-weight:700">บันทึก</button></div>
+</div></div>
+
+<!-- P6 -->
+<div class="dv-opt" id="P6"><div class="dv-olabel"><a class="dv-oid" href="#P6">P6</a>My KPI — switch week / month</div>
+<div style="width:390px;height:844px;border:10px solid #141111;border-radius:48px;background:#F5F2EF;position:relative;overflow:hidden;display:flex;flex-direction:column;color:#141111;box-shadow:0 24px 60px rgba(20,17,17,.18)">
+<div style="display:flex;justify-content:space-between;padding:14px 28px 6px;font:600 13px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;flex:none"><span>14:10</span><span>5G ▮▮▮</span></div>
+<div style="flex:1;overflow-y:auto;padding:8px 16px 20px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="font:52px/1 'Anton','Kanit',sans-serif">MY KPI</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;border:1px solid #CFC7C1;background:#fff"><sc-for list="{{ periods }}" as="p" hint-placeholder-count="2"><button onClick="{{ p.onClick }}" style="height:40px;padding:0 14px;background:{{ p.bg }};color:{{ p.fg }};border:none;font-size:13px;font-weight:600">{{ p.label }}</button></sc-for></div></div>
+<span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ k.range }}</span>
+<div style="background:#D6121F;color:#fff;padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace">MARGIN ที่ทำได้</span><span style="font:60px/0.95 'Anton','Kanit',sans-serif">{{ k.margin }}</span><span style="font-size:12px">{{ k.marginSub }}</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:#E2DCD7;border:1px solid #E2DCD7">
+<div style="background:#fff;padding:12px;display:flex;flex-direction:column;gap:2px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">คืนที่ดูแล</span><span style="font:28px 'Anton','Kanit',sans-serif">{{ k.nights }}</span></div>
+<div style="background:#fff;padding:12px;display:flex;flex-direction:column;gap:2px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">มาตามนัด</span><span style="font:28px 'Anton','Kanit',sans-serif;color:#1F7A45">{{ k.att }}</span></div>
+<div style="background:#fff;padding:12px;display:flex;flex-direction:column;gap:2px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">ไม่มา</span><span style="font:28px 'Anton','Kanit',sans-serif;color:#D6121F">{{ k.ns }}</span></div>
+</div>
+<div style="background:#fff;border:1px solid #E2DCD7;padding:14px;display:flex;flex-direction:column;gap:10px"><span style="font:500 10px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">MARGIN ต่อ{{ k.unit }}</span>
+<div style="display:flex;align-items:flex-end;gap:6px;height:110px"><sc-for list="{{ k.bars }}" as="b" hint-placeholder-count="6"><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><div style="width:100%;height:{{ b.h }}%;background:{{ b.bg }}"></div><span style="font:500 9px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ b.l }}</span></div></sc-for></div></div>
+<span style="font:20px 'Anton','Kanit',sans-serif">VENUE RATINGS</span>
+<div style="background:#fff;border:1px solid #E2DCD7"><sc-for list="{{ k.venues }}" as="v" hint-placeholder-count="3"><div style="padding:12px 14px;border-bottom:1px solid #EFEAE6;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">{{ v.name }}</span><span style="font:500 11px 'IBM Plex Mono','IBM Plex Sans Thai',monospace;color:#6B6360">{{ v.sub }}</span></div><span style="font:24px 'Anton','Kanit',sans-serif">★ {{ v.r }}</span></div></sc-for></div>
+<div style="font-size:12px;color:#6B6360;line-height:1.5">Margin นับเฉพาะคืนที่ KOL มาจริง และดูคู่กับอัตรามาตามนัดและคะแนนจากร้าน</div>
+</div>
+<div style="flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #E2DCD7;background:#fff;padding:0 4px 20px"><sc-for list="{{ tabs.kpi }}" as="t" hint-placeholder-count="4"><div style="height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:{{ t.fg }};border-top:3px solid {{ t.line }}"><span style="font:15px 'Anton','Kanit',sans-serif">{{ t.en }}</span><span style="font-size:11px">{{ t.th }}</span></div></sc-for></div>
+</div></div>
+
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const GUESTS = [
+  { id:'mint', nick:'Mint', handle:'mint.ss', type:'KOL', pax:1, st:'in', arr:'22:24' },
+  { id:'bam', nick:'Bam', handle:'bambeauty', type:'KOL', pax:2, st:'in', arr:'22:31' },
+  { id:'kao', nick:'Kao', handle:'kao.wav', type:'KOL', pax:1, st:'in', arr:'22:49', late:'+19 นาที' },
+  { id:'fern', nick:'Fern', handle:'fernnn_', type:'F&F', pax:2, st:'out', arr:'22:35', exit:'22:50' },
+  { id:'nene', nick:'Nene', handle:'nene.cm', type:'KOL', pax:1, st:'wait' },
+  { id:'june', nick:'June', handle:'junerunway', type:'KOL', pax:1, st:'wait' },
+  { id:'tar', nick:'Tar', handle:'tar.afterdark', type:'KOL', pax:1, st:'disputed' },
+];
+const Q = [
+  { id:'tar', nick:'TAR', handle:'tar.afterdark', venue:'Maison Noir · อา. 11', price:'฿8,000', net:'฿5,500', ago:'เลือก 21:14' },
+  { id:'june', nick:'JUNE', handle:'junerunway', venue:'Maison Noir · อา. 11', price:'฿4,000', net:'฿2,500', ago:'เลือก 21:14' },
+  { id:'oat', nick:'OAT', handle:'oat.eats', venue:'Sugar Ray · พ. 14', price:'฿3,500', net:'฿2,200', ago:'เลือก 19:02' },
+];
+const TABS = [['TONIGHT','คืนนี้','tonight'],['CONFIRM 3','ยืนยัน','confirm'],['CHECK-IN','เช็คอิน','checkin'],['KPI','ของฉัน','kpi']];
+const KPI = {
+  week: { range:'5 – 11 ต.ค. 2026 · 3 ร้าน', margin:'฿18,400', marginSub:'+12% จากสัปดาห์ก่อน', nights:'7', att:'92%', ns:'8%', unit:'คืน',
+    bars:[['พ.',40],['พฤ.',55],['ศ.',90],['ส.',100],['อา.',62],['พ.',0],['พฤ.',0]],
+    venues:[{ name:'Maison Noir', sub:'3 คืน · 16 คะแนน', r:'4.6' },{ name:'Sugar Ray', sub:'2 คืน · 9 คะแนน', r:'4.3' },{ name:'Lumen', sub:'2 คืน · 7 คะแนน', r:'4.8' }] },
+  month: { range:'ต.ค. 2026 · ถึงวันนี้', margin:'฿52,900', marginSub:'กันยายนทั้งเดือน ฿71,300', nights:'21', att:'90%', ns:'10%', unit:'สัปดาห์',
+    bars:[['ส.1',62],['ส.2',100],['ส.3',0],['ส.4',0]],
+    venues:[{ name:'Maison Noir', sub:'9 คืน · 44 คะแนน', r:'4.5' },{ name:'Sugar Ray', sub:'7 คืน · 30 คะแนน', r:'4.2' },{ name:'Lumen', sub:'5 คืน · 19 คะแนน', r:'4.7' }] },
+};
+
+class Component extends DCLogic {
+  state = { guests:GUESTS, q:'', gf:'all', qs:{}, kind:'late', period:'week', rSel:'bam', rMode:'edit', addIg:'', rList:{}, rStat:{}, apd:{ benz:'yes' }, aPrice:{} };
+  renderVals() {
+    const { guests, q, gf, qs, kind, period } = this.state;
+    const mk = a => TABS.map(([en,th,k])=>({ en, th, fg: k===a ? '#D6121F' : '#6B6360', line: k===a ? '#D6121F' : 'transparent' }));
+    const upd = (id,ch) => this.setState(s=>({ guests:s.guests.map(g=>g.id===id?{...g,...ch}:g) }));
+    const ql = q.trim().toLowerCase();
+    const B = { wait:['รอเช็คอิน','#EFEAE6','#6B6360'], in:['','#E6F4EC','#1F7A45'], out:['','#E6F4EC','#1F7A45'], noshow:['ไม่มา','#FBEDEE','#D6121F'], disputed:['ข้อมูลไม่ตรง · รอตัดสิน','#FDF3DE','#9A6400'] };
+    const filt = { all:()=>true, wait:g=>g.st==='wait', in:g=>g.st==='in'||g.st==='out', no:g=>g.st==='noshow' }[gf];
+    const list = guests.filter(filt).filter(g=>!ql||g.nick.toLowerCase().includes(ql)||g.handle.includes(ql)).map(g=>({ ...g,
+      badge: g.st==='in'||g.st==='out' ? `มาแล้ว ${g.arr}` : B[g.st][0], badgeBg:B[g.st][1], badgeFg:B[g.st][2],
+      typeLine: g.type==='KOL' ? '#141111' : '#9A6400', op: g.st==='noshow' ? 0.45 : 1, late:!!g.late, lateBy:g.late,
+      isWait:g.st==='wait', isIn:g.st==='in', isOut:g.st==='out', isNo:g.st==='noshow', isDisputed:g.st==='disputed',
+      onIn:()=>upd(g.id,{ st:'in', arr:'22:52', late:'+22 นาที' }), onNo:()=>upd(g.id,{ st:'noshow' }),
+      onUndo:()=>upd(g.id,{ st:'wait', arr:null, late:null }),
+      onPlus:()=>upd(g.id,{ pax:Math.min(g.pax+1,9) }), onMinus:()=>upd(g.id,{ pax:Math.max(g.pax-1,1) }) }));
+    const arr = guests.filter(g=>g.st==='in'||g.st==='out');
+    const kp = KPI[period];
+    const DN = [['คืนนี้','TONIGHT','tonight'],['ยืนยัน','CONFIRM','confirm'],['เช็คอิน','CHECK-IN','checkin'],['Shortlists','BUILDER','sl'],['Roster','PEOPLE','roster'],['ใบสมัคร','APPLY','apps'],['เหตุการณ์','INCIDENTS','incident'],['KPI','MINE','kpi']];
+    const { rSel, rMode, addIg, rList, rStat } = this.state;
+    const ROS = [
+      ['pang','Pang','pang.fit','Reserve','Model · Fitness','18K','Active','24 Aug','Fon'],
+      ['tar','Tar','tar.afterdark','KOL','Creator · Nightlife','205K','Active','10 Sep','Peem'],
+      ['bam','Bam','bambeauty','KOL','Influencer · Beauty','88K','Active','19 Sep','Nat'],
+      ['oat','Oat','oat.eats','KOL','Creator · Food','57K','Confirmed','22 Sep','Nat'],
+      ['kao','Kao','kao.wav','KOL','DJ · Music','31.5K','Active','26 Sep','Peem'],
+      ['june','June','junerunway','Main · KOL','Model · Runway','64K','Active','29 Sep','Fon'],
+      ['mint','Mint','mint.ss','Main · KOL','Model · Fashion','48.2K','Active','1 Oct','Peem'],
+      ['ploy','Ploy','ploy.lives','KOL','Influencer · Lifestyle','126K','New','—','Nat'],
+      ['noon','Noon','noon.wav','KOL','DJ · Music','9.8K','Contacted','—','Nat'],
+      ['aom','Aom','aom.k','Main','Model · Commercial','15K','Inactive','2 Jun','Fon'],
+    ];
+    const { apd, aPrice } = this.state;
+
+    const AG = [
+      { venue:'SUGAR RAY', night:'พ. 14 ต.ค. · 22:00 – 03:00', nightShort:'พ. 14', slots:5, base:2, budget:'฿31,000', rows:[
+        ['tar','Tar','Creator · Nightlife','205K','30d','new','฿7,500','฿5,000','วันนี้ 14:31'],
+        ['june','June','Model · Runway','64K','11d','4.4','฿3,500','฿2,500','วันนี้ 12:05'],
+        ['benz','Benz','Influencer · Fashion','112K','2d','4.6','฿7,000','฿4,500','เมื่อวาน'],
+        ['joy','Joy','Model · Commercial','21K','40d','—','—','—','เมื่อวาน','auto'] ] },
+      { venue:'LUMEN', night:'พฤ. 15 ต.ค. · 23:00 – 04:00', nightShort:'พฤ. 15', slots:3, base:0, budget:'฿36,000', rows:[
+        ['tar15','Tar','Creator · Nightlife','205K','30d','new','฿6,000','฿4,000','วันนี้ 14:31'],
+        ['mint','Mint','Model · Fashion','48.2K','9d','4.8','฿3,500','฿2,000','วันนี้ 10:12'] ] },
+    ];
+    let appsLeft = 0;
+    const appGroups = AG.map(g => { let added = 0;
+      const PAX = { tar:3, june:1, benz:2, joy:1, tar15:2, mint:1 };
+      const rows = g.rows.map(([id,nick,type,f,rest,rating,price,net,at,auto]) => { const d = auto ? 'auto' : apd[id]; if (!d) appsLeft++; const pax = PAX[id] || 1; if (d==='yes') added += pax;
+        const pn = s => +String(s).replace(/[^\d]/g,'');
+        const ap = aPrice[id] || [pn(price), pn(net)], mg = ap[0]-ap[1], low = ap[0] && mg/ap[0] < 0.25;
+        const setP = (i) => e => { const v = +e.target.value.replace(/[^\d]/g,'') || 0; this.setState(s=>{ const c = (s.aPrice[id] || [pn(price), pn(net)]).slice(); c[i] = v; return { aPrice:{ ...s.aPrice, [id]:c } }; }); };
+        return { nick, type, f, rest, rating, at, pax, paxLabel: pax > 1 ? `${pax} PAX · +${pax-1} GUEST${pax>2?'S':''}` : 'SOLO', guests: Array.from({ length: pax-1 }, (_,i)=>({ i })), hasGuests: pax > 1, pIn:String(ap[0]||''), nIn:String(ap[1]||''), onP:setP(0), onN:setP(1), hint: price==='—' ? 'ไม่มีราคาครั้งก่อน' : `ครั้งก่อน ${price}`,
+          price:'฿'+(ap[0]||0).toLocaleString('en-US'), margin: '฿'+mg.toLocaleString('en-US'), mFg: low ? '#9A6400' : '#1F7A45',
+          pending:!d, done:!!d, canUndo: d!=='auto', op: d==='auto' ? 0.55 : 1, rowBg: d==='yes' ? '#F3FAF6' : '#fff',
+          doneLabel: d==='yes' ? '✓ อยู่ใน shortlist แล้ว' : d==='auto' ? 'ไม่ผ่านอัตโนมัติ · ร้านเคยให้ Not a fit' : 'ไม่ผ่าน · แจ้ง KOL แล้ว',
+          doneBg: d==='yes' ? '#E6F4EC' : '#EFEAE6', doneFg: d==='yes' ? '#1F7A45' : '#6B6360',
+          onYes:()=>this.setState(s=>({ apd:{ ...s.apd, [id]:'yes' } })), onNo:()=>this.setState(s=>({ apd:{ ...s.apd, [id]:'no' } })),
+          onUndo:()=>this.setState(s=>{ const a = { ...s.apd }; delete a[id]; return { apd:a }; }) }; });
+      return { ...g, sl: `${g.base + added}/${g.slots}`, rows }; });
+    const STC = { Active:['#E6F4EC','#1F7A45'], Confirmed:['#EFEAE6','#141111'], New:['#FBEDEE','#D6121F'], Contacted:['#EFEAE6','#6B6360'], Inactive:['#EFEAE6','#8A817D'] };
+    const er = ROS.find(r=>r[0]===rSel) || ROS[2];
+    const curLists = rList[er[0]] || er[3].split(' · ');
+    const curSt = rStat[er[0]] || er[6];
+    const norm = (addIg||'').trim().toLowerCase().replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/^@/,'').replace(/\/.*$/,'');
+    const dup = ROS.find(r=>r[2]===norm);
+    const blk = norm.length>=3 && 'kris.bkk'.startsWith(norm) && norm.startsWith('kri');
+    const tabs5 = [['TONIGHT','คืนนี้'],['CONFIRM','ยืนยัน'],['CHECK-IN','เช็คอิน'],['ROSTER','คน'],['KPI','ของฉัน']].map(([en,th])=>({ en, th, fg: en==='ROSTER' ? '#D6121F' : '#6B6360', line: en==='ROSTER' ? '#D6121F' : 'transparent' }));
+    const dk = a => DN.map(([th,en,k])=>({ th, en, bg: k===a ? '#D6121F' : 'transparent', fg: k===a ? '#fff' : '#3A3434' }));
+    return {
+      tabs5:{ roster:tabs5 },
+      rFilters:['List','Type','Status','พัก ≥ 7 วัน','PIC'],
+      rRows: ROS.map(([id,nick,h,lists,type,f,st,last,pic])=>{ const s2 = rStat[id] || st; return { nick,h,lists:(rList[id]||lists.split(' · ')).join(' · '),type,f,st:s2,last,pic, sbg:STC[s2][0], sfg:STC[s2][1], rowBg: rMode==='edit' && id===er[0] ? '#FBEDEE' : '#fff', onOpen:()=>this.setState({ rSel:id, rMode:'edit' }) }; }),
+      editing: rMode==='edit', adding: rMode==='add',
+      openAdd: ()=>this.setState({ rMode:'add' }), closeEdit: ()=>this.setState({ rMode:'edit' }),
+      ed: { nick:er[1].toUpperCase(), h:er[2], tier:'Premium Bottle · Upper', payee: er[6]==='New' ? 'Onboarding ยังไม่เสร็จ' : '✓ พร้อมจ่าย', payFg: er[6]==='New' ? '#D6121F' : '#1F7A45',
+        remarks: 'ชอบงานคืนวันศุกร์ · ไม่รับงานร้านที่มีเวทีกลางแจ้ง',
+        fields: [['NICKNAME',er[1]],['IG HANDLE','@'+er[2]],['TYPE',er[4].split(' · ')[0]+' ▾'],['SUBTYPE',er[4].split(' · ')[1]+' ▾'],['FOLLOWERS',er[5]+' · เช็ค 1 ต.ค.'],['PIC',er[8]+' ▾']].map(([l,v])=>({ l,v })),
+        lists: ['Main','KOL','F&F','Reserve'].map(l=>{ const on = curLists.includes(l); return { l, bg: on ? '#141111' : '#fff', fg: on ? '#fff' : '#141111', line: on ? '#141111' : '#E2DCD7', onClick:()=>this.setState(s=>{ const cur = s.rList[er[0]] || er[3].split(' · '); return { rList:{ ...s.rList, [er[0]]: on ? cur.filter(x=>x!==l) : [...cur,l] } }; }) }; }),
+        statuses: ['New','Contacted','Confirmed','Active','Inactive'].map(l=>({ l, bg: curSt===l ? '#141111' : '#fff', fg: curSt===l ? '#fff' : '#141111', line: curSt===l ? '#141111' : '#E2DCD7', onClick:()=>this.setState(s=>({ rStat:{ ...s.rStat, [er[0]]:l } })) })) },
+      addIg, onAddIg: e=>this.setState({ addIg:e.target.value }), addNorm: norm || '—',
+      addDup: !!dup, addDupNick: dup ? `${dup[1]} · @${dup[2]}` : '', addBlocked: blk,
+      addBtnBg: dup || !norm ? '#CFC7C1' : '#D6121F',
+      addFields: [['NICKNAME','ชื่อเล่น'],['LIST','KOL ▾'],['TYPE','Model ▾'],['SUBTYPE','Fashion ▾'],['FOLLOWERS','เช่น 24.5K'],['EMAIL สำหรับคำเชิญ','name@email.com']].map(([l,v])=>({ l,v })),
+      appsLeft, appGroups,
+      dnav:{ apps:dk('apps'), roster:dk('roster'), tonight:dk('tonight'), checkin:dk('checkin'), confirm:dk('confirm'), incident:dk('incident'), kpi:dk('kpi') },
+      recentIncidents: [
+        { k:'LATENESS', bg:'#FDF3DE', fg:'#9A6400', n:'Kao', note:'มาช้า 19 นาที แจ้งว่ารถติด', d:'10 ต.ค. · Maison Noir' },
+        { k:'CONDUCT', bg:'#FBEDEE', fg:'#D6121F', n:'Boom', note:'ถ่ายรูปหลังร้านโดยไม่ได้รับอนุญาต', d:'1 ส.ค. · Lumen' },
+        { k:'SAFETY', bg:'#EFEAE6', fg:'#141111', n:'Fern', note:'แขก F&F เมามาก ส่งกลับด้วย Grab', d:'26 ก.ย. · Maison Noir' },
+        { k:'LATENESS', bg:'#FDF3DE', fg:'#9A6400', n:'Mint', note:'มาช้า 25 นาที แจ้งล่วงหน้า', d:'15 ส.ค. · Sugar Ray' } ],
+      tabs:{ tonight:mk('tonight'), checkin:mk('checkin'), confirm:mk('confirm'), kpi:mk('kpi') },
+      venues: [
+        { name:'MAISON NOIR', sub:'Thonglor · 22:30 – 03:30', arrived:'4/7', slots:'6 SLOTS · 7 CONFIRMED (1 F&F)', margin:'฿9,500', segs:[1,1,1,1,2,0,3].map(v=>({ bg:['#E2DCD7','#1F9D55','#F2B544','#D6121F'][v] })), btn:'OPEN CHECK-IN →', btnBg:'#D6121F', btnFg:'#fff' },
+        { name:'SUGAR RAY', sub:'Ekkamai · 22:00 – 03:00', arrived:'0/4', slots:'5 SLOTS · 4 CONFIRMED', margin:'฿6,200', segs:[0,0,0,0].map(v=>({ bg:'#E2DCD7' })), btn:'OPEN CHECK-IN →', btnBg:'#fff', btnFg:'#141111' },
+        { name:'LUMEN', sub:'Sathorn · 23:00 – 04:00 · ยังไม่เริ่ม', arrived:'0/3', slots:'3 SLOTS · 3 CONFIRMED', margin:'฿4,100', segs:[0,0,0].map(v=>({ bg:'#E2DCD7' })), btn:'OPEN CHECK-IN →', btnBg:'#fff', btnFg:'#141111' } ],
+      guests:list, q, blocked: ql.length>=2 && 'kris'.startsWith(ql), onSearch:e=>this.setState({ q:e.target.value }),
+      arrived:arr.length, guestTotal:guests.length, paxIn:arr.reduce((s,g)=>s+g.pax,0), noShows:guests.filter(g=>g.st==='noshow').length,
+      gSegs: guests.map(g=>({ bg: g.st==='in'||g.st==='out' ? '#1F9D55' : g.st==='noshow' ? '#D6121F' : g.st==='disputed' ? '#F2B544' : '#E2DCD7' })),
+      ftabs: [['all','ทั้งหมด'],['wait','รอ'],['in','มาแล้ว'],['no','ไม่มา']].map(([k,l])=>({ label:l, bg: gf===k ? '#141111' : '#fff', fg: gf===k ? '#fff' : '#6B6360', onClick:()=>this.setState({ gf:k }) })),
+      queueLeft: Q.filter(r=>!qs[r.id]).length,
+      queue: Q.map(r => { const d = qs[r.id]; const set = v => this.setState(s=>({ qs:{...s.qs,[r.id]:v} }));
+        return { ...r, pending:!d, done:!!d, line: d==='yes' ? '#1F9D55' : '#E2DCD7',
+          doneLabel: d==='yes' ? '✓ ยืนยันแล้ว · แจ้งร้านแล้ว' : 'ไม่ว่าง · ช่องว่างกลับไปให้ร้านเลือกใหม่',
+          doneBg: d==='yes' ? '#E6F4EC' : '#FBEDEE', doneFg: d==='yes' ? '#1F7A45' : '#D6121F',
+          onYes:()=>set('yes'), onNo:()=>set('no'), onUndo:()=>set(null) }; }),
+      kinds: [['late','สาย','LATENESS'],['conduct','พฤติกรรม','CONDUCT'],['safety','ความปลอดภัย','SAFETY']].map(([k,th,en])=>({ th, en,
+        bg: kind===k ? '#141111' : '#fff', fg: kind===k ? '#fff' : '#141111', line: kind===k ? '#141111' : '#E2DCD7', onClick:()=>this.setState({ kind:k }) })),
+      periods: [['week','สัปดาห์'],['month','เดือน']].map(([k,l])=>({ label:l, bg: period===k ? '#141111' : '#fff', fg: period===k ? '#fff' : '#141111', onClick:()=>this.setState({ period:k }) })),
+      k: { ...kp, bars: kp.bars.map(([l,h],i)=>({ l, h: Math.max(h,3), bg: h ? (h===100 ? '#D6121F' : '#141111') : '#E2DCD7' })) },
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: fullhouse-db
+    environment:
+      POSTGRES_USER: fh_owner
+      POSTGRES_PASSWORD: fh_owner_dev
+      POSTGRES_DB: fullhouse
+    ports:
+      - "5455:5432"
+    volumes:
+      - fullhouse-db:/var/lib/postgresql/data
+volumes:
+  fullhouse-db:
