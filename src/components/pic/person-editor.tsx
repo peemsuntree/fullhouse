@@ -5,7 +5,7 @@ import { Photo } from "@/components/ui";
 import { DrawerClose } from "@/components/ui/client";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
-import { addPhotoAction, removePhotoAction, updatePersonAction, type PersonEdit } from "@/server/actions/pic";
+import { addPhotoAction, picBlacklistAction, removePhotoAction, updatePersonAction, type PersonEdit } from "@/server/actions/pic";
 import type { PersonData } from "@/app/pic/_lib/roster";
 
 const LISTS = [
@@ -41,7 +41,7 @@ function fmtFollowers(n: number | null) {
   return String(n);
 }
 
-/** P8 edit — PIC fields only (no tiers, no blacklist, no ID / bank). Every save is logged. */
+/** P8 edit — PIC fields only (no tiers, no ID / bank). Every save is logged. */
 export function PersonEditor({ data, closeHref, types, framed = true }: { data: PersonData; closeHref: string; types: string[]; framed?: boolean }) {
   const t = useT();
   const router = useRouter();
@@ -159,7 +159,9 @@ export function PersonEditor({ data, closeHref, types, framed = true }: { data: 
 
       <div className="flex flex-col gap-3 p-4">
         {locked && (
-          <div className="bg-brand-soft px-3 py-2.5 text-[13px] text-brand">{t("ถูกระงับ (Blacklist)", "Blacklisted")}</div>
+          <div className="bg-brand-soft px-3 py-2.5 text-[13px] text-brand">
+            {t("ถูกระงับ (Blacklist) · ยกเลิกได้เฉพาะผู้ก่อตั้ง", "Blacklisted · only founders can lift")}
+          </div>
         )}
         <div className="grid grid-cols-4 gap-1">
           {data.photos.slice(0, 7).map((ph) => (
@@ -314,7 +316,54 @@ export function PersonEditor({ data, closeHref, types, framed = true }: { data: 
             {pending ? "…" : t("บันทึก · ลงประวัติ", "Save · log it")}
           </button>
         </div>
-        <span className="text-[11px] text-muted">{t("Blacklist ได้เฉพาะผู้ก่อตั้ง · แจ้งผู้ก่อตั้งถ้ามีปัญหา", "Only founders blacklist · tell a founder if there's a problem")}</span>
+        {!locked && <BlacklistBox personId={p.id} name={p.nickname} />}
+      </div>
+    </div>
+  );
+}
+
+/** Blacklist with a required reason. Cancels future bookings; founders are told. */
+function BlacklistBox({ personId, name }: { personId: string; name: string }) {
+  const t = useT();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  if (!open)
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="self-start text-[12px] font-semibold text-brand underline underline-offset-2">
+        {t(`Blacklist ${name}`, `Blacklist ${name}`)}
+      </button>
+    );
+  const go = () => {
+    setErr(null);
+    start(async () => {
+      const r = await picBlacklistAction(personId, reason);
+      if (r && "error" in r && r.error) setErr(r.error);
+      else router.refresh();
+    });
+  };
+  return (
+    <div className="flex flex-col gap-2 border-[1.5px] border-brand p-3">
+      <div className="label text-brand">BLACKLIST · {name.toUpperCase()}</div>
+      <div className="text-[12px] text-muted">
+        {t("ยกเลิกงานที่จะถึงทั้งหมด · ร้านไม่เห็นเหตุผล", "Cancels all upcoming bookings · venues never see the reason")}
+      </div>
+      <textarea
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        placeholder={t("เหตุผล (จำเป็น)", "Reason (required)")}
+        className="min-h-[64px] border border-edge px-2.5 py-2 text-[13px] outline-none focus:border-ink"
+      />
+      {err && <span className="text-[12px] font-semibold text-brand">{err}</span>}
+      <div className="grid grid-cols-[1fr_2fr] gap-2">
+        <button type="button" onClick={() => setOpen(false)} disabled={pending} className="h-[42px] border-[1.5px] border-edge bg-white text-[13px] font-semibold">
+          {t("ยกเลิก", "Cancel")}
+        </button>
+        <button type="button" onClick={go} disabled={pending || reason.trim().length < 3} className="h-[42px] bg-brand text-[14px] font-bold text-white disabled:opacity-40">
+          {pending ? "…" : "Blacklist"}
+        </button>
       </div>
     </div>
   );

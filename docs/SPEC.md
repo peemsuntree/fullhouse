@@ -57,7 +57,7 @@ Each venue gives open slots per night; every night can differ. No slots → no s
 - Venues, PICs and founders all see slots filled vs open.
 
 ### Blacklist
-- Only founders blacklist or lift, each with a reason, in the audit trail. Blacklisted → can't be shortlisted, requested, confirmed or checked in anywhere; door search shows "Not allowed" without the reason.
+- Founders and PICs blacklist; only founders lift. Each needs a reason, in the audit trail; founders are notified when a PIC blacklists. Blacklisted → can't be shortlisted, requested, confirmed or checked in anywhere; door search shows "Not allowed" without the reason.
 - Blacklisting cancels future bookings and tells affected venues and PICs they're no longer available (venues never see the reason). Applies to F&F too.
 - New self sign-ups are checked against blacklisted people by IG handle, phone, email and ID number; any match is held for a founder.
 - Pay already earned stays payable unless a founder puts the payout on hold.

@@ -7,17 +7,18 @@ import { normalizeHandle, isValidHandle } from "@/lib/handles";
 import { bkkToday } from "@/lib/time";
 import { assertFounder, isStaff, requireReason } from "./access";
 import { RuleError } from "./errors";
-import { notifyUsers, venueUserIds } from "./notify";
+import { founderIds, notifyUsers, venueUserIds } from "./notify";
 
 /**
- * Blacklist: a blacklisted person cannot attend any venue. Only founders
- * blacklist or lift, each with a reason (audit trail). Blacklisting cancels the
+ * Blacklist: a blacklisted person cannot attend any venue. Founders and PICs
+ * blacklist; only founders lift. Each needs a reason (audit trail); founders are
+ * told when a PIC blacklists someone. Blacklisting cancels the
  * person's future bookings and tells the affected venues and PICs they are no
  * longer available — venues never see the reason. Earned pay stays payable
  * unless a founder puts the payout on hold.
  */
 export async function blacklistPerson(u: AuthUser, personId: string, reason: string) {
-  assertFounder(u);
+  if (!isStaff(u)) throw new RuleError("Only Full House staff can blacklist.");
   const why = requireReason(reason, "blacklisting");
   return withSystem({ userId: u.id, reason: why }, async (tx) => {
     const [p] = await tx.select().from(people).where(eq(people.id, personId));
@@ -52,6 +53,14 @@ export async function blacklistPerson(u: AuthUser, personId: string, reason: str
       .update(nightApplications)
       .set({ status: "declined", declineReason: "No longer available" })
       .where(and(eq(nightApplications.personId, personId), eq(nightApplications.status, "pending")));
+    if (u.role === "pic") {
+      await notifyUsers(tx, await founderIds(tx), {
+        kind: "pic_blacklisted",
+        title: `${u.name} blacklisted ${p.nickname}`,
+        body: why,
+        link: "/admin/blacklist",
+      });
+    }
     return { cancelled: future.length };
   });
 }

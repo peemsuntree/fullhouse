@@ -90,7 +90,7 @@ grant update (ig_handle, nickname, lists, type, subtype, gender, followers, foll
               phone, email, birth_year, status, pic_user_id, remarks) on people to fh_pic;
 create policy pic_read on people for select to fh_pic using (true);
 create policy pic_insert on people for insert to fh_pic with check (status <> 'blacklisted');
--- only founders blacklist or lift a blacklist
+-- PICs never write blacklist status directly: blacklisting goes through the domain (founders + PICs), lifting is founders only
 create policy pic_update on people for update to fh_pic using (status <> 'blacklisted') with check (status <> 'blacklisted');
 
 grant select, insert, update on person_photos to fh_pic;

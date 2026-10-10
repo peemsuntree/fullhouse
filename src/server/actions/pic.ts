@@ -14,7 +14,7 @@ import { requireUser, withAuth } from "@/server/auth";
 import { saveUpload } from "@/server/files";
 import { attempt, RuleError } from "@/server/domain/errors";
 import { addWalkIn, confirmBooking, declineBooking, markDoor, undoConfirm, undoDecline, undoDoorMark } from "@/server/domain/bookings";
-import { addPerson, matchPerson } from "@/server/domain/people";
+import { addPerson, blacklistPerson, matchPerson } from "@/server/domain/people";
 import { decideNightApplication, undoNightApplication } from "@/server/domain/applications";
 import { founderIds, notifyUsers } from "@/server/domain/notify";
 import { normalizeHandle, isValidHandle } from "@/lib/handles";
@@ -498,5 +498,13 @@ export async function addPersonAction(form: FormData): Promise<Result<{ id: stri
   });
   refresh();
   revalidatePath("/admin/people", "layout");
+  return r;
+}
+
+/** PIC blacklists someone (reason required). Only founders can lift it. */
+export async function picBlacklistAction(personId: string, reason: string): Promise<Result<{ cancelled: number }>> {
+  const u = await picUser();
+  const r = await attempt(() => blacklistPerson(u, personId, reason));
+  refresh();
   return r;
 }
