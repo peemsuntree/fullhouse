@@ -9,7 +9,7 @@ export type Chip = {
   /** short status under the date: "9/10", "LIST", "–" */
   status?: string;
   active?: boolean;
-  /** red dot — a shortlist is waiting for picks */
+  /** a shortlist is waiting for picks — status shown in red */
   dot?: boolean;
   /** closed / nothing that night */
   dim?: boolean;
@@ -22,22 +22,29 @@ export function NightChips({ chips, tone = "brand", className }: { chips: Chip[]
   if (!chips.length) return null;
   return (
     <div className={cn("-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0", className)}>
-      <div className="inline-flex border border-line bg-white">
-        {chips.map((c, i) => (
+      <div className="flex w-max gap-1.5">
+        {chips.map((c) => (
           <Link
             key={c.href}
             href={c.href}
             scroll={false}
             className={cn(
-              "relative flex w-[54px] flex-none flex-col items-center gap-0.5 py-2",
-              i > 0 && "border-l border-line",
-              c.active ? cn("text-white", tone === "brand" ? "bg-brand" : "bg-ink") : c.dim ? "text-faint" : "text-ink hover:bg-paper",
+              "flex min-w-[60px] flex-none flex-col items-center gap-1 border px-2 py-2.5 whitespace-nowrap",
+              c.active
+                ? cn("text-white", tone === "brand" ? "border-brand bg-brand" : "border-ink bg-ink")
+                : cn("border-line bg-white hover:border-ink", c.dim ? "text-faint" : "text-ink"),
             )}
           >
-            <span className={cn("text-[11px] uppercase", c.today && !c.active && "font-semibold text-brand")}>{c.dow}</span>
-            <span className="display text-[24px] leading-none">{c.day}</span>
-            <span className={cn("font-mono text-[10px]", c.active ? "text-white/80" : "text-muted")}>{c.status ?? "–"}</span>
-            {c.dot && !c.active && <span className="absolute right-1 top-1 h-1.5 w-1.5 bg-brand" />}
+            <span className={cn("font-mono text-[10px] font-semibold uppercase leading-none", c.today && !c.active && "text-brand")}>{c.dow}</span>
+            <span className="display text-[26px] leading-none">{c.day}</span>
+            <span
+              className={cn(
+                "font-mono text-[10px] font-semibold leading-none",
+                c.active ? "text-white/80" : c.dot ? "text-brand" : "text-muted",
+              )}
+            >
+              {c.status ?? "–"}
+            </span>
           </Link>
         ))}
       </div>

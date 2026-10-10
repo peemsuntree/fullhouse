@@ -53,15 +53,9 @@ export default async function PicLayout({ children }: LayoutProps<"/pic">) {
       <AppShell
         nav={nav}
         mobileTabs={false}
+        sidebarTop={isFounder ? <ScopeToggle all={all} className="ml-1.5" /> : undefined}
         user={{ name: u.name, role: isFounder ? "FOUNDER · PIC" : "PIC" }}
-        controls={
-          isFounder ? (
-            <div className="flex flex-col gap-2.5">
-              {u.alsoPic && <RoleSwitch current="pic" compact />}
-              <ScopeToggle all={all} />
-            </div>
-          ) : null
-        }
+        controls={isFounder && u.alsoPic ? <RoleSwitch current="pic" compact /> : null}
       >
         {children}
         <PicTabs items={tabs} />
