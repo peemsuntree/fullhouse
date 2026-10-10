@@ -12,6 +12,8 @@ export function PageHeader({
   count,
   sub,
   right,
+  rightInline,
+  rightClassName,
   className,
 }: {
   kicker?: React.ReactNode;
@@ -20,10 +22,20 @@ export function PageHeader({
   count?: React.ReactNode;
   sub?: React.ReactNode;
   right?: React.ReactNode;
+  /** keep `right` beside the title on phone too (big counters like INSIDE 3/7) */
+  rightInline?: boolean;
+  /** e.g. "hidden lg:block" when `right` is desktop-only */
+  rightClassName?: string;
   className?: string;
 }) {
   return (
-    <header className={cn("flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6", className)}>
+    <header
+      className={cn(
+        "flex gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6",
+        rightInline ? "flex-row items-start justify-between" : "flex-col",
+        className,
+      )}
+    >
       <div className="min-w-0">
         {/* the kicker line is always there so headlines line up page to page */}
         <div className="label min-h-[15px] lg:truncate">{kicker ?? " "}</div>
@@ -33,7 +45,7 @@ export function PageHeader({
         </h1>
         {sub && <div className="mt-1.5 text-[13px] text-muted">{sub}</div>}
       </div>
-      {right && <div className="shrink-0">{right}</div>}
+      {right && <div className={cn("shrink-0", rightClassName)}>{right}</div>}
     </header>
   );
 }

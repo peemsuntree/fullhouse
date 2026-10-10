@@ -106,11 +106,8 @@ export default async function KolHome({ searchParams }: { searchParams: Promise<
       <PageHeader
         kicker={t("สวัสดี", "HELLO")}
         title={d.p.nickname}
-        right={
-          <div className="hidden lg:block">
-            <LangToggle />
-          </div>
-        }
+        right={<LangToggle />}
+        rightClassName="hidden lg:block"
       />
 
       {welcome && onboardingDone && (

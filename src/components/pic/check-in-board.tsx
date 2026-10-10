@@ -132,6 +132,7 @@ export function CheckInBoard({ data, lang }: { data: CheckInData; lang: Lang }) 
               </>
             }
             title={night.venueName}
+            rightInline
             sub={
               <span className="lg:hidden">
                 {t(`เช็คอินก่อน ${night.checkIn} · ออกได้ ${night.checkOut}`, `In by ${night.checkIn} · out ${night.checkOut}`)}

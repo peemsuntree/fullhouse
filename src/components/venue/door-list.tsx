@@ -101,7 +101,7 @@ export function DoorList({ rows, title, sub, total }: { rows: DoorRow[]; title: 
       {/* phone */}
       <div className="-mx-4 -mt-3 flex flex-col lg:hidden">
         <div className="flex flex-col gap-3 border-b border-line px-4 pb-3.5 pt-3">
-          <PageHeader kicker={title} title={t("คืนนี้", "TONIGHT")} sub={sub} right={counter} />
+          <PageHeader kicker={title} title={t("คืนนี้", "TONIGHT")} sub={sub} right={counter} rightInline />
           {search}
         </div>
         {shown.map((r) => (

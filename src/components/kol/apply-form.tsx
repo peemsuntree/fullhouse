@@ -91,8 +91,9 @@ export function ApplyForm({ initial, footer }: { initial: ApplyInitial; footer?:
       <PageHeader
         title="APPLY TO JOIN"
         sub={t("Full House คัดเลือกทุกคนด้วยตัวเอง · กรอกให้ครบ ทีมจะตอบภายใน 3 วัน", "Full House reviews every profile by hand · fill everything in, we reply within 3 days")}
+        rightClassName="hidden lg:block"
         right={
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="flex items-center gap-2">
             <LangToggle />
             <span className="bg-ink px-2 py-1 font-mono text-[11px] font-semibold text-white">{t("ใบสมัคร", "APPLICATION")}</span>
           </div>

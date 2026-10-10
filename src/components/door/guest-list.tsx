@@ -184,6 +184,7 @@ export function GuestList({ guests, night, userName }: { guests: DoorGuest[]; ni
             <span className="font-mono text-[11px] font-medium text-muted">{userName.toUpperCase()}</span>
           </div>
           <PageHeader
+            rightInline
             kicker={kicker}
             title={t("คืนนี้", "TONIGHT")}
             right={
