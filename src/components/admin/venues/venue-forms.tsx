@@ -17,6 +17,7 @@ import {
   updateVenue,
 } from "@/server/actions/founder-venues";
 import { DOW, STAGES, type VenueField } from "./fields";
+import { Drawer, DrawerClose } from "@/components/ui/client";
 
 const input = "h-10 w-full border-[1.5px] border-edge bg-white px-2.5 text-[14px] outline-none focus:border-ink";
 const lbl = "font-mono text-[10px] font-medium uppercase text-muted";
@@ -52,51 +53,62 @@ export function AddVenueButton() {
   const [name, setName] = useState("");
   const [area, setArea] = useState("");
   const [stage, setStage] = useState("lead");
-  const { pending, err, run } = useAction();
+  const { pending, err, run, setErr } = useAction();
   const router = useRouter();
-  if (!open)
-    return (
+  const close = () => {
+    setOpen(false);
+    setErr(null);
+  };
+  return (
+    <>
       <button type="button" onClick={() => setOpen(true)} className="display h-11 bg-brand px-[18px] text-[18px] text-white">
         + ADD VENUE
       </button>
-    );
-  return (
-    <form
-      className="flex flex-wrap items-end gap-2 border-2 border-ink bg-white p-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        run(
-          () => createVenue(name, area, stage),
-          (r) => router.push(`/admin/venues/${r.id}`),
-        );
-      }}
-    >
-      <label className="flex flex-col gap-1">
-        <span className={lbl}>Name</span>
-        <input className={cn(input, "w-[180px]")} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
-      </label>
-      <label className="flex flex-col gap-1">
-        <span className={lbl}>Area</span>
-        <input className={cn(input, "w-[130px]")} value={area} onChange={(e) => setArea(e.target.value)} />
-      </label>
-      <label className="flex flex-col gap-1">
-        <span className={lbl}>Stage</span>
-        <select className={cn(input, "w-[130px]")} value={stage} onChange={(e) => setStage(e.target.value)}>
-          {STAGES.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button disabled={pending} className="h-10 bg-brand px-4 text-[13px] font-semibold text-white disabled:opacity-50">
-        {pending ? "…" : "Add"}
-      </button>
-      <button type="button" onClick={() => setOpen(false)} className="h-10 px-2 text-[13px] text-muted">
-        Cancel
-      </button>
-      {err && <span className="w-full text-[12px] font-semibold text-brand">{err}</span>}
-    </form>
+      <Drawer open={open} bare width={480} onClose={close}>
+        <form
+          className="flex flex-col"
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(
+              () => createVenue(name, area, stage),
+              (r) => router.push(`/admin/venues/${r.id}`),
+            );
+          }}
+        >
+          <div className="flex items-start justify-between gap-3 border-b border-line p-4">
+            <div>
+              <div className="label">NEW VENUE</div>
+              <div className="display text-[40px]">ADD VENUE</div>
+            </div>
+            <DrawerClose />
+          </div>
+          <div className="flex flex-col gap-3.5 p-4">
+            <label className="flex flex-col gap-1">
+              <span className={lbl}>Name</span>
+              <input className={input} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className={lbl}>Area</span>
+              <input className={input} value={area} onChange={(e) => setArea(e.target.value)} placeholder="Thonglor" />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className={lbl}>Stage</span>
+              <select className={input} value={stage} onChange={(e) => setStage(e.target.value)}>
+                {STAGES.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {err && <span className="text-[12px] font-semibold text-brand">{err}</span>}
+            <button disabled={pending || !name.trim()} className="display mt-1 h-[48px] bg-brand text-[20px] text-white disabled:opacity-40">
+              {pending ? "…" : "ADD VENUE →"}
+            </button>
+          </div>
+        </form>
+      </Drawer>
+    </>
   );
 }
 
