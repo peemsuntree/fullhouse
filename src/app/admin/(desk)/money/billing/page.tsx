@@ -117,7 +117,6 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
     <Page>
       <PageHeader
         title="BILLING"
-        sub="Venue charged the sum of venue prices on Attended bookings. No fee on top, no-shows never charged."
         right={
           <div className="flex items-center gap-3">
             <CompanyChip s={s ?? {}} />
