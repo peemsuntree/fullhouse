@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["sharp", "postgres"],
   // each parallel tester uses its own <name>.localhost so session cookies don't collide
   allowedDevOrigins: ["*.localhost"],
+  // keep the dev badge off the sidebar footer
+  devIndicators: { position: "bottom-right" },
   experimental: {
     serverActions: { bodySizeLimit: "12mb" },
     authInterrupts: true,

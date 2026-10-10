@@ -24,11 +24,16 @@ export function AppShell({
 }) {
   return (
     <div className="min-h-dvh bg-paper lg:grid lg:grid-cols-[220px_minmax(0,1fr)]">
-      <aside className="hidden border-r border-line bg-white px-3.5 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-5 lg:overflow-y-auto">
-        <Logo width={110} className="ml-1.5" />
-        {sidebarTop}
-        <SideNav items={nav} />
-        <div className="mt-auto flex flex-col gap-2.5 border-t border-line px-2.5 pt-2.5">
+      {/* logo + footer stay put; only the nav scrolls when it doesn't fit */}
+      <aside className="hidden border-r border-line bg-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
+        <div className="flex shrink-0 flex-col gap-5 px-3.5 pb-4 pt-6">
+          <Logo width={110} className="ml-1.5" />
+          {sidebarTop}
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-3.5 pb-3">
+          <SideNav items={nav} />
+        </div>
+        <div className="flex shrink-0 flex-col gap-2.5 border-t border-line px-6 pb-5 pt-3">
           <div>
             <LangToggle />
           </div>
