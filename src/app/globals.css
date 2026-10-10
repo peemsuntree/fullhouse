@@ -109,16 +109,3 @@
     display: none !important;
   }
 }
-
-/* Right drawer: backdrop fades, panel slides in from the right */
-@keyframes fh-fade-in { from { opacity: 0; } }
-@keyframes fh-fade-out { to { opacity: 0; } }
-@keyframes fh-slide-in { from { transform: translateX(100%); } }
-@keyframes fh-slide-out { to { transform: translateX(100%); } }
-.fh-drawer-backdrop { background: rgba(20, 17, 17, 0.4); animation: fh-fade-in 200ms ease-out both; }
-.fh-drawer-backdrop[data-closing] { animation: fh-fade-out 180ms ease-in both; }
-.fh-drawer-panel { animation: fh-slide-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.fh-drawer-backdrop[data-closing] .fh-drawer-panel { animation: fh-slide-out 180ms ease-in both; }
-@media (prefers-reduced-motion: reduce) {
-  .fh-drawer-backdrop, .fh-drawer-panel { animation-duration: 1ms !important; }
-}

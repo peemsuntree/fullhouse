@@ -251,6 +251,18 @@ export function Tabs<T extends string>({
 
 const DrawerCloseCtx = createContext<(() => void) | null>(null);
 
+// Shipped with the component (React hoists + dedupes it) so the motion never depends on globals.css.
+const DRAWER_CSS = `
+@keyframes fh-fade-in { from { opacity: 0 } }
+@keyframes fh-fade-out { to { opacity: 0 } }
+@keyframes fh-slide-in { from { transform: translateX(100%) } }
+@keyframes fh-slide-out { to { transform: translateX(100%) } }
+.fh-drawer-backdrop { background: rgba(20, 17, 17, 0.4); animation: fh-fade-in 220ms ease-out both }
+.fh-drawer-backdrop[data-closing] { animation: fh-fade-out 200ms ease-in both }
+.fh-drawer-panel { animation: fh-slide-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both }
+.fh-drawer-backdrop[data-closing] .fh-drawer-panel { animation: fh-slide-out 200ms ease-in both }
+`;
+
 /** ✕ for content inside a bare Drawer — plays the slide-out, then closes. Falls back to a link outside a drawer. */
 export function DrawerClose({ href, className }: { href?: string; className?: string }) {
   const close = useContext(DrawerCloseCtx);
@@ -298,7 +310,7 @@ export function Drawer({
     setTimeout(() => {
       onClose();
       setClosing(false);
-    }, 180);
+    }, 200);
   }, [onClose]);
   useEffect(() => {
     if (!open) return;
@@ -314,6 +326,9 @@ export function Drawer({
   if (!open) return null;
   return (
     <div className="fh-drawer-backdrop fixed inset-0 z-50 flex justify-end" data-closing={closing || undefined} onClick={close}>
+      <style href="fh-drawer" precedence="default">
+        {DRAWER_CSS}
+      </style>
       <aside
         role="dialog"
         aria-modal="true"
