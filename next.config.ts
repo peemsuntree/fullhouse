@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   // Every screen is per-user, live operational data, so we use the classic
   // dynamic rendering model rather than Cache Components.
   serverExternalPackages: ["sharp", "postgres"],
+  // each parallel tester uses its own <name>.localhost so session cookies don't collide
+  allowedDevOrigins: ["*.localhost"],
   experimental: {
     serverActions: { bodySizeLimit: "12mb" },
     authInterrupts: true,
