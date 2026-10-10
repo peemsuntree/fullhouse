@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Page } from "@/components/shell/app-shell";
 import { PageHeader } from "@/components/shell/page-header";
-import { CashNote, KpiRow, MarginBars, NeedsList, TonightTable, VatCard } from "@/components/admin/dashboard/dashboard";
+import { CashNote, KpiRow, MarginBars, NeedsList, TonightTable } from "@/components/admin/dashboard/dashboard";
 import { requireUser } from "@/server/auth";
 import { dashboardData } from "@/server/queries/founder";
 import { fmtNight } from "@/lib/time";
@@ -35,7 +35,6 @@ export default async function DashboardPage() {
         <div className="flex min-w-0 flex-col gap-5">
           <MarginBars d={d} />
           <NeedsList needs={d.needs} />
-          <VatCard d={d} />
         </div>
       </div>
     </Page>

@@ -200,35 +200,6 @@ export function NeedsList({ needs }: { needs: Need[] }) {
   );
 }
 
-export function VatCard({ d }: { d: D }) {
-  const { gross, threshold, warn, crossLabel } = d.vat;
-  const pct = threshold ? Math.min(100, (gross / threshold) * 100) : 0;
-  const year = d.today.slice(0, 4);
-  return (
-    <div className="flex flex-col gap-2 border border-line bg-white p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className={H}>VAT THRESHOLD</span>
-        <span className="font-mono text-[13px] font-semibold">
-          {baht(gross)} / {baht(threshold)}
-        </span>
-      </div>
-      <div className="relative h-3 bg-hair">
-        <div className={cn("h-3", gross >= warn ? "bg-brand" : "bg-ink")} style={{ width: `${pct}%` }} />
-        <div className="absolute -bottom-1 -top-1 w-0.5 bg-brand" style={{ left: `${(warn / threshold) * 100}%` }} />
-      </div>
-      <span className="text-[12px] text-muted">
-        Gross receipts {year} · {Math.round(pct)}%
-        {gross >= threshold
-          ? " · over the threshold."
-          : crossLabel
-            ? ` · at this pace you cross ${baht(threshold)} around ${crossLabel}.`
-            : " · no receipts recorded yet this year."}{" "}
-        Red mark = {baht(warn)} early-warning.
-      </span>
-    </div>
-  );
-}
-
 export function CashNote({ d }: { d: D }) {
   return (
     <div className="flex flex-col gap-1 border border-line bg-white p-4">
