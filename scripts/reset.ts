@@ -2,7 +2,7 @@
 import { config } from "dotenv";
 import postgres from "postgres";
 
-config({ path: ".env.local" });
+config({ path: ".env.local", override: true });
 
 async function main() {
   if (process.env.NODE_ENV === "production") throw new Error("refusing to reset in production");

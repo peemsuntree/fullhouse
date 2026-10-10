@@ -18,7 +18,7 @@ import path from "node:path";
 import { createCipheriv, randomBytes } from "node:crypto";
 import * as s from "../src/db/schema";
 
-config({ path: ".env.local" });
+config({ path: ".env.local", override: true });
 
 export const DEV_PASSWORD = "fullhouse1";
 

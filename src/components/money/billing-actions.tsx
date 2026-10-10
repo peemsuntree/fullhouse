@@ -26,6 +26,15 @@ type Props = {
   canIssue: boolean;
 };
 
+const CREDIT_WORD: Record<string, string> = { refund: "Refund owed", carry_over: "Carry over", kept: "Kept" };
+const thb = (v: string) => `฿${Number(v).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+function reconciledMsg(r: unknown) {
+  const x = r as { over?: string; credit?: { kind: string; amount: string } | null } | undefined;
+  if (x?.credit) return `Reconciled · ${CREDIT_WORD[x.credit.kind] ?? x.credit.kind} ${thb(x.credit.amount)}`;
+  if (x?.over && Number(x.over) > 0) return `Reconciled · over ${thb(x.over)} · overage draft`;
+  return "Reconciled";
+}
+
 /** Buttons under the F8 review panel. */
 export function BillingActions(p: Props) {
   const [pending, start] = useTransition();
@@ -63,7 +72,7 @@ export function BillingActions(p: Props) {
       );
     } else if (p.state === "reconcile" && p.budgetInvoiceId) {
       main = (
-        <button disabled={pending} className={big} onClick={() => run(() => reconcileAction(p.budgetInvoiceId!), () => "Reconciled")}>
+        <button disabled={pending} className={big} onClick={() => run(() => reconcileAction(p.budgetInvoiceId!), reconciledMsg)}>
           RECONCILE WEEK
         </button>
       );

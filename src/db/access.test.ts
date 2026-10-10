@@ -9,7 +9,7 @@ import { config } from "dotenv";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-config({ path: ".env.local" });
+config({ path: ".env.local", override: true });
 
 const app = postgres(process.env.DATABASE_URL ?? "", { max: 2, onnotice: () => {} });
 const owner = postgres(process.env.DATABASE_OWNER_URL ?? "", { max: 1, onnotice: () => {} });

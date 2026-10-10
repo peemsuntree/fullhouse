@@ -1,5 +1,6 @@
 import "server-only";
-import { and, asc, eq, gte, inArray, isNull, lte, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import {
   bookings,
   invoiceLines as invoiceLinesT,
@@ -8,6 +9,7 @@ import {
   people,
   receipts,
   settings,
+  venueCredits,
   venueNights,
   venueWhtCerts,
   venues,
@@ -25,6 +27,8 @@ import {
   invoiceTotals,
   nightsLabel,
   periodLabel,
+  pickCarryOvers,
+  reconcileBudget,
   unspentBudget,
   type BillBooking,
   type DraftLine,
@@ -45,9 +49,12 @@ import { nextNumber } from "./numbering";
  *   after_week      one invoice per Mon–Sun week, after it ends
  *   per_night       one invoice per night, once the night locks
  *   prepaid_weekly  the weekly budget is invoiced up front; after the week it is
- *                   reconciled: unspent = budget − attended venue prices →
- *                   refund / carry over / keep (venue policy); over budget →
- *                   an invoice for the overage.
+ *                   reconciled: unspent = budget − attended venue prices → a
+ *                   venue_credits row (refund / carry over / kept, per venue
+ *                   policy); over budget → an invoice for the overage.
+ *                   Carry-overs come off the venue's next budget invoice as a
+ *                   negative line; refunds stay open until a founder records
+ *                   the transfer (recordVenueRefund).
  * Numbers INV-YYYY-NNNN / RC-YYYY-NNNN are assigned once at issue, reset each
  * calendar year, never reused (a void invoice keeps its number).
  * VAT only when Full House is VAT-registered (titles ใบแจ้งหนี้ / ใบเสร็จรับเงิน).
@@ -273,25 +280,31 @@ export async function createPrepaidInvoice(u: AuthUser, venueId: string, weekSta
     const lines: DraftLine[] = [
       { description: `Weekly KOL budget · ${periodLabel(wk.start, wk.end)}`, qty: 1, unitPrice: fromSatang(budget), amount: fromSatang(budget), kind: "budget", bookingIds: [] },
     ];
-    // unspent budget carried over from last week
-    const prev = weekOf(addDays(wk.start, -7));
-    const [carry] = await tx
-      .select({ notes: invoices.notes, number: invoices.number })
-      .from(invoices)
-      .innerJoin(invoiceLinesT, and(eq(invoiceLinesT.invoiceId, invoices.id), eq(invoiceLinesT.kind, "budget")))
-      .where(and(eq(invoices.venueId, venueId), eq(invoices.periodStart, prev.start), ne(invoices.status, "void")));
-    const m = carry?.notes?.match(/\[carry ([\d.]+)\]/);
-    if (m && toSatang(m[1]) > 0) {
-      const c = Math.min(toSatang(m[1]), budget);
+    // unspent budget carried over from earlier paid weeks (open carry-overs, plus any this draft already held)
+    const carries = await tx
+      .select({ id: venueCredits.id, amount: venueCredits.amount, weekStart: venueCredits.weekStart, number: invoices.number })
+      .from(venueCredits)
+      .innerJoin(invoices, eq(invoices.id, venueCredits.sourceInvoiceId))
+      .where(
+        and(
+          eq(venueCredits.venueId, venueId),
+          eq(venueCredits.kind, "carry_over"),
+          lt(venueCredits.weekStart, wk.start),
+          eq(invoices.status, "paid"), // only budget the venue actually paid is carried
+          ex ? or(eq(venueCredits.status, "open"), eq(venueCredits.appliedInvoiceId, ex.id)) : eq(venueCredits.status, "open"),
+        ),
+      )
+      .for("update", { of: venueCredits });
+    const { picked } = pickCarryOvers(fromSatang(budget), carries);
+    for (const c of picked)
       lines.push({
-        description: `Unspent budget carried over · ${periodLabel(prev.start, prev.end)}${carry.number ? ` · ${carry.number}` : ""}`,
+        description: `Unspent budget carried over · ${periodLabel(c.weekStart, addDays(c.weekStart, 6))}${c.number ? ` · ${c.number}` : ""}`,
         qty: 1,
-        unitPrice: fromSatang(-c),
-        amount: fromSatang(-c),
+        unitPrice: fromSatang(-toSatang(c.amount)),
+        amount: fromSatang(-toSatang(c.amount)),
         kind: "carry_over",
         bookingIds: [],
       });
-    }
     const subtotal = fromSatang(lines.reduce((s, l) => s + toSatang(l.amount), 0));
     const t = totalsFor(subtotal, v, await companySettings(tx));
     let id = ex?.id;
@@ -304,6 +317,12 @@ export async function createPrepaidInvoice(u: AuthUser, venueId: string, weekSta
       id = row.id;
     }
     await writeLines(tx, id, lines);
+    if (ex) await tx.update(venueCredits).set({ status: "open", appliedInvoiceId: null, updatedAt: new Date() }).where(eq(venueCredits.appliedInvoiceId, ex.id));
+    if (picked.length)
+      await tx
+        .update(venueCredits)
+        .set({ status: "applied", appliedInvoiceId: id, updatedAt: new Date() })
+        .where(inArray(venueCredits.id, picked.map((c) => c.id)));
     return id;
   });
 }
@@ -338,14 +357,16 @@ async function issueInTx(tx: Tx, u: AuthUser, id: string) {
     await writeLines(tx, id, r.lines);
     Object.assign(inv, { subtotal: r.subtotal });
   }
-  if (toSatang(inv.subtotal) <= 0) throw new RuleError("Nothing to charge.");
+  // a budget week fully covered by carried-over budget is issued at ฿0 and is settled at once
+  const covered = type === "budget" && toSatang(inv.subtotal) === 0;
+  if (toSatang(inv.subtotal) <= 0 && !covered) throw new RuleError("Nothing to charge.");
   const issueDate = bkkToday();
   const year = Number(issueDate.slice(0, 4));
   const number = docNumber("INV", year, await nextNumber(tx, `INV-${year}`));
   const t = totalsFor(inv.subtotal, v, s);
   await tx
     .update(invoices)
-    .set({ ...t, number, issueDate, dueDate: dueDate(issueDate, v.termsDays ?? s?.defaultTermsDays ?? 7), status: "issued", issuedBy: u.id, updatedAt: new Date() })
+    .set({ ...t, number, issueDate, dueDate: dueDate(issueDate, v.termsDays ?? s?.defaultTermsDays ?? 7), status: covered ? "paid" : "issued", issuedBy: u.id, updatedAt: new Date() })
     .where(eq(invoices.id, id));
   if (v.withholdsWht && toSatang(t.wht) > 0) await ensureVenueCert(tx, v.id, id, t.wht);
   await notifyUsers(tx, await venueUserIds(tx, v.id), {
@@ -381,25 +402,31 @@ export async function voidInvoice(u: AuthUser, invoiceId: string, reason: string
     if (inv.status === "void") throw new RuleError("Already void.");
     const rc = await tx.select({ id: receipts.id }).from(receipts).where(and(eq(receipts.invoiceId, invoiceId), isNull(receipts.voidedAt)));
     if (rc.length) throw new RuleError("Money was received against this invoice — it can't be voided.");
+    const [credit] = await tx.select({ id: venueCredits.id }).from(venueCredits).where(eq(venueCredits.sourceInvoiceId, invoiceId));
+    if (credit) throw new RuleError("This budget week is reconciled — it can't be voided.");
     // the number stays on the voided invoice and is never reused
     await tx.update(invoices).set({ status: "void", voidedAt: new Date(), voidReason: why, updatedAt: new Date() }).where(eq(invoices.id, invoiceId));
+    // carry-overs deducted on this invoice wait for the next budget invoice again
+    await tx.update(venueCredits).set({ status: "open", appliedInvoiceId: null, updatedAt: new Date() }).where(eq(venueCredits.appliedInvoiceId, invoiceId));
   });
 }
 
 /* ───────────── prepaid reconcile ───────────── */
 
 /**
- * After a prepaid week: used = attended venue prices. Unspent → refund /
- * carry over (next week's budget invoice gets a credit line) / keep, per the
- * venue's policy; over budget → a draft invoice for the overage.
+ * After a prepaid week: used = attended venue prices. Unspent → a venue credit
+ * per the venue's policy (refund: open until paid out · carry over: open until
+ * the next budget invoice deducts it · keep: kept); over budget → a draft
+ * invoice for the overage. One reconciliation per budget invoice.
  */
 export async function reconcilePrepaid(u: AuthUser, budgetInvoiceId: string) {
   assertFounder(u);
   return withSystem({ userId: u.id, reason: "prepaid budget reconciled" }, async (tx) => {
     const [inv] = await tx.select().from(invoices).where(eq(invoices.id, budgetInvoiceId)).for("update");
     if (!inv || inv.status === "void" || inv.status === "draft") throw new RuleError("Issue the budget invoice first.");
-    if (inv.notes?.includes("[reconciled]")) throw new RuleError("Already reconciled.");
     if (inv.periodEnd >= businessNight()) throw new RuleError("The week isn't over yet.");
+    const [done] = await tx.select({ id: venueCredits.id }).from(venueCredits).where(eq(venueCredits.sourceInvoiceId, inv.id));
+    if (done || (await existingFor(tx, inv.venueId, inv.periodStart, inv.periodEnd, "overage"))) throw new RuleError("Already reconciled.");
     const v = await loadVenue(tx, inv.venueId);
     const bl = await tx.select().from(invoiceLinesT).where(eq(invoiceLinesT.invoiceId, inv.id));
     const budgetLine = bl.find((l) => l.kind === "budget");
@@ -409,32 +436,54 @@ export async function reconcilePrepaid(u: AuthUser, budgetInvoiceId: string) {
     if (disputed.length) throw new RuleError(`Decide ${disputed.length} disputed booking${disputed.length > 1 ? "s" : ""} first.`);
     const used = invoiceLines(bs);
     const budget = budgetLine.amount;
-    const { unspent, over } = unspentBudget(budget, used.subtotal);
-    let note = `[reconciled] Used ฿${Number(used.subtotal).toLocaleString("en-US")} of ฿${Number(budget).toLocaleString("en-US")}.`;
+    const r = reconcileBudget(budget, used.subtotal, v.unspentPolicy);
     let overageId: string | null = null;
-    if (toSatang(over) > 0) {
+    let credit: { id: string; kind: string; amount: string; status: string } | null = null;
+    if (toSatang(r.over) > 0) {
       const lines: DraftLine[] = [
         ...used.lines,
         { description: `Less prepaid budget · ${inv.number}`, qty: 1, unitPrice: fromSatang(-toSatang(budget)), amount: fromSatang(-toSatang(budget)), kind: "prepaid_credit", bookingIds: [] },
       ];
-      const t = totalsFor(over, v, await companySettings(tx));
+      const t = totalsFor(r.over, v, await companySettings(tx));
       const [row] = await tx
         .insert(invoices)
         .values({ venueId: v.id, periodStart: inv.periodStart, periodEnd: inv.periodEnd, status: "draft", createdBy: u.id, ...t })
         .returning({ id: invoices.id });
       await writeLines(tx, row.id, lines);
       overageId = row.id;
-      note += ` Over budget ฿${Number(over).toLocaleString("en-US")} → overage invoice.`;
-    } else if (toSatang(unspent) > 0) {
-      if (v.unspentPolicy === "refund") note += ` Unspent ฿${Number(unspent).toLocaleString("en-US")} → refund to venue. [refund ${unspent}]`;
-      else if (v.unspentPolicy === "carry_over") note += ` Unspent ฿${Number(unspent).toLocaleString("en-US")} → carried over to next week. [carry ${unspent}]`;
-      else note += ` Unspent ฿${Number(unspent).toLocaleString("en-US")} → kept (venue terms). [keep ${unspent}]`;
-    } else note += " Budget used exactly.";
+    } else if (r.credit) {
+      const [row] = await tx
+        .insert(venueCredits)
+        .values({ venueId: v.id, sourceInvoiceId: inv.id, weekStart: inv.periodStart, kind: r.credit.kind, amount: r.credit.amount, status: r.credit.status, createdBy: u.id })
+        .returning({ id: venueCredits.id, kind: venueCredits.kind, amount: venueCredits.amount, status: venueCredits.status });
+      credit = row;
+    }
+    return { used: used.subtotal, unspent: r.unspent, over: r.over, overageId, policy: v.unspentPolicy, credit };
+  });
+}
+
+export type VenueRefundInput = { paidAt: ISODate; transferRef: string; slipFileId?: string | null };
+
+/** Unspent budget paid back to the venue: refund credit → refunded (date, transfer ref, slip). */
+export async function recordVenueRefund(u: AuthUser, creditId: string, input: VenueRefundInput) {
+  assertFounder(u);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.paidAt)) throw new RuleError("Refund date is required.");
+  if (input.paidAt > bkkToday()) throw new RuleError("Refund date can't be in the future.");
+  const ref = input.transferRef.trim();
+  if (!ref) throw new RuleError("Transfer reference is required.");
+  return withSystem({ userId: u.id, reason: `venue refund · ${ref}` }, async (tx) => {
+    const [c] = await tx.select().from(venueCredits).where(eq(venueCredits.id, creditId)).for("update");
+    if (!c) throw new RuleError("Credit not found.");
+    if (c.kind !== "refund") throw new RuleError("This credit isn't a refund.");
+    if (c.status !== "open") throw new RuleError("Already refunded.");
+    const [src] = await tx.select({ number: invoices.number, status: invoices.status }).from(invoices).where(eq(invoices.id, c.sourceInvoiceId));
+    if (src?.status !== "paid") throw new RuleError(`${src?.number ?? "The budget invoice"} isn't paid yet.`);
+    if (input.paidAt < addDays(c.weekStart, 6)) throw new RuleError("Refund date is before the week ended.");
     await tx
-      .update(invoices)
-      .set({ notes: [inv.notes, note].filter(Boolean).join("\n"), updatedAt: new Date() })
-      .where(eq(invoices.id, inv.id));
-    return { unspent, over, overageId, policy: v.unspentPolicy };
+      .update(venueCredits)
+      .set({ status: "refunded", refundedAt: input.paidAt, transferRef: ref, slipFileId: input.slipFileId ?? null, updatedAt: new Date() })
+      .where(eq(venueCredits.id, creditId));
+    return { id: c.id, amount: c.amount };
   });
 }
 
@@ -560,6 +609,8 @@ export type VenueWeekRow = {
   state: "open" | "review" | "draft" | "issued" | "nothing" | "issue_budget" | "reconcile" | "reconciled";
   invoice: { id: string; number: string | null; status: string; total: string } | null;
   budgetInvoice: { id: string; number: string | null; status: string; notes: string | null } | null;
+  /** unspent budget recorded when the week was reconciled */
+  credit: { id: string; kind: "refund" | "carry_over" | "kept"; amount: string; status: "open" | "applied" | "refunded" | "kept"; applied: string | null } | null;
 };
 
 const SHORT_MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -591,14 +642,23 @@ export async function venueWeeks(tx: Tx, opts: { weeks?: number } = {}): Promise
     .where(and(gte(invoices.periodEnd, from), ne(invoices.status, "void")));
   const invLines = invRows.length
     ? await tx
-        .select({ invoiceId: invoiceLinesT.invoiceId, kind: invoiceLinesT.kind, ids: invoiceLinesT.bookingIds })
+        .select({ invoiceId: invoiceLinesT.invoiceId, kind: invoiceLinesT.kind, amount: invoiceLinesT.amount, ids: invoiceLinesT.bookingIds })
         .from(invoiceLinesT)
         .where(inArray(invoiceLinesT.invoiceId, invRows.map((i) => i.id)))
     : [];
   const invs = invRows.map((i) => {
     const ls = invLines.filter((l) => l.invoiceId === i.id);
-    return { i, kinds: ls.map((l) => l.kind), ids: ls.flatMap((l) => l.ids) };
+    return { i, kinds: ls.map((l) => l.kind), ids: ls.flatMap((l) => l.ids), budget: ls.find((l) => l.kind === "budget")?.amount ?? null };
   });
+  const appliedInv = alias(invoices, "applied_inv");
+  const credits = invRows.length
+    ? await tx
+        .select({ c: venueCredits, applied: appliedInv.number })
+        .from(venueCredits)
+        .leftJoin(appliedInv, eq(appliedInv.id, venueCredits.appliedInvoiceId))
+        .where(inArray(venueCredits.sourceInvoiceId, invRows.map((i) => i.id)))
+    : [];
+  const creditBy = new Map(credits.map((r) => [r.c.sourceInvoiceId, { id: r.c.id, kind: r.c.kind, amount: r.c.amount, status: r.c.status, applied: r.applied }]));
   const billed = new Set(invs.filter((x) => x.i.status !== "draft").flatMap((x) => x.ids.filter(Boolean)));
   const lockedRows = await tx
     .select({ venueId: venueNights.venueId, night: venueNights.night, locked: venueNights.lockedAt })
@@ -634,14 +694,18 @@ export async function venueWeeks(tx: Tx, opts: { weeks?: number } = {}): Promise
       const over = p.end < tonight && pb.every((b) => lockedSet.has(`${v.id}|${b.night}`));
       let state: VenueWeekRow["state"];
       let unspent: string | null = null;
+      const credit = budget ? (creditBy.get(budget.i.id) ?? null) : null;
       if (v.billingMode === "prepaid_weekly") {
-        const u2 = unspentBudget(v.weeklyBudget ?? "0", lines.subtotal);
+        const u2 = unspentBudget(budget?.budget ?? v.weeklyBudget ?? "0", lines.subtotal);
         unspent = !budget ? null : toSatang(u2.over) > 0 ? `฿${Number(u2.over).toLocaleString("en-US")} over` : `฿${Number(u2.unspent).toLocaleString("en-US")} ${v.unspentPolicy === "carry_over" ? "carry" : v.unspentPolicy === "keep" ? "kept" : "refund"}`;
+        // nothing to record when the budget was used exactly (disputes still have to be decided first)
+        const settled = !!credit || !!regular || (lines.disputed.length === 0 && toSatang(u2.over) === 0 && toSatang(u2.unspent) === 0);
         // a past week whose budget wasn't invoiced up front is billed on what was used
         if (!budget) state = regular ? (regular.i.status === "draft" ? "draft" : "issued") : p.end < tonight ? (toSatang(lines.subtotal) > 0 ? (over ? "review" : "open") : "nothing") : "issue_budget";
         else if (budget.i.status === "draft") state = "draft";
-        else if (budget.i.notes?.includes("[reconciled]")) state = regular && regular.i.status === "draft" ? "draft" : "reconciled";
-        else state = over ? "reconcile" : "issued";
+        else if (!over) state = "issued";
+        else if (settled) state = regular && regular.i.status === "draft" ? "draft" : "reconciled";
+        else state = "reconcile";
       } else if (regular) state = regular.i.status === "draft" ? "draft" : "issued";
       else if (!lines.lines.length || toSatang(lines.subtotal) <= 0) state = over ? "nothing" : "open";
       else state = over ? "review" : "open";
@@ -664,11 +728,59 @@ export async function venueWeeks(tx: Tx, opts: { weeks?: number } = {}): Promise
         state,
         invoice: regular ? { id: regular.i.id, number: regular.i.number, status: regular.i.status, total: regular.i.total } : null,
         budgetInvoice: budget ? { id: budget.i.id, number: budget.i.number, status: budget.i.status, notes: budget.i.notes } : null,
+        credit,
       });
     }
   }
   const rank: Record<string, number> = { review: 0, reconcile: 1, draft: 2, issue_budget: 3, open: 4, issued: 5, reconciled: 6, nothing: 7 };
   return out.sort((a, b) => (b.end !== a.end ? b.end.localeCompare(a.end) : rank[a.state] - rank[b.state] || a.venue.localeCompare(b.venue)));
+}
+
+export type VenueCreditRow = {
+  id: string;
+  venueId: string;
+  venue: string;
+  weekStart: ISODate;
+  kind: "refund" | "carry_over" | "kept";
+  amount: string;
+  status: "open" | "applied" | "refunded" | "kept";
+  source: string | null;
+  sourceStatus: string;
+  applied: string | null;
+  appliedStatus: string | null;
+  refundedAt: ISODate | null;
+  transferRef: string | null;
+  slipFileId: string | null;
+};
+
+/** Venue credits, newest week first (founder: all · venue: its own, under RLS). */
+export async function venueCreditList(tx: Tx, opts: { venueId?: string } = {}): Promise<VenueCreditRow[]> {
+  const src = alias(invoices, "src_inv");
+  const app = alias(invoices, "applied_inv");
+  const rows = await tx
+    .select({ c: venueCredits, venue: venues.name, source: src.number, sourceStatus: src.status, applied: app.number, appliedStatus: app.status })
+    .from(venueCredits)
+    .innerJoin(venues, eq(venues.id, venueCredits.venueId))
+    .innerJoin(src, eq(src.id, venueCredits.sourceInvoiceId))
+    .leftJoin(app, eq(app.id, venueCredits.appliedInvoiceId))
+    .where(opts.venueId ? eq(venueCredits.venueId, opts.venueId) : undefined)
+    .orderBy(desc(venueCredits.weekStart), asc(venues.name));
+  return rows.map((r) => ({
+    id: r.c.id,
+    venueId: r.c.venueId,
+    venue: r.venue,
+    weekStart: r.c.weekStart,
+    kind: r.c.kind,
+    amount: r.c.amount,
+    status: r.c.status,
+    source: r.source,
+    sourceStatus: r.sourceStatus,
+    applied: r.applied,
+    appliedStatus: r.appliedStatus,
+    refundedAt: r.c.refundedAt,
+    transferRef: r.c.transferRef,
+    slipFileId: r.c.slipFileId,
+  }));
 }
 
 /** The number the next invoice will get (preview only — assigned at issue). */

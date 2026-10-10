@@ -14,6 +14,7 @@ import {
   markVenueCertReceived,
   reconcilePrepaid,
   recordReceipt,
+  recordVenueRefund,
   remindVenueCert,
   voidInvoice,
 } from "@/server/domain/billing";
@@ -110,14 +111,14 @@ export async function prepaidInvoiceAction(venueId: string, weekStart: string) {
 export async function reconcileAction(budgetInvoiceId: string) {
   const u = await founder();
   const r = await attempt(() => reconcilePrepaid(u, budgetInvoiceId));
-  done(["/admin/money/billing"]);
+  done(["/admin/money/billing", "/admin/money/receipts", "/venue/invoices"]);
   return r;
 }
 
 export async function voidInvoiceAction(invoiceId: string, reason: string) {
   const u = await founder();
   const r = await attempt(() => voidInvoice(u, invoiceId, reason));
-  done(["/admin/money/billing", "/admin/money/receipts"]);
+  done(["/admin/money/billing", "/admin/money/receipts", "/venue/invoices"]);
   return r ?? undefined;
 }
 
@@ -160,6 +161,19 @@ export async function venueCertReceivedAction(_prev: Result, form: FormData): Pr
   if (typeof r !== "string") return { error: r.error };
   done(["/admin/money/receipts"]);
   return { ok: "Marked received" };
+}
+
+/** Unspent prepaid budget paid back to the venue. */
+export async function recordVenueRefundAction(_prev: Result, form: FormData): Promise<Result> {
+  const u = await founder();
+  const slip = file(form, "slip");
+  const r = await attempt(async () => {
+    const slipFileId = slip ? await saveUpload(slip, { kind: "slip", uploadedBy: u.id }) : null;
+    return recordVenueRefund(u, str(form, "creditId"), { paidAt: str(form, "paidAt"), transferRef: str(form, "transferRef"), slipFileId });
+  }).catch((e: unknown) => ({ error: e instanceof Error ? e.message : "Upload failed" }));
+  if ("error" in r) return { error: r.error };
+  done(["/admin/money/receipts", "/admin/money/billing", "/admin/money/pnl", "/venue/invoices"]);
+  return { ok: `Refunded ฿${Number(r.amount).toLocaleString("en-US", { minimumFractionDigits: 2 })}` };
 }
 
 /* ───────────── expenses ───────────── */

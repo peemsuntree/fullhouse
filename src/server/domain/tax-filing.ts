@@ -117,6 +117,7 @@ export type PnlMonth = {
   venueWht: number;
   cashIn: number;
   kolPaid: number; // net transferred
+  venueRefunds: number; // unspent prepaid budget paid back to venues
   whtRemitted: number; // last month's KOL WHT, remitted by the 7th / 15th
   expensePaid: number;
   netCash: number;
@@ -148,6 +149,9 @@ export async function pnlYear(tx: Tx, year: number, opts: { vatRegistered: boole
   const pay = await q<{ m: string; amount: string }>(sql`
     select to_char(date_trunc('month', paid_at), 'YYYY-MM-DD') as m, coalesce(sum(amount),0) as amount
     from payments where paid_at between ${start} and ${end} group by 1`);
+  const refunds = await q<{ m: string; amount: string }>(sql`
+    select to_char(date_trunc('month', refunded_at), 'YYYY-MM-DD') as m, coalesce(sum(amount),0) as amount
+    from venue_credits where status = 'refunded' and refunded_at between ${start} and ${end} group by 1`);
   const wht = await q<{ m: string; tax: string }>(sql`
     select to_char(filing_month, 'YYYY-MM-DD') as m, coalesce(sum(tax),0) as tax
     from wht_certificates where filing_month between ${prevDec} and ${end} group by 1`);
@@ -157,7 +161,7 @@ export async function pnlYear(tx: Tx, year: number, opts: { vatRegistered: boole
   const get = (m: string): PnlMonth => {
     let x = months.get(m);
     if (!x) {
-      x = { month: m, billings: 0, netPay: 0, revenue: 0, expenses: {}, expenseTotal: 0, profit: 0, receiptsGross: 0, venueWht: 0, cashIn: 0, kolPaid: 0, whtRemitted: 0, expensePaid: 0, netCash: 0 };
+      x = { month: m, billings: 0, netPay: 0, revenue: 0, expenses: {}, expenseTotal: 0, profit: 0, receiptsGross: 0, venueWht: 0, cashIn: 0, kolPaid: 0, venueRefunds: 0, whtRemitted: 0, expensePaid: 0, netCash: 0 };
       months.set(m, x);
     }
     return x;
@@ -181,6 +185,7 @@ export async function pnlYear(tx: Tx, year: number, opts: { vatRegistered: boole
     x.receiptsGross += toSatang(r.amount) + toSatang(r.wht);
   }
   for (const r of pay) get(r.m).kolPaid += toSatang(r.amount);
+  for (const r of refunds) get(r.m).venueRefunds += toSatang(r.amount);
   for (const r of wht) {
     // filed (and paid) the month after: 7th, or 15th online
     const paidMonth = monthOf(addDays(monthOf(r.m).end, 1)).start;
@@ -192,7 +197,7 @@ export async function pnlYear(tx: Tx, year: number, opts: { vatRegistered: boole
   for (const x of list) {
     x.revenue = x.billings - x.netPay;
     x.profit = x.revenue - x.expenseTotal;
-    x.netCash = x.cashIn - x.kolPaid - x.whtRemitted - x.expensePaid;
+    x.netCash = x.cashIn - x.venueRefunds - x.kolPaid - x.whtRemitted - x.expensePaid;
   }
   return list;
 }
@@ -222,6 +227,7 @@ export function pnlRows(list: PnlMonth[], view: "pl" | "cash"): PnlRow[] {
       row("Venue receipts", (m) => m.receiptsGross),
       row("− Venue WHT 3% withheld", (m) => m.venueWht),
       row("Cash in", (m) => m.cashIn, 1),
+      row("− Venue refunds", (m) => m.venueRefunds),
       row("− KOL payments (net of WHT)", (m) => m.kolPaid),
       row("− WHT paid to Revenue Dept", (m) => m.whtRemitted),
       row("− Expenses", (m) => m.expensePaid),

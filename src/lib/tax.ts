@@ -354,6 +354,40 @@ export function unspentBudget(budget: Money, used: Money): { unspent: string; ov
   return { unspent: fromSatang(Math.max(0, d)), over: fromSatang(Math.max(0, -d)) };
 }
 
+export type UnspentPolicy = "refund" | "carry_over" | "keep";
+export type VenueCreditDraft = { kind: "refund" | "carry_over" | "kept"; amount: string; status: "open" | "kept" };
+
+/**
+ * After a prepaid week: unspent budget becomes a venue credit per the venue's
+ * policy — refund (open until paid out), carry over (open until deducted on a
+ * later budget invoice) or kept (closed at once). Over budget → no credit; the
+ * overage is invoiced.
+ */
+export function reconcileBudget(budget: Money, used: Money, policy: UnspentPolicy): { unspent: string; over: string; credit: VenueCreditDraft | null } {
+  const { unspent, over } = unspentBudget(budget, used);
+  if (toSatang(unspent) <= 0) return { unspent, over, credit: null };
+  const credit: VenueCreditDraft =
+    policy === "keep" ? { kind: "kept", amount: unspent, status: "kept" } : { kind: policy, amount: unspent, status: "open" };
+  return { unspent, over, credit };
+}
+
+/**
+ * Open carry-overs to deduct on a budget invoice: oldest week first, whole
+ * credits only, never taking the invoice below zero. Credits that don't fit
+ * wait for a later budget invoice.
+ */
+export function pickCarryOvers<T extends { amount: Money; weekStart: string }>(budget: Money, credits: T[]): { picked: T[]; total: string } {
+  let room = toSatang(budget);
+  const picked: T[] = [];
+  for (const c of [...credits].sort((a, b) => a.weekStart.localeCompare(b.weekStart))) {
+    const a = toSatang(c.amount);
+    if (a <= 0 || a > room) continue;
+    picked.push(c);
+    room -= a;
+  }
+  return { picked, total: fromSatang(picked.reduce((s, c) => s + toSatang(c.amount), 0)) };
+}
+
 /** Where an invoice stands after its receipts (cash received + venue WHT deducted). */
 export function invoiceBalance(inv: { total: Money; wht: Money }, receipts: { amount: Money; whtDeducted: Money }[]) {
   const received = receipts.reduce((s, r) => s + toSatang(r.amount), 0);

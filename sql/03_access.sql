@@ -64,13 +64,13 @@ create policy own_insert on access_log for insert to fh_pic, fh_venue, fh_door, 
   with check (user_id = app.uid());
 
 /* ───────────── accountant: read-only finance ───────────── */
-grant select on invoices, invoice_lines, receipts, venue_wht_certs, payouts, payout_lines, payments,
+grant select on invoices, invoice_lines, receipts, venue_wht_certs, venue_credits, payouts, payout_lines, payments,
   wht_certificates, expenses, venues to fh_accountant;
 grant select (id, nickname, ig_handle) on people to fh_accountant;
 do $$
 declare t text;
 begin
-  foreach t in array array['invoices','invoice_lines','receipts','venue_wht_certs','payouts','payout_lines',
+  foreach t in array array['invoices','invoice_lines','receipts','venue_wht_certs','venue_credits','payouts','payout_lines',
                            'payments','wht_certificates','expenses','venues','people'] loop
     execute format('create policy accountant_read on %I for select to fh_accountant using (true)', t);
   end loop;
@@ -245,6 +245,9 @@ create policy own_issued on receipts for select to fh_venue
 
 grant select, insert, update (file_id, received_at, uploaded_by) on venue_wht_certs to fh_venue;
 create policy own_venue on venue_wht_certs to fh_venue using (venue_id = app.vid()) with check (venue_id = app.vid());
+
+grant select on venue_credits to fh_venue;
+create policy own_venue on venue_credits for select to fh_venue using (venue_id = app.vid());
 
 grant select on venue_blocks to fh_venue;
 grant insert (venue_id, person_id, source, note, shortlist_item_id, booking_id, created_by) on venue_blocks to fh_venue, fh_door;

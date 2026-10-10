@@ -7,9 +7,10 @@ import { rangeLabel } from "@/components/venue/helpers";
 import { cn } from "@/lib/cn";
 import { getT } from "@/lib/i18n/server";
 import { add, baht, num, sub, toSatang } from "@/lib/money";
-import { bkkToday, diffDays, fmtNight } from "@/lib/time";
+import { addDays, bkkToday, diffDays, fmtNight } from "@/lib/time";
 import { withAuth } from "@/server/auth";
 import { fileUrl } from "@/server/files";
+import { venueCreditList } from "@/server/domain/billing";
 import { requireVenueManager } from "../_lib/data";
 
 export const metadata = { title: "Invoices" };
@@ -49,7 +50,8 @@ export default async function InvoicesPage() {
       .select({ invoiceId: venueWhtCerts.invoiceId, fileId: venueWhtCerts.fileId, receivedAt: venueWhtCerts.receivedAt })
       .from(venueWhtCerts)
       .where(eq(venueWhtCerts.venueId, u.venueId));
-    return { inv: inv.filter((i) => i.status !== "draft"), rc: rc.filter((r) => !r.voidedAt), certs };
+    const credits = (await venueCreditList(tx, { venueId: u.venueId })).filter((c) => c.kind !== "kept");
+    return { inv: inv.filter((i) => i.status !== "draft"), rc: rc.filter((r) => !r.voidedAt), certs, credits };
   });
 
   const certBy = new Map(data.certs.map((c) => [c.invoiceId, c]));
@@ -88,6 +90,18 @@ export default async function InvoicesPage() {
   });
   const toPay = rows.reduce((s, r) => add(s, num(r.toPay) > 0 ? r.toPay : "0"), "0");
   const owed = rows.filter((r) => r.hasWht && r.i.status !== "void" && !r.certIn).length;
+  const credits = [...data.credits.filter((c) => c.status === "open"), ...data.credits.filter((c) => c.status !== "open").slice(0, 3)].map((c) => {
+    const week = rangeLabel(c.weekStart, addDays(c.weekStart, 6), lang);
+    const label =
+      c.kind === "refund"
+        ? c.status === "refunded"
+          ? `${t("คืนเงินแล้ว", "Refunded")}${c.refundedAt ? ` ${fmtNight(c.refundedAt, lang, { dow: false })}` : ""}`
+          : t("เงินคืนค้างจ่าย", "Refund owed")
+        : c.status === "applied" && c.applied
+          ? `${t("หักใน", "Deducted on")} ${c.applied}`
+          : t("ยกไปสัปดาห์หน้า", "Carried to next week");
+    return { id: c.id, label, week, amount: c.amount, done: c.status !== "open" };
+  });
 
   const docs = (r: (typeof rows)[number], cls: string) => (
     <>
@@ -140,6 +154,19 @@ export default async function InvoicesPage() {
         <div className="display text-[44px] leading-none lg:text-[56px]">{t("ใบแจ้งหนี้", "INVOICES")}</div>
         {stats}
       </div>
+      {credits.length > 0 && (
+        <div className="flex flex-col border border-line bg-white">
+          {credits.map((c) => (
+            <div key={c.id} className="flex items-center justify-between gap-3 border-b border-hair px-3.5 py-2.5 text-[13px] last:border-b-0 lg:px-[18px]">
+              <span className="min-w-0 truncate">
+                <span className={cn("font-semibold", c.done ? "text-muted" : "text-ink")}>{c.label}</span>
+                <span className="text-muted"> · {c.week}</span>
+              </span>
+              <span className={cn("shrink-0 font-mono text-[13px] font-semibold", c.done && "text-muted")}>{baht(c.amount, { decimals: toSatang(c.amount) % 100 !== 0 })}</span>
+            </div>
+          ))}
+        </div>
+      )}
       {rows.length === 0 ? (
         <Empty title={t("ยังไม่มีใบแจ้งหนี้", "No invoices yet")} />
       ) : (

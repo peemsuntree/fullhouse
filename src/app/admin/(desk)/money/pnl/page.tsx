@@ -30,7 +30,7 @@ export default async function PnlPage({ searchParams }: { searchParams: Promise<
   });
   const cols = `minmax(180px,1.6fr) repeat(${list.length + 1}, minmax(90px,1fr))`;
   const pairs = list.map((m) =>
-    view === "pl" ? { l: monthLabel(Number(m.month.slice(5, 7))).toUpperCase(), a: m.revenue, b: m.expenseTotal } : { l: monthLabel(Number(m.month.slice(5, 7))).toUpperCase(), a: m.cashIn, b: m.kolPaid + m.whtRemitted + m.expensePaid },
+    view === "pl" ? { l: monthLabel(Number(m.month.slice(5, 7))).toUpperCase(), a: m.revenue, b: m.expenseTotal } : { l: monthLabel(Number(m.month.slice(5, 7))).toUpperCase(), a: m.cashIn, b: m.venueRefunds + m.kolPaid + m.whtRemitted + m.expensePaid },
   );
   const max = Math.max(1, ...pairs.flatMap((p) => [Math.abs(p.a), Math.abs(p.b)]));
   const q = (o: { view?: string; year?: number }) => `/admin/money/pnl?view=${o.view ?? view}&year=${o.year ?? year}`;
@@ -119,7 +119,7 @@ export default async function PnlPage({ searchParams }: { searchParams: Promise<
           <div className="border border-line bg-white p-4 text-[13px] leading-relaxed text-body2">
             <b>Revenue</b> = venue price − net pay on Attended bookings, by night.
             <br />
-            <b>Cash</b> = venue receipts after venue WHT − KOL payments − WHT remitted − expenses.
+            <b>Cash</b> = venue receipts after venue WHT − venue refunds − KOL payments − WHT remitted − expenses.
             <br />
             {vat ? "VAT on claimable tax invoices is left out of expenses." : "Expenses count in full while not VAT-registered."}
           </div>

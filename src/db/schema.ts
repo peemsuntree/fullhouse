@@ -108,6 +108,8 @@ export const noEntryReason = pgEnum("no_entry_reason", ["face", "dress", "drunk"
 export const incidentKind = pgEnum("incident_kind", ["lateness", "conduct", "safety"]);
 
 export const invoiceStatus = pgEnum("invoice_status", ["draft", "issued", "part_paid", "paid", "void"]);
+export const venueCreditKind = pgEnum("venue_credit_kind", ["refund", "carry_over", "kept"]);
+export const venueCreditStatus = pgEnum("venue_credit_status", ["open", "applied", "refunded", "kept"]);
 export const payoutStatus = pgEnum("payout_status", [
   "pending", // night not locked yet
   "due",
@@ -732,6 +734,34 @@ export const venueWhtCerts = pgTable("venue_wht_certs", {
   uploadedBy: uuid("uploaded_by"),
   createdAt: createdAt(),
 });
+
+/**
+ * Unspent prepaid budget after a week is reconciled (one row per budget
+ * invoice): refunded to the venue, carried over (a negative line on its next
+ * budget invoice) or kept, per `venues.unspent_policy`.
+ */
+export const venueCredits = pgTable(
+  "venue_credits",
+  {
+    id: id(),
+    venueId: uuid("venue_id").notNull(),
+    /** the budget invoice that was reconciled */
+    sourceInvoiceId: uuid("source_invoice_id").notNull(),
+    weekStart: date("week_start").notNull(),
+    kind: venueCreditKind("kind").notNull(),
+    amount: money("amount").notNull(),
+    status: venueCreditStatus("status").notNull(),
+    /** the budget invoice a carry-over was deducted on */
+    appliedInvoiceId: uuid("applied_invoice_id"),
+    refundedAt: date("refunded_at"),
+    transferRef: text("transfer_ref"),
+    slipFileId: uuid("slip_file_id"),
+    createdBy: uuid("created_by"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("venue_credits_source_uq").on(t.sourceInvoiceId), index("venue_credits_venue_idx").on(t.venueId, t.status)],
+);
 
 /* ───────────────────────────── Payouts & tax ───────────────────────────── */
 

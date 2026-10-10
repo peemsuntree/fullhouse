@@ -9,7 +9,7 @@ import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 
-config({ path: ".env.local" });
+config({ path: ".env.local", override: true });
 
 async function main() {
   const sql = postgres(process.env.DATABASE_OWNER_URL!, { max: 1, onnotice: () => {} });

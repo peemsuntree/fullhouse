@@ -83,3 +83,11 @@ export function MonthNav({ month, href, label }: { month: string; href: (m: stri
     </div>
   );
 }
+
+/** Venue credit (unspent prepaid budget) → short status label + colours. */
+export function creditChip(c: { kind: string; status: string; applied?: string | null }): { t: string; bg: string; fg: string } {
+  const inv = (n: string | null | undefined) => (n ? n.replace(/^INV-\d{4}-/, "INV-") : "DRAFT");
+  if (c.kind === "refund") return c.status === "refunded" ? { t: "REFUNDED", bg: "#E6F4EC", fg: "#1F7A45" } : { t: "REFUND OWED", bg: "#FBEDEE", fg: "#D6121F" };
+  if (c.kind === "carry_over") return c.status === "applied" ? { t: `CARRIED → ${inv(c.applied)}`, bg: "#E6F4EC", fg: "#1F7A45" } : { t: "CARRY · NEXT BUDGET", bg: "#FDF3DE", fg: "#9A6400" };
+  return { t: "KEPT", bg: "#EFEAE6", fg: "#6B6360" };
+}

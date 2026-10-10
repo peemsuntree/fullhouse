@@ -4,7 +4,7 @@
  *  1. fills in the company tax ID in settings (seed leaves it blank on purpose)
  *  2. runs the night lock job → payouts for past nights
  *  3. issues invoices: Maison Noir + Sugar Ray + Neon Garden for the week before
- *     last (after_week), Velvet Room per night, Lumen's prepaid budget (+ reconcile)
+ *      last (after_week), Velvet Room per night, Lumen's prepaid budget (+ reconcile → open refund in venue_credits)
  *  4. records receipts: a part payment on Maison Noir, Sugar Ray paid in full,
  *     one venue WHT certificate received
  *  5. pays the payouts of older nights (one transfer per night) → 50 ทวิ
@@ -15,7 +15,7 @@
 import { config } from "dotenv";
 import Module from "node:module";
 
-config({ path: ".env.local" });
+config({ path: ".env.local", override: true });
 const req = Module.createRequire(__filename);
 const so = req.resolve("server-only");
 req.cache[so] = { id: so, filename: so, loaded: true, exports: {} } as unknown as NodeJS.Module;

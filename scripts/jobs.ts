@@ -9,7 +9,7 @@
 import { config } from "dotenv";
 import Module from "node:module";
 
-config({ path: ".env.local" });
+config({ path: ".env.local", override: true });
 
 // server modules start with `import "server-only"`, which throws outside the
 // React server runtime — make it a no-op for this Node script.

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Page } from "@/components/shell/app-shell";
-import { MONO, Panel, Pill, Tile, Tiles } from "@/components/money/bits";
+import { MONO, Panel, Pill, Tile, Tiles, creditChip } from "@/components/money/bits";
 import { CertActions, ReceiptForm } from "@/components/money/receipt-form";
+import { RefundAction } from "@/components/money/venue-credits";
 import { requireUser, withAuth } from "@/server/auth";
-import { peekNumber, receivables } from "@/server/domain/billing";
+import { peekNumber, receivables, shortPeriod, venueCreditList } from "@/server/domain/billing";
 import { fileUrl } from "@/server/files";
 import { amount, baht, toSatang, fromSatang } from "@/lib/money";
-import { fmtNight } from "@/lib/time";
+import { addDays, fmtNight } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Payments received" };
 
@@ -17,10 +18,13 @@ const COLS = "118px minmax(0,1fr) 88px 72px 88px 64px 92px";
 export default async function ReceiptsPage({ searchParams }: { searchParams: Promise<{ i?: string }> }) {
   await requireUser({ roles: ["founder"] });
   const { i } = await searchParams;
-  const { rows, certs, today, next } = await withAuth(async (tx) => {
+  const { rows, certs, today, next, credits } = await withAuth(async (tx) => {
     const r = await receivables(tx);
-    return { ...r, next: await peekNumber(tx, "RC", Number(r.today.slice(0, 4))) };
+    return { ...r, next: await peekNumber(tx, "RC", Number(r.today.slice(0, 4))), credits: await venueCreditList(tx) };
   });
+  // open first (refunds owed, carry-overs waiting), then the latest closed ones
+  const openCredits = credits.filter((c) => c.status === "open");
+  const shownCredits = [...openCredits, ...credits.filter((c) => c.status !== "open").slice(0, 6)];
   const expected = rows.reduce((s, r) => s + toSatang(r.balance.cashLeft), 0);
   const overdue = rows.filter((r) => r.overdueDays > 0);
   const overdueSum = overdue.reduce((s, r) => s + toSatang(r.balance.cashLeft), 0);
@@ -110,6 +114,43 @@ export default async function ReceiptsPage({ searchParams }: { searchParams: Pro
               );
             })}
             {!certs.length && <div className="p-4 text-[13px] text-muted">No venue withholding certificates yet.</div>}
+          </Panel>
+          <Panel title="VENUE CREDITS">
+            <div className="overflow-x-auto">
+              <div className="min-w-[640px]">
+                {shownCredits.map((c) => {
+                  const chip = c.kind !== "kept" && c.status === "open" && c.sourceStatus !== "paid" ? { t: "BUDGET UNPAID", bg: "#EFEAE6", fg: "#6B6360" } : creditChip(c);
+                  return (
+                    <div key={c.id} className="grid items-center gap-2.5 border-b border-hair px-4 py-[11px] text-[13px] last:border-b-0" style={{ gridTemplateColumns: "96px minmax(0,1fr) 118px 88px 150px 130px" }}>
+                      <span className={`${MONO} text-[12px]`}>{shortPeriod(c.weekStart, addDays(c.weekStart, 6))}</span>
+                      <span className="truncate">{c.venue}</span>
+                      <span className="font-mono text-[12px] text-muted">{c.source}</span>
+                      <span className="text-right font-mono text-[12px] font-semibold">฿{amount(c.amount)}</span>
+                      <Pill bg={chip.bg} fg={chip.fg} className="justify-self-start">
+                        {chip.t}
+                      </Pill>
+                      {c.kind === "refund" && c.status === "open" && c.sourceStatus === "paid" ? (
+                        <RefundAction id={c.id} today={today} min={addDays(c.weekStart, 6)} />
+                      ) : c.status === "refunded" ? (
+                        <span className="flex flex-col items-start font-mono text-[11px] text-muted">
+                          <span>
+                            {c.refundedAt ? fmtNight(c.refundedAt, "en", { dow: false }).toUpperCase() : ""} · {c.transferRef}
+                          </span>
+                          {c.slipFileId && (
+                            <a href={fileUrl(c.slipFileId) ?? undefined} target="_blank" className="font-semibold text-brand">
+                              SLIP
+                            </a>
+                          )}
+                        </span>
+                      ) : (
+                        <span />
+                      )}
+                    </div>
+                  );
+                })}
+                {!shownCredits.length && <div className="p-4 text-[13px] text-muted">No venue credits.</div>}
+              </div>
+            </div>
           </Panel>
         </div>
         {sel ? (

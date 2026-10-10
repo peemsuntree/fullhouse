@@ -3,7 +3,7 @@ import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { invoiceLines as invoiceLinesT, venues } from "@/db/schema";
 import { Page } from "@/components/shell/app-shell";
-import { CompanyChip, MONO, Pill } from "@/components/money/bits";
+import { CompanyChip, MONO, Pill, creditChip } from "@/components/money/bits";
 import { BillingActions } from "@/components/money/billing-actions";
 import { requireUser, withAuth } from "@/server/auth";
 import { companySettings, computeLines, peekNumber, venueMissing, venueWeeks, type VenueWeekRow } from "@/server/domain/billing";
@@ -13,7 +13,7 @@ import { addDays, bkkToday, fmtNight } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Billing" };
 
-const COLS = "minmax(0,1.6fr) 96px 40px 40px 90px 100px 124px";
+const COLS = "minmax(0,1.6fr) 96px 40px 40px 90px 136px 124px";
 
 function stateChip(r: VenueWeekRow): { t: string; bg: string; fg: string } {
   const short = (n: string | null) => (n ? n.replace(/^INV-\d{4}-/, "INV-") : "ISSUED");
@@ -130,7 +130,16 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                   <span className={`${MONO} text-right text-[12px]`}>{r.kol}</span>
                   <span className={`${MONO} text-right text-[12px]`}>{r.ff}</span>
                   <span className="text-right font-mono text-[13px] font-semibold">{baht(r.amount)}</span>
-                  <span className={`${MONO} text-right text-[12px] text-muted`}>{r.unspent ?? "—"}</span>
+                  {r.credit ? (
+                    <span className="flex flex-col items-end gap-0.5">
+                      <span className="font-mono text-[12px] font-semibold">{baht(r.credit.amount)}</span>
+                      <Pill bg={creditChip(r.credit).bg} fg={creditChip(r.credit).fg} className="text-[9.5px]">
+                        {creditChip(r.credit).t}
+                      </Pill>
+                    </span>
+                  ) : (
+                    <span className={`${MONO} text-right text-[12px] text-muted`}>{r.unspent ?? "—"}</span>
+                  )}
                   <Pill bg={c.bg} fg={c.fg} className="py-1.5 text-center text-[11px]">
                     {c.t}
                   </Pill>
@@ -176,7 +185,19 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                 <span className="font-bold">Expected payment</span>
                 <span className="display text-[24px]">฿{amount(panel.t.netExpected)}</span>
               </div>
-              {sel.unspent && sel.mode === "prepaid_weekly" && <Row l="Unspent this week" v={sel.unspent} />}
+              {sel.credit ? (
+                <div className="flex items-center justify-between">
+                  <span className="text-muted">Unspent this week</span>
+                  <span className="flex items-center gap-2">
+                    <Pill bg={creditChip(sel.credit).bg} fg={creditChip(sel.credit).fg}>
+                      {creditChip(sel.credit).t}
+                    </Pill>
+                    <span className="font-mono text-[13px] font-semibold">฿{amount(sel.credit.amount)}</span>
+                  </span>
+                </div>
+              ) : (
+                sel.unspent && sel.mode === "prepaid_weekly" && <Row l="Unspent this week" v={sel.unspent} />
+              )}
               <div className="flex justify-between">
                 <span className="text-muted">Invoice date · due</span>
                 <span className={`${MONO} text-[12px]`}>
@@ -185,7 +206,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                     : `${fmtNight(panel.today, "en", { dow: false }).toUpperCase()} · ${fmtNight(panel.due, "en", { dow: false }).toUpperCase()}`}
                 </span>
               </div>
-              {panel.budget?.notes && <div className="bg-paper px-3 py-2 text-[12px] text-muted">{panel.budget.notes.replace(/\[(refund|carry|keep|reconciled)[^\]]*\]/g, "").trim()}</div>}
+              {panel.budget?.notes && <div className="bg-paper px-3 py-2 text-[12px] text-muted">{panel.budget.notes}</div>}
             </div>
             {panel.warn.map((w) => (
               <div key={w} className="mx-4 mb-2 bg-warn-soft px-3 py-2 text-[12px] text-warn-ink">

@@ -20,7 +20,7 @@ import { eq, sql } from "drizzle-orm";
 import * as s from "../src/db/schema";
 import { normalizeHandle, isValidHandle } from "../src/lib/handles";
 
-config({ path: ".env.local" });
+config({ path: ".env.local", override: true });
 
 type Row = Record<string, string>;
 

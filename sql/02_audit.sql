@@ -64,7 +64,7 @@ begin
     'users','invites','people','person_photos','payees','consents','join_applications',
     'venues','venue_contacts','venue_slot_patterns','venue_blocks','tiers','rates',
     'venue_nights','shortlists','shortlist_items','night_applications','group_guests','bookings',
-    'content_posts','incidents','invoices','invoice_lines','receipts','venue_wht_certs',
+    'content_posts','incidents','invoices','invoice_lines','receipts','venue_wht_certs','venue_credits',
     'payouts','payout_lines','payments','wht_certificates','expenses','settings','holidays','files'
   ] loop
     execute format('drop trigger if exists audit_%1$s on %1$I', t);
@@ -74,7 +74,7 @@ begin
   foreach t in array array[
     'users','people','payees','join_applications','venues','venue_slot_patterns','tiers',
     'venue_nights','shortlists','shortlist_items','night_applications','bookings',
-    'invoices','payouts','settings'
+    'invoices','venue_credits','payouts','settings'
   ] loop
     execute format('drop trigger if exists touch_%1$s on %1$I', t);
     execute format('create trigger touch_%1$s before update on %1$I for each row execute function app.touch_updated_at()', t);

@@ -17,8 +17,10 @@ import {
   payoutBlockReason,
   payoutDelta,
   periodLabel,
+  pickCarryOvers,
   planNetting,
   receiptWht,
+  reconcileBudget,
   signedWht,
   splitPayment,
   thaiBahtText,
@@ -191,6 +193,27 @@ describe("billing", () => {
   it("reconciles a prepaid budget", () => {
     expect(unspentBudget("40000", "36000")).toEqual({ unspent: "4000.00", over: "0.00" });
     expect(unspentBudget("40000", "42500")).toEqual({ unspent: "0.00", over: "2500.00" });
+  });
+  it("turns unspent budget into a venue credit per policy", () => {
+    expect(reconcileBudget("40000", "10500", "refund")).toEqual({ unspent: "29500.00", over: "0.00", credit: { kind: "refund", amount: "29500.00", status: "open" } });
+    expect(reconcileBudget("40000", "36000.50", "carry_over").credit).toEqual({ kind: "carry_over", amount: "3999.50", status: "open" });
+    expect(reconcileBudget("40000", "36000", "keep").credit).toEqual({ kind: "kept", amount: "4000.00", status: "kept" });
+  });
+  it("makes no credit when the budget is used exactly or overspent", () => {
+    expect(reconcileBudget("40000", "40000", "refund")).toEqual({ unspent: "0.00", over: "0.00", credit: null });
+    expect(reconcileBudget("40000", "42500", "carry_over")).toEqual({ unspent: "0.00", over: "2500.00", credit: null });
+  });
+  it("deducts carry-overs oldest first without taking the budget below zero", () => {
+    const c = (id: string, weekStart: string, amount: string) => ({ id, weekStart, amount });
+    expect(pickCarryOvers("40000", [c("b", "2026-10-05", "1500"), c("a", "2026-09-28", "4000")])).toEqual({
+      picked: [c("a", "2026-09-28", "4000"), c("b", "2026-10-05", "1500")],
+      total: "5500.00",
+    });
+    // a credit bigger than what's left waits; a smaller later one still fits
+    const r = pickCarryOvers("10000", [c("a", "2026-09-21", "8000"), c("b", "2026-09-28", "5000"), c("c", "2026-10-05", "2000")]);
+    expect(r.picked.map((x) => x.id)).toEqual(["a", "c"]);
+    expect(r.total).toBe("10000.00");
+    expect(pickCarryOvers("40000", []).total).toBe("0.00");
   });
   it("tracks receipts against total and venue WHT (F9 example)", () => {
     const inv = { total: "38500", wht: "1155" };
