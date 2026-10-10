@@ -36,7 +36,7 @@ export default async function TaxPage({ searchParams }: { searchParams: Promise<
       <PageHeader
         title={
           <>
-            TAX · {monthLabel(m).toUpperCase()} {y + 543}
+            TAX · {monthLabel(m).toUpperCase()} {y}
           </>
         }
         sub="Form decided by payee type only — individuals ภ.ง.ด.3, companies ภ.ง.ด.53"
