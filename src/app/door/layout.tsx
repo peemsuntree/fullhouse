@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { venues } from "@/db/schema";
-import { AppShell, UserBlock } from "@/components/shell/app-shell";
+import { AppShell } from "@/components/shell/app-shell";
 import type { NavItem } from "@/components/shell/nav";
 import { LangProvider } from "@/lib/i18n/client";
 import { getT } from "@/lib/i18n/server";
@@ -28,7 +28,7 @@ export default async function DoorLayout({ children }: { children: React.ReactNo
         sidebarTop={
           <span className="border border-edge px-2.5 py-2 font-mono text-[11px] font-medium">{(venueName || "VENUE").toUpperCase()} · DOOR</span>
         }
-        sidebarFooter={<UserBlock name={u.name} role={role} />}
+        user={{ name: u.name, role }}
       >
         {children}
       </AppShell>

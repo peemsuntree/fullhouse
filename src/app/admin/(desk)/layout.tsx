@@ -1,8 +1,7 @@
-import { AppShell, UserBlock } from "@/components/shell/app-shell";
+import { AppShell } from "@/components/shell/app-shell";
 import { RoleSwitch } from "@/components/admin/role-switch";
 import { requireUser } from "@/server/auth";
 import { adminBadges } from "@/server/admin-badges";
-import { signOut } from "@/server/actions/auth";
 import type { NavItem } from "@/components/shell/nav";
 
 /**
@@ -37,16 +36,8 @@ export default async function DeskLayout({ children }: { children: React.ReactNo
     <AppShell
       nav={nav}
       mobileTabs={false}
-      sidebarFooter={
-        <div className="flex flex-col gap-2.5">
-          <UserBlock name={u.name} role={u.role === "accountant" ? "ACCOUNTANT" : u.alsoPic ? "FOUNDER · PIC" : "FOUNDER"} />
-          {u.role === "founder" && u.alsoPic && <RoleSwitch current="founder" compact />}
-          <a href="/account/line" className="font-mono text-[11px] font-medium text-muted hover:text-ink">LINE</a>
-          <form action={signOut}>
-            <button className="font-mono text-[11px] font-medium text-muted hover:text-ink">SIGN OUT</button>
-          </form>
-        </div>
-      }
+      user={{ name: u.name, role: u.role === "accountant" ? "ACCOUNTANT" : u.alsoPic ? "FOUNDER · PIC" : "FOUNDER" }}
+      controls={u.role === "founder" && u.alsoPic ? <RoleSwitch current="founder" compact /> : null}
     >
       {/* phone visitors get a pointer to the mobile founder app */}
       <div className="flex items-center justify-between border-b border-line bg-white px-4 py-2.5 lg:hidden">

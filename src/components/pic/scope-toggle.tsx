@@ -15,14 +15,14 @@ export function ScopeToggle({ all, className }: { all: boolean; className?: stri
       await setPicScope(v);
       router.refresh();
     });
-  const cell = "h-[30px] px-2 font-mono text-[10.5px] font-semibold";
+  const cell = "pb-0.5 font-mono text-[10.5px] font-semibold border-b-2";
   return (
-    <div className={cn("grid grid-cols-2 border border-edge bg-white", pending && "opacity-60", className)}>
-      <button type="button" className={cn(cell, !all ? "bg-ink text-white" : "text-ink")} onClick={() => set(false)}>
+    <div className={cn("flex items-center gap-3", pending && "opacity-60", className)}>
+      <button type="button" className={cn(cell, !all ? "border-brand text-ink" : "border-transparent text-faint hover:text-ink")} onClick={() => set(false)}>
         {t("ร้านของฉัน", "MY VENUES")}
       </button>
-      <button type="button" className={cn(cell, all ? "bg-ink text-white" : "text-ink")} onClick={() => set(true)}>
-        {t("ทุกร้าน", "ALL")}
+      <button type="button" className={cn(cell, all ? "border-brand text-ink" : "border-transparent text-faint hover:text-ink")} onClick={() => set(true)}>
+        {t("ทุกร้าน", "ALL VENUES")}
       </button>
     </div>
   );

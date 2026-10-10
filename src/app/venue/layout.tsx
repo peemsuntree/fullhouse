@@ -1,12 +1,11 @@
 import { and, eq, gte, sql } from "drizzle-orm";
-import { AppShell, UserBlock } from "@/components/shell/app-shell";
+import { AppShell } from "@/components/shell/app-shell";
 import type { NavItem } from "@/components/shell/nav";
 import { VenueTabBar, type VenueTab } from "@/components/venue/tab-bar";
 import { LangProvider } from "@/lib/i18n/client";
 import { getT } from "@/lib/i18n/server";
 import { businessNight } from "@/lib/time";
 import { withAuth } from "@/server/auth";
-import { signOut } from "@/server/actions/auth";
 import { bookings, shortlists, venueNights } from "@/db/schema";
 import { requireVenueManager, venueInfo } from "./_lib/data";
 
@@ -69,14 +68,7 @@ export default async function VenueLayout({ children }: { children: React.ReactN
             <span className="truncate">{venue?.name ?? "—"}</span>
           </span>
         }
-        sidebarFooter={
-          <div className="flex flex-col gap-2.5">
-            <UserBlock name={u.name} role={role} />
-            <form action={signOut}>
-              <button className="font-mono text-[11px] font-medium text-muted hover:text-ink">{t("ออกจากระบบ", "SIGN OUT")}</button>
-            </form>
-          </div>
-        }
+        user={{ name: u.name, role }}
       >
         <div className="flex min-h-dvh flex-col">
           <div className="flex-1">{children}</div>

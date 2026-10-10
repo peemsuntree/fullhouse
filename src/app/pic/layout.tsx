@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { AppShell, UserBlock } from "@/components/shell/app-shell";
+import { AppShell } from "@/components/shell/app-shell";
 import { RoleSwitch } from "@/components/admin/role-switch";
 import { PicTabs } from "@/components/pic/tabs";
 import { ScopeToggle } from "@/components/pic/scope-toggle";
@@ -8,7 +8,6 @@ import { LangProvider } from "@/lib/i18n/client";
 import { getT } from "@/lib/i18n/server";
 import { businessNight } from "@/lib/time";
 import { requireUser, withAuth } from "@/server/auth";
-import { signOut } from "@/server/actions/auth";
 import { scopeAll } from "./_lib/scope";
 
 export const metadata = { title: { default: "PIC", template: "%s · PIC · Full House" } };
@@ -54,16 +53,14 @@ export default async function PicLayout({ children }: LayoutProps<"/pic">) {
       <AppShell
         nav={nav}
         mobileTabs={false}
-        sidebarFooter={
-          <div className="flex flex-col gap-2.5">
-            <UserBlock name={u.name} role={isFounder ? "FOUNDER · PIC" : "PIC"} />
-            {isFounder && u.alsoPic && <RoleSwitch current="pic" compact />}
-            {isFounder && <ScopeToggle all={all} />}
-            <a href="/account/line" className="font-mono text-[11px] font-medium text-muted hover:text-ink">LINE</a>
-            <form action={signOut}>
-              <button className="font-mono text-[11px] font-medium text-muted hover:text-ink">SIGN OUT</button>
-            </form>
-          </div>
+        user={{ name: u.name, role: isFounder ? "FOUNDER · PIC" : "PIC" }}
+        controls={
+          isFounder ? (
+            <div className="flex flex-col gap-2.5">
+              {u.alsoPic && <RoleSwitch current="pic" compact />}
+              <ScopeToggle all={all} />
+            </div>
+          ) : null
         }
       >
         {children}

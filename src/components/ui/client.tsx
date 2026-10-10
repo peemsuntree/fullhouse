@@ -74,7 +74,7 @@ export function Toggle({ on, onChange, disabled, name }: { on: boolean; onChange
 }
 
 /** "TH / EN" switch. */
-export function LangToggle({ className, invert }: { className?: string; invert?: boolean }) {
+export function LangToggle({ className, invert, bare }: { className?: string; invert?: boolean; bare?: boolean }) {
   const lang = useLang();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -89,8 +89,9 @@ export function LangToggle({ className, invert }: { className?: string; invert?:
         })
       }
       className={cn(
-        "font-mono text-[11px] font-medium px-2.5 py-1.5",
-        invert ? "border border-white/60 text-white" : "border border-edge bg-white text-ink",
+        "font-mono text-[11px] font-medium",
+        bare ? "text-[10.5px] text-muted hover:text-ink" : "px-2.5 py-1.5",
+        !bare && (invert ? "border border-white/60 text-white" : "border border-edge bg-white text-ink"),
         className,
       )}
     >

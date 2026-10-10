@@ -1,5 +1,6 @@
 import { Logo } from "@/components/ui";
 import { LangToggle } from "@/components/ui/client";
+import { signOut } from "@/server/actions/auth";
 import { SideNav, TabBar, type NavItem } from "./nav";
 
 /**
@@ -10,15 +11,18 @@ import { SideNav, TabBar, type NavItem } from "./nav";
 export function AppShell({
   nav,
   sidebarTop,
-  sidebarFooter,
+  user,
+  controls,
   children,
   mobileTabs = true,
 }: {
   nav: NavItem[];
   /** under the logo, e.g. "MAISON NOIR · DOOR" chip */
   sidebarTop?: React.ReactNode;
-  /** user block / role switch */
-  sidebarFooter?: React.ReactNode;
+  /** signed-in user shown in the sidebar footer */
+  user?: { name: string; role: string };
+  /** role / scope switches above the footer links */
+  controls?: React.ReactNode;
   children: React.ReactNode;
   mobileTabs?: boolean;
 }) {
@@ -33,11 +37,28 @@ export function AppShell({
         <div className="min-h-0 flex-1 overflow-y-auto px-3.5 pb-3">
           <SideNav items={nav} />
         </div>
-        <div className="flex shrink-0 flex-col gap-2.5 border-t border-line px-6 pb-5 pt-3">
-          <div>
-            <LangToggle />
+        <div className="flex shrink-0 flex-col gap-3 border-t border-line px-4 pb-4 pt-3.5">
+          {user && (
+            <div className="flex items-center gap-2.5">
+              <span className="display flex h-9 w-9 shrink-0 items-center justify-center bg-ink text-[17px] text-white">
+                {user.name.trim().charAt(0).toUpperCase() || "·"}
+              </span>
+              <div className="min-w-0">
+                <div className="truncate text-[14px] font-semibold leading-tight">{user.name}</div>
+                <div className="truncate font-mono text-[10px] font-medium text-muted">{user.role}</div>
+              </div>
+            </div>
+          )}
+          {controls}
+          <div className="flex items-center justify-between border-t border-hair pt-2.5 font-mono text-[10.5px] font-semibold text-muted">
+            <LangToggle bare />
+            <a href="/account/line" className="hover:text-ink">
+              LINE
+            </a>
+            <form action={signOut}>
+              <button className="hover:text-brand">SIGN OUT</button>
+            </form>
           </div>
-          {sidebarFooter}
         </div>
       </aside>
       <div className="flex min-h-dvh min-w-0 flex-col">
@@ -57,11 +78,3 @@ export function Page({ children, className = "", wide }: { children: React.React
   );
 }
 
-export function UserBlock({ name, role }: { name: string; role: string }) {
-  return (
-    <div>
-      <div className="text-[14px] font-semibold">{name}</div>
-      <div className="font-mono text-[11px] font-medium text-muted">{role}</div>
-    </div>
-  );
-}
