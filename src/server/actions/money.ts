@@ -87,14 +87,14 @@ export async function saveDraftAction(venueId: string, start: string, end: strin
 export async function issuePeriodAction(venueId: string, start: string, end: string) {
   const u = await founder();
   const r = await attempt(() => issuePeriod(u, venueId, start, end));
-  done(["/admin/money/billing", "/admin/money/receipts"]);
+  done(["/admin/money/billing"]);
   return r;
 }
 
 export async function issueInvoiceAction(invoiceId: string) {
   const u = await founder();
   const r = await attempt(() => issueInvoice(u, invoiceId));
-  done(["/admin/money/billing", "/admin/money/receipts"]);
+  done(["/admin/money/billing"]);
   return r;
 }
 
@@ -104,21 +104,21 @@ export async function prepaidInvoiceAction(venueId: string, weekStart: string) {
     const id = await createPrepaidInvoice(u, venueId, weekStart);
     return issueInvoice(u, id);
   });
-  done(["/admin/money/billing", "/admin/money/receipts"]);
+  done(["/admin/money/billing"]);
   return r;
 }
 
 export async function reconcileAction(budgetInvoiceId: string) {
   const u = await founder();
   const r = await attempt(() => reconcilePrepaid(u, budgetInvoiceId));
-  done(["/admin/money/billing", "/admin/money/receipts", "/venue/invoices"]);
+  done(["/admin/money/billing", "/venue/invoices"]);
   return r;
 }
 
 export async function voidInvoiceAction(invoiceId: string, reason: string) {
   const u = await founder();
   const r = await attempt(() => voidInvoice(u, invoiceId, reason));
-  done(["/admin/money/billing", "/admin/money/receipts", "/venue/invoices"]);
+  done(["/admin/money/billing", "/venue/invoices"]);
   return r ?? undefined;
 }
 
@@ -139,14 +139,14 @@ export async function recordReceiptAction(_prev: Result, form: FormData): Promis
     });
   }).catch((e: unknown) => ({ error: e instanceof Error ? e.message : "Upload failed" }));
   if ("error" in r) return { error: r.error };
-  done(["/admin/money/receipts", "/admin/money/billing", "/admin/money/pnl"]);
+  done(["/admin/money/billing", "/admin/money/pnl"]);
   return { ok: `${r.number} issued · invoice ${r.status === "paid" ? "paid in full" : "part paid"}` };
 }
 
 export async function remindVenueCertAction(certId: string) {
   const u = await founder();
   const r = await attempt(() => remindVenueCert(u, certId));
-  done(["/admin/money/receipts"]);
+  done(["/admin/money/billing"]);
   return typeof r === "number" ? undefined : r;
 }
 
@@ -159,7 +159,7 @@ export async function venueCertReceivedAction(_prev: Result, form: FormData): Pr
     return "ok";
   }).catch((e: unknown) => ({ error: e instanceof Error ? e.message : "Upload failed" }));
   if (typeof r !== "string") return { error: r.error };
-  done(["/admin/money/receipts"]);
+  done(["/admin/money/billing"]);
   return { ok: "Marked received" };
 }
 
@@ -172,7 +172,7 @@ export async function recordVenueRefundAction(_prev: Result, form: FormData): Pr
     return recordVenueRefund(u, str(form, "creditId"), { paidAt: str(form, "paidAt"), transferRef: str(form, "transferRef"), slipFileId });
   }).catch((e: unknown) => ({ error: e instanceof Error ? e.message : "Upload failed" }));
   if ("error" in r) return { error: r.error };
-  done(["/admin/money/receipts", "/admin/money/billing", "/admin/money/pnl", "/venue/invoices"]);
+  done(["/admin/money/billing", "/admin/money/pnl", "/venue/invoices"]);
   return { ok: `Refunded ฿${Number(r.amount).toLocaleString("en-US", { minimumFractionDigits: 2 })}` };
 }
 

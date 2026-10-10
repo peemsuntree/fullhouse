@@ -7,7 +7,8 @@ import { PageHeader } from "@/components/shell/page-header";
 import { CompanyChip, MONO, Pill, creditChip } from "@/components/money/bits";
 import { BillingActions } from "@/components/money/billing-actions";
 import { requireUser, withAuth } from "@/server/auth";
-import { companySettings, computeLines, peekNumber, venueMissing, venueWeeks, type VenueWeekRow } from "@/server/domain/billing";
+import { companySettings, computeLines, overdueInvoices, peekNumber, venueMissing, venueWeeks, type VenueWeekRow } from "@/server/domain/billing";
+import { PaymentsView } from "@/components/money/payments-view";
 import { amount, baht, toSatang } from "@/lib/money";
 import { companyMissing, invoiceTotals, periodLabel, DEFAULT_WHT_RATE } from "@/lib/tax";
 import { addDays, bkkToday, fmtNight } from "@/lib/time";
@@ -41,9 +42,33 @@ function stateChip(r: VenueWeekRow): { t: string; bg: string; fg: string } {
 }
 
 /** F8 — venue-weeks → review → issue invoice. */
-export default async function BillingPage({ searchParams }: { searchParams: Promise<{ k?: string }> }) {
+export default async function BillingPage({ searchParams }: { searchParams: Promise<{ k?: string; tab?: string; i?: string }> }) {
   await requireUser({ roles: ["founder"] });
-  const { k } = await searchParams;
+  const { k, tab, i } = await searchParams;
+  const payments = tab === "payments";
+  const overdueCount = await withAuth(async (tx) => (await overdueInvoices(tx)).length);
+  const tabs = (
+    <div className="grid grid-cols-2 border border-line bg-white">
+      <Link href="/admin/money/billing" scroll={false} className={`flex h-10 items-center justify-center px-5 text-[13px] font-semibold ${payments ? "text-muted" : "bg-ink text-white"}`}>
+        Invoice
+      </Link>
+      <Link
+        href="/admin/money/billing?tab=payments"
+        scroll={false}
+        className={`flex h-10 items-center justify-center gap-1.5 px-5 text-[13px] font-semibold ${payments ? "bg-ink text-white" : "text-muted"}`}
+      >
+        Payments
+        {overdueCount > 0 && <span className={`font-mono text-[10.5px] ${payments ? "text-white" : "text-brand"}`}>{overdueCount}</span>}
+      </Link>
+    </div>
+  );
+  if (payments)
+    return (
+      <Page>
+        <PageHeader title="BILLING" right={tabs} />
+        <PaymentsView i={i} />
+      </Page>
+    );
   const data = await withAuth(async (tx) => {
     const rows = await venueWeeks(tx);
     const s = await companySettings(tx);
@@ -93,7 +118,12 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       <PageHeader
         title="BILLING"
         sub="Venue charged the sum of venue prices on Attended bookings. No fee on top, no-shows never charged."
-        right={<CompanyChip s={s ?? {}} />}
+        right={
+          <div className="flex items-center gap-3">
+            <CompanyChip s={s ?? {}} />
+            {tabs}
+          </div>
+        }
       />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="overflow-x-auto border border-line bg-white">

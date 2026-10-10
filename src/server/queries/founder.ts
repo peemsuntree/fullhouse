@@ -299,7 +299,7 @@ export async function dashboardData() {
         sub: `Due ${o.due_date} · ${diffDays(today, o.due_date)} days overdue`,
         tag: "OVERDUE",
         tone: "brand",
-        href: "/admin/money/receipts",
+        href: "/admin/money/billing?tab=payments",
       });
 
     const totals = tonight.reduce(

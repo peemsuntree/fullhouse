@@ -92,9 +92,6 @@ export function RatesCard({ p }: { p: Profile }) {
         </span>
         <span className="font-mono font-semibold text-ink">{p.tier ? `${baht(p.tier.venuePrice)} / ${baht(p.tier.netPay)}` : "no tier set"}</span>
       </div>
-      <Link href="/admin/rates" className="block px-4 py-2 text-right font-mono text-[11px] font-semibold text-brand">
-        RATE CARD →
-      </Link>
     </div>
   );
 }

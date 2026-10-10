@@ -7,9 +7,9 @@ import { PageHeader } from "@/components/shell/page-header";
 import { HolidayAdd, HolidayChip, InviteStaff, SettingsForm, StaffMenu } from "@/components/money/settings-forms";
 import { requireUser, withAuth } from "@/server/auth";
 import { companyMissing } from "@/lib/tax";
-import { baht } from "@/lib/money";
 import { bkkToday, fmtNight } from "@/lib/time";
 import { cn } from "@/lib/cn";
+import { TierRow } from "@/components/admin/rates/rate-forms";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -140,26 +140,22 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {tab === "holidays" && <div className="max-w-[560px]">{holidaysBlock}</div>}
       {tab === "users" && <div className="max-w-[560px]">{users_}</div>}
       {tab === "tiers" && (
-        <div className="flex max-w-[720px] flex-col gap-3">
-          <div className="border border-line bg-white">
-            <div className="grid grid-cols-[1fr_1fr_110px_110px] gap-2 border-b border-line px-4 py-2.5 label" style={{ fontSize: 10.5 }}>
-              <span>OFFER</span>
-              <span>FEE TIER</span>
-              <span className="text-right">VENUE PRICE</span>
-              <span className="text-right">NET PAY</span>
-            </div>
-            {d.tierRows.map((r) => (
-              <div key={r.id} className="grid grid-cols-[1fr_1fr_110px_110px] gap-2 border-b border-hair px-4 py-2.5 text-[13px] last:border-b-0">
-                <span>{r.offer.replace(/_/g, " ")}</span>
-                <span>{r.feeTier}</span>
-                <span className="text-right font-mono text-[12px]">{baht(r.venuePrice)}</span>
-                <span className="text-right font-mono text-[12px] font-semibold">{baht(r.netPay)}</span>
-              </div>
-            ))}
+        <div className="max-w-[560px] border border-line bg-white">
+          <div className="grid grid-cols-[minmax(0,1fr)_74px_74px_44px] gap-1.5 border-b border-line px-4 py-2.5 label" style={{ fontSize: 10.5 }}>
+            <span>OFFER · FEE TIER</span>
+            <span className="text-right">VENUE</span>
+            <span className="text-right">NET</span>
+            <span />
           </div>
-          <Link href="/admin/rates" className="font-mono text-[12px] font-semibold text-brand">
-            EDIT TIERS AND RATES ON THE RATE CARD →
-          </Link>
+          {d.tierRows.map((r) => (
+            <TierRow
+              key={r.id}
+              id={r.id}
+              label={`${{ standard_bottle: "Standard Bottle", premium_bottle: "Premium Bottle", bottle_service: "Bottle Service" }[r.offer]} · ${{ none: "None", standard: "Standard", upper: "Upper", content: "Content" }[r.feeTier]}`}
+              venuePrice={r.venuePrice}
+              netPay={r.netPay}
+            />
+          ))}
         </div>
       )}
     </Page>

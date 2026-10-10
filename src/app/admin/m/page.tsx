@@ -189,7 +189,7 @@ export default async function TodayPage() {
           </div>
           <div className="mt-0.5 text-[11px] text-muted">by {fmtNight(addDays(tonight, 1))}</div>
         </Link>
-        <Link href="/admin/money/receipts" className="bg-white p-3">
+        <Link href="/admin/money/billing?tab=payments" className="bg-white p-3">
           <Label size={10}>Overdue</Label>
           <div className={cn("display mt-1 truncate text-[26px]", num(m.overdue) > 0 && "text-brand")}>{baht(m.overdue)}</div>
         </Link>

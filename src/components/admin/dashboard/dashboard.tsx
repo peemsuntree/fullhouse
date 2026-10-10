@@ -35,7 +35,7 @@ export function KpiRow({ d }: { d: D }) {
       l: "OVERDUE INVOICES",
       v: d.overdue.length ? `${d.overdue.length} · ${baht(d.overdueTotal)}` : "0",
       s: d.overdue.length ? d.overdue.map((o) => o.venue).slice(0, 2).join(", ") : "nothing overdue",
-      href: "/admin/money/receipts",
+      href: "/admin/money/billing?tab=payments",
       tone: d.overdue.length ? "brand" : undefined,
     },
     {

@@ -51,7 +51,7 @@ export default async function MorePage() {
         title="Money"
         rows={[
           { href: "/admin/money/billing", label: "Billing", hint: n(c.to_issue, " to issue") },
-          { href: "/admin/money/receipts", label: "Payments received", hint: n(c.overdue, " overdue") },
+          { href: "/admin/money/billing?tab=payments", label: "Payments", hint: n(c.overdue, " overdue") },
           { href: "/admin/m/payrun", label: "Pay run", hint: n(c.payrun, " due") },
           { href: "/admin/money/tax", label: "Tax", hint: DESKTOP, muted: true },
           { href: "/admin/money/pnl", label: "P&L", hint: DESKTOP, muted: true },
@@ -61,7 +61,6 @@ export default async function MorePage() {
       <LinkGroup
         title="Set-up"
         rows={[
-          { href: "/admin/rates", label: "Price guide", hint: DESKTOP, muted: true },
           { href: "/admin/settings", label: "Settings and users", hint: DESKTOP, muted: true },
           { href: "/admin/audit", label: "Audit log", hint: DESKTOP, muted: true },
           { href: "/admin", label: "Full desktop admin", hint: DESKTOP, muted: true },
