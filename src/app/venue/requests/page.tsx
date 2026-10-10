@@ -101,7 +101,8 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
 
   return (
     <Page>
-      <PageHeader title={t("คำขอ", "REQUESTS")} right={<NightChips chips={chips} tone="ink" className="lg:max-w-[640px]" />} />
+      <PageHeader title={t("คำขอ", "REQUESTS")} />
+      <NightChips chips={chips} tone="ink" />
 
       <div className="flex items-center justify-between border border-line bg-white px-3.5 py-3 lg:px-[18px]">
         <div className="flex flex-col gap-0.5">

@@ -233,8 +233,8 @@ export function ShortlistBoard(p: BoardProps) {
                 {people} {p.confirmed ? t("คน · ส่งตัวเลือกแล้ว", "people · picks sent") : t("คน", "people")}
               </span>
             }
-            right={<div className="lg:max-w-[440px]">{p.chips}</div>}
           />
+          {p.chips}
           {p.banner}
           {/* phone stats */}
           <div className="grid grid-cols-2 gap-px border border-line bg-line lg:hidden">

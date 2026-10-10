@@ -113,8 +113,8 @@ export default async function ShortlistPage({ params }: { params: Promise<{ nigh
           kicker={t("ชอร์ตลิสต์ · คัดโดย FULL HOUSE", "SHORTLIST · CURATED BY FULL HOUSE")}
           title={titleDow}
           count={titleRest}
-          right={<NightChips chips={chips} className="lg:max-w-[440px]" />}
         />
+        <NightChips chips={chips} />
         {row?.closed ? (
           <Empty title={t("ปิดคืนนี้", "Closed this night")} />
         ) : notSet ? (

@@ -85,13 +85,9 @@ export function RateNight({ rows, kicker, chips }: { rows: RateRow[]; kicker: st
             {t("ช่วยให้ Full House เลือกคนได้ดีขึ้น KOL ไม่เห็นคะแนนรายคน", "Helps Full House pick better for you. KOLs never see individual ratings.")}
           </span>
         }
-        right={
-          <div className="flex flex-col items-end gap-2">
-            {chips}
-            <div className="hidden lg:block">{saveBtn("h-[52px] px-6 text-[20px]")}</div>
-          </div>
-        }
+        right={<div className="hidden lg:block">{saveBtn("h-[52px] px-6 text-[20px]")}</div>}
       />
+      {chips}
       {msg && <div className={cn("px-3 py-2 text-[13px] font-semibold", msg.ok ? "bg-ok-soft text-ok-ink" : "bg-brand-soft text-brand")}>{msg.text}</div>}
 
       {/* phone */}

@@ -17,16 +17,16 @@ export type Chip = {
   today?: boolean;
 };
 
-/** Date strip for switching nights (shortlist, requests, ratings). Scrolls sideways on phone. */
+/** Date strip for switching nights (shortlist, requests, ratings). Full width, equal columns, never scrolls. */
 export function NightChips({ chips, tone = "brand", className }: { chips: Chip[]; tone?: "brand" | "ink"; className?: string }) {
   if (!chips.length) return null;
   return (
-    <div className={cn("-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0", className)}>
-      <div className="flex w-max gap-1.5">
+    <div className={cn("w-full", className)}>
+      <div className="grid gap-1 lg:gap-1.5" style={{ gridTemplateColumns: `repeat(${chips.length}, minmax(0, 1fr))` }}>
         {chips.map((c) => {
           const closed = c.dim && !c.active;
           const cls = cn(
-            "flex min-w-[60px] flex-none flex-col items-center gap-1 border px-2 py-2.5 whitespace-nowrap",
+            "flex min-w-0 flex-col items-center gap-1 overflow-hidden border px-1 py-2.5 whitespace-nowrap lg:py-3",
             c.active
               ? cn("text-white", tone === "brand" ? "border-brand bg-brand" : "border-ink bg-ink")
               : closed
@@ -36,7 +36,7 @@ export function NightChips({ chips, tone = "brand", className }: { chips: Chip[]
           const body = (
             <>
               <span className={cn("font-mono text-[10px] font-semibold uppercase leading-none", c.today && !c.active && "text-brand")}>{c.dow}</span>
-              <span className="display text-[26px] leading-none">{c.day}</span>
+              <span className="display text-[24px] leading-none lg:text-[30px]">{c.day}</span>
               <span
                 className={cn(
                   "font-mono text-[10px] font-semibold leading-none",
