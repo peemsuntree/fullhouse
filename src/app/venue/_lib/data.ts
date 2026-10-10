@@ -12,7 +12,7 @@ import type { NightInfo } from "@/components/venue/helpers";
 /**
  * Venue portal reads. Everything here runs inside withAuth (fh_venue role,
  * grants + RLS) and selects explicit, granted columns only — never net pay,
- * margin, another venue's price, or IG handles before a booking is confirmed.
+ * margin or another venue's price.
  */
 
 export type VenueUser = AuthUser & { venueId: string };

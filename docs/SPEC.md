@@ -23,7 +23,7 @@ Four roles; company-wide finance stays with founders. Founders invite venue staf
 | Data | Founder | PIC | Venue | KOL / F&F |
 |---|---|---|---|---|
 | Roster and profiles | All | All, except ID and bank | Shortlisted people only: photos, nickname, type, followers | Own profile |
-| IG handle | Yes | Yes | Only after a booking is confirmed | Own |
+| IG handle | Yes | Yes | Yes — always (changed by Peem, 10 Oct 2026; spec said only after a booking is confirmed) | Own |
 | Venue price per KOL | Edit | Their venues | Own venue only | No |
 | Net pay to the KOL | Edit | Yes | No | Own only |
 | Global average price, margin, P&L | Yes | Margin and global average for their venues (KPI); no P&L | No | No |

@@ -23,7 +23,7 @@ Read with `docs/SPEC.md` (business rules) and the design files in `design/` (the
 
 ## Architecture rules
 - **Reads:** server components call `withAuth(async (tx, u) => …)` (`src/server/auth.ts`). That runs as the user's DB role under grants + RLS. If you get `permission denied`, that role is not meant to see that column/table — select explicit columns (`tx.select({ … })`), never `select *` for venue/door/KOL.
-  - Venue/door: people data only via the **`venue_person_cards`** view (`tx.execute(sql\`select * from venue_person_cards where person_id in ${ids}\`)` — Drizzle expands a JS array to `($1,$2,…)`; guard empty arrays); IG handle is null until a booking is confirmed. Door blacklist search: `select * from app.door_check(${q})`.
+  - Venue/door: people data only via the **`venue_person_cards`** view (`tx.execute(sql\`select * from venue_person_cards where person_id in ${ids}\`)` — Drizzle expands a JS array to `($1,$2,…)`; guard empty arrays); venues always see the IG handle. Door blacklist search: `select * from app.door_check(${q})`.
   - PIC / founder: payee readiness via the **`payee_readiness`** view (missing fields, never the details).
 - **Writes:** server actions (`"use server"`) call **domain functions** in `src/server/domain/*` (they authorize explicitly, run as `fh_system`, enforce the rules, write notifications). Wrap with `attempt()` from `domain/errors.ts` → returns `{ error }` for rule violations. Simple own-row writes (e.g. KOL profile, venue rating) may use `withAuth` directly — RLS guards them. Always `revalidatePath(...)` after a mutation.
 - Existing domain API (use it, don't re-implement):

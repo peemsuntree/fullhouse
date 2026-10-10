@@ -164,6 +164,7 @@ export function ShortlistBoard(p: BoardProps) {
             <button type="button" onClick={() => setDetail(i.id)} className="flex min-w-0 flex-col gap-1 text-left">
               <span className="display break-words text-[34px] leading-[0.95] lg:text-[30px]">{i.nick}</span>
               <span className="text-[13px] text-muted lg:text-[12px]">{i.typeLine}</span>
+              {i.igHandle && <span className="font-mono text-[12px] font-medium text-ink lg:text-[11px]">@{i.igHandle}</span>}
             </button>
             <div className="flex flex-none flex-col items-end gap-0.5">
               <span className="font-mono text-[10px] font-medium text-muted lg:hidden">{t("ราคาของคุณ", "YOUR PRICE")}</span>
@@ -300,7 +301,7 @@ export function ShortlistBoard(p: BoardProps) {
             {errBar}
             {sendBtn("mt-1 h-14 text-[22px]")}
             <span className="text-[12px] leading-normal text-muted">
-              {t("PIC ของคุณจะยืนยันแต่ละคนกับ KOL จะเห็น IG เมื่อยืนยันแล้ว", "Your PIC confirms each pick with the KOL. IG handles appear once confirmed.")}
+              {t("PIC ของคุณจะยืนยันแต่ละคนกับ KOL", "Your PIC confirms each pick with the KOL.")}
             </span>
           </div>
         </div>

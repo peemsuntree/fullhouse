@@ -10,7 +10,7 @@
 --
 -- Venues never see net pay, margin or another venue's price: those columns are
 -- simply not granted to fh_venue / fh_door. People data reaches venues only
--- through the venue_person_cards view (IG handle only once a booking is confirmed).
+-- through the venue_person_cards view (venues always see the IG handle — Peem, 10 Oct 2026).
 
 do $$
 begin
@@ -349,9 +349,7 @@ select p.id as person_id,
        p.nickname,
        case when 'ff' = any(p.lists) and not ('kol' = any(p.lists) or 'main' = any(p.lists)) then 'F&F' else 'KOL' end as kind,
        p.type, p.subtype, p.followers,
-       case when exists (select 1 from bookings b where b.person_id = p.id and b.venue_id = app.vid()
-                           and b.status in ('confirmed','attended','no_show','no_entry','disputed'))
-            then p.ig_handle end as ig_handle,
+       p.ig_handle,
        (select coalesce(array_agg(ph.file_id order by ph.position), '{}') from person_photos ph
          where ph.person_id = p.id and ph.deleted_at is null) as photo_file_ids,
        (select count(*)::int from bookings b where b.person_id = p.id and b.venue_id = app.vid() and b.status = 'attended') as nights_here,

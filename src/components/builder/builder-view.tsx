@@ -682,12 +682,6 @@ function VenuePreview({ items, t }: { items: Item[]; t: (a: string, b: string) =
   if (!items.length) return <div className="py-6 text-[14px] text-muted">{t("ยังไม่มีใครในลิสต์", "Nobody on the list yet.")}</div>;
   return (
     <div className="flex flex-col gap-3">
-      <span className="text-[12px] text-muted">
-        {t(
-          "ร้านเห็นรูป (มีลายน้ำ) ชื่อเล่น ประเภท ผู้ติดตาม และราคาของร้าน — IG จะแสดงหลังยืนยันการจอง",
-          "The venue sees watermarked photos, nickname, type, followers and its own price. IG handles show only after a booking is confirmed.",
-        )}
-      </span>
       {items.map((i) => (
         <div key={i.id} className="border border-line">
           <div className="grid grid-cols-3 gap-0.5">
@@ -698,6 +692,7 @@ function VenuePreview({ items, t }: { items: Item[]; t: (a: string, b: string) =
           <div className="flex items-end justify-between gap-3 p-3">
             <div className="min-w-0">
               <div className="display truncate text-[24px] leading-none">{i.nickname}</div>
+              <div className="mt-0.5 font-mono text-[11px] font-medium text-ink">@{i.igHandle}</div>
               <div className="mt-1 text-[12px] text-body2">
                 {i.typeLine} · {i.followers} {t("ผู้ติดตาม", "followers")}
                 {i.pax > 1 ? ` · ${t("กลุ่ม", "group of")} ${i.pax}` : ""}

@@ -80,7 +80,7 @@ export function KolDetail({
   const ig = (
     <div className="flex items-center gap-2.5 border border-line bg-white px-3.5 py-3 text-[13px] text-muted">
       <span className="border border-ink px-1.5 py-0.5 font-mono text-[11px] font-semibold text-ink">IG</span>
-      {item.igHandle ? <span className="font-mono font-semibold text-ink">@{item.igHandle}</span> : t("จะเห็น IG เมื่อการจองได้รับการยืนยัน", "Handle appears once the booking is confirmed.")}
+      {item.igHandle ? <span className="font-mono font-semibold text-ink">@{item.igHandle}</span> : "—"}
     </div>
   );
   const history = item.history.length ? (
