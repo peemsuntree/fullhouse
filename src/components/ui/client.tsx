@@ -95,7 +95,9 @@ export function LangToggle({ className, invert, bare }: { className?: string; in
         className,
       )}
     >
-      <span className={lang === "th" ? "font-semibold" : "opacity-60"}>TH</span> / <span className={lang === "en" ? "font-semibold" : "opacity-60"}>EN</span>
+      <span className={cn(lang === "th" ? "font-semibold" : "opacity-60", bare && (lang === "th" ? "text-ink opacity-100" : "text-faint"))}>TH</span>
+      {" / "}
+      <span className={cn(lang === "en" ? "font-semibold" : "opacity-60", bare && (lang === "en" ? "text-ink opacity-100" : "text-faint"))}>EN</span>
     </button>
   );
 }
