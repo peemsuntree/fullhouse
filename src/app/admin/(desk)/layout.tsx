@@ -41,6 +41,7 @@ export default async function DeskLayout({ children }: { children: React.ReactNo
         <div className="flex flex-col gap-2.5">
           <UserBlock name={u.name} role={u.role === "accountant" ? "ACCOUNTANT" : u.alsoPic ? "FOUNDER · PIC" : "FOUNDER"} />
           {u.role === "founder" && u.alsoPic && <RoleSwitch current="founder" compact />}
+          <a href="/account/line" className="font-mono text-[11px] font-medium text-muted hover:text-ink">LINE</a>
           <form action={signOut}>
             <button className="font-mono text-[11px] font-medium text-muted hover:text-ink">SIGN OUT</button>
           </form>

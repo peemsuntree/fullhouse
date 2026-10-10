@@ -59,6 +59,7 @@ export default async function PicLayout({ children }: LayoutProps<"/pic">) {
             <UserBlock name={u.name} role={isFounder ? "FOUNDER · PIC" : "PIC"} />
             {isFounder && u.alsoPic && <RoleSwitch current="pic" compact />}
             {isFounder && <ScopeToggle all={all} />}
+            <a href="/account/line" className="font-mono text-[11px] font-medium text-muted hover:text-ink">LINE</a>
             <form action={signOut}>
               <button className="font-mono text-[11px] font-medium text-muted hover:text-ink">SIGN OUT</button>
             </form>

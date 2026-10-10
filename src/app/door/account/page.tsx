@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { users, venues } from "@/db/schema";
@@ -57,7 +58,7 @@ export default async function DoorAccount() {
           { l: t("เชิญโดย", "Invited by"), v: invitedBy },
           {
             l: t("แจ้งเตือน LINE", "LINE alerts"),
-            v: me?.lineLinked ? t("เชื่อมแล้ว ✓", "Linked ✓") : t("ยังไม่เชื่อม", "Not linked"),
+            v: <Link href="/account/line">{me?.lineLinked ? t("เชื่อมแล้ว ✓", "Linked ✓") : t("เชื่อม →", "Link →")}</Link>,
             tone: me?.lineLinked ? "ok" : "muted",
           },
           {

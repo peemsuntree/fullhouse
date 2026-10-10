@@ -947,3 +947,12 @@ export const EXPENSE_CATEGORIES = [
   "Gifts / F&F",
   "Other",
 ] as const;
+
+/** One-time codes a user sends to the Full House LINE Official Account to link it (webhook sets users.line_user_id). */
+export const lineLinkCodes = pgTable("line_link_codes", {
+  code: text("code").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: createdAt(),
+});

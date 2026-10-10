@@ -17,6 +17,7 @@ export default async function MorePage() {
     { href: "/venue/rate", l: t("ให้คะแนน", "Rate the night"), s: t("ให้คะแนนแขกเมื่อคืน", "Rate last night's guests") },
     { href: "/venue/invoices", l: t("ใบแจ้งหนี้", "Invoices"), s: t("ใบแจ้งหนี้ ใบเสร็จ และ 50 ทวิ", "Invoices, receipts and 50 ทวิ") },
     { href: "/venue/report", l: t("รายงาน", "Weekly report"), s: t("KOL ที่มา ผู้ติดตาม คอนเทนต์", "KOLs attended, reach, content") },
+    { href: "/account/line", l: "LINE", s: t("แจ้งเตือนทาง LINE", "Alerts on LINE") },
     { href: "/venue/team", l: t("ทีม", "Team"), s: u.venueRole === "owner" ? t("เชิญและจัดการผู้ใช้", "Invite and manage users") : t("ดูทีมของร้าน", "See your venue team") },
   ];
   return (

@@ -104,7 +104,10 @@ export default async function ProfilePage() {
 
   return (
     <div className="flex flex-col gap-3.5 px-4 pt-4">
-      <div className="flex justify-end">
+      <div className="flex items-center justify-end gap-2">
+        <Link href="/account/line" className="border border-line-app px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[#06A045]">
+          LINE
+        </Link>
         <LangToggle />
       </div>
       <PhotosStrip photos={d.photos.map((x) => ({ id: x.fileId, url: fileUrl(x.fileId) }))} />
