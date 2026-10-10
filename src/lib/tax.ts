@@ -116,3 +116,300 @@ export function thaiBahtText(v: Money): string {
   out += satang ? readUnderMillion(satang) + "สตางค์" : "ถ้วน";
   return out;
 }
+
+/* ───────────── money build: payouts, netting, billing (pure rules) ───────────── */
+
+/** WHT on a signed amount (negative adjustments carry negative WHT). */
+export function signedWht(gross: Money, rule: WhtRule = DEFAULT_WHT_RULE): { gross: string; wht: string; net: string } {
+  const g = toSatang(gross);
+  if (g >= 0) return kolWht(gross, rule);
+  const pos = kolWht(fromSatang(-g), rule);
+  return { gross: fromSatang(g), wht: fromSatang(-toSatang(pos.wht)), net: fromSatang(-toSatang(pos.net)) };
+}
+
+/** Pay day: night + offset days, moved forward past holidays. */
+export function payByDate(night: ISODate, offsetDays: number, holidays: Iterable<ISODate> = []): ISODate {
+  const h = new Set(holidays);
+  let d = addDays(night, offsetDays);
+  for (let i = 0; i < 60 && h.has(d); i++) d = addDays(d, 1);
+  return d;
+}
+
+/** Why a payout can't be paid yet, from `payee_readiness.missing` (+ name_mismatch / no_payee). */
+export const READINESS_LABEL: Record<string, string> = {
+  no_payee: "NO PAYEE DETAILS",
+  legal_name: "NO LEGAL NAME",
+  tax_id: "NO TAX ID",
+  address: "NO ADDRESS",
+  bank_account: "NO BANK / PROMPTPAY",
+  bank_book: "NO BOOK BANK COPY",
+  id_copy: "NO ID COPY",
+  verified_20: "NOT VERIFIED 20+",
+  needs_review: "BANK CHANGE TO REVIEW",
+  name_mismatch: "BOOK BANK NAME ≠ LEGAL NAME",
+};
+export function payoutBlockReason(missing: readonly string[] | null | undefined): string | null {
+  if (!missing || !missing.length) return null;
+  return missing.map((m) => READINESS_LABEL[m] ?? m.toUpperCase()).join(" · ");
+}
+
+const TITLES = /^(นางสาว|นาง|นาย|น\.ส\.|ด\.ช\.|ด\.ญ\.|mr\.?|mrs\.?|ms\.?|miss)\s*/i;
+/** Book bank name vs legal name — ignores titles, case, spaces and punctuation. */
+export function namesMatch(a: string | null | undefined, b: string | null | undefined): boolean {
+  const n = (s: string) => s.trim().replace(TITLES, "").toLowerCase().replace(/[\s.,'’()\-]/g, "");
+  if (!a || !b) return true; // missing names are reported separately
+  return n(a) === n(b);
+}
+
+export type LedgerLine = { bookingId: string; amount: Money };
+/**
+ * What still has to be paid per booking: target pay (net pay when Attended, else 0)
+ * minus what earlier settled payouts already covered. Non-zero lines only.
+ */
+export function payoutDelta(target: LedgerLine[], settled: LedgerLine[]): { bookingId: string; amount: string }[] {
+  const t = new Map<string, number>();
+  for (const x of target) t.set(x.bookingId, (t.get(x.bookingId) ?? 0) + toSatang(x.amount));
+  for (const x of settled) t.set(x.bookingId, (t.get(x.bookingId) ?? 0) - toSatang(x.amount));
+  return [...t.entries()].filter(([, v]) => v !== 0).map(([bookingId, v]) => ({ bookingId, amount: fromSatang(v) }));
+}
+
+/**
+ * One (part) payment against what's left on a payout. Paying the whole remainder
+ * takes the remaining WHT exactly (no rounding drift); a part takes a pro-rata share.
+ */
+export function splitPayment(remGross: Money, remWht: Money, payGross: Money): { gross: string; wht: string; net: string } {
+  const rg = toSatang(remGross);
+  const pg = Math.min(toSatang(payGross), rg);
+  const wht = pg === rg ? toSatang(remWht) : toSatang(partPaymentWht(remGross, remWht, fromSatang(pg)));
+  return { gross: fromSatang(pg), wht: fromSatang(wht), net: fromSatang(pg - wht) };
+}
+
+/** Gross needed so that gross − pro-rata WHT = the net amount transferred. */
+export function grossForNet(remGross: Money, remWht: Money, net: Money): string {
+  const rg = toSatang(remGross);
+  const rn = rg - toSatang(remWht);
+  if (rn <= 0) return "0.00";
+  const n = toSatang(net);
+  if (n >= rn) return fromSatang(rg);
+  return fromSatang(Math.round((n * rg) / rn));
+}
+
+export type OpenPayout = { id: string; remGross: Money; remWht: Money };
+export type PlannedPayment = { payoutId: string; gross: string; wht: string; amount: string };
+/**
+ * Pay one person's selected payouts and net any overpayment (negative adjustment
+ * payouts) off them. Returns one payment per payout touched, and the certificate
+ * amounts per positive payment (gross/WHT after netting — a 50 ทวิ is issued
+ * when the WHT is > 0). Negative adjustments never take the transfer below zero;
+ * whatever is left stays open for the next payout.
+ */
+export function planNetting(
+  positives: { id: string; gross: Money; wht: Money }[],
+  negatives: OpenPayout[],
+): { payments: PlannedPayment[]; certs: { payoutId: string; gross: string; wht: string }[]; transfer: string } {
+  const payments: PlannedPayment[] = positives.map((p) => ({
+    payoutId: p.id,
+    gross: fromSatang(toSatang(p.gross)),
+    wht: fromSatang(toSatang(p.wht)),
+    amount: fromSatang(toSatang(p.gross) - toSatang(p.wht)),
+  }));
+  let capacity = positives.reduce((s, p) => s + toSatang(p.gross), 0);
+  let negG = 0;
+  let negW = 0;
+  for (const n of negatives) {
+    if (capacity <= 0) break;
+    const owe = -toSatang(n.remGross);
+    if (owe <= 0) continue;
+    const apply = Math.min(owe, capacity);
+    const s = splitPayment(fromSatang(owe), fromSatang(-toSatang(n.remWht)), fromSatang(apply));
+    payments.push({ payoutId: n.id, gross: fromSatang(-apply), wht: fromSatang(-toSatang(s.wht)), amount: fromSatang(-toSatang(s.net)) });
+    capacity -= apply;
+    negG += apply;
+    negW += toSatang(s.wht);
+  }
+  const certs = positives.map((p) => {
+    const g = toSatang(p.gross);
+    const w = toSatang(p.wht);
+    const takeG = Math.min(g, negG);
+    let takeW = takeG === negG ? negW : toSatang(partPaymentWht(fromSatang(negG), fromSatang(negW), fromSatang(takeG)));
+    takeW = Math.min(takeW, w);
+    negG -= takeG;
+    negW -= takeW;
+    return { payoutId: p.id, gross: fromSatang(g - takeG), wht: fromSatang(w - takeW) };
+  });
+  const transfer = fromSatang(payments.reduce((s, p) => s + toSatang(p.amount), 0));
+  return { payments, certs, transfer };
+}
+
+/* ───────────── invoices ───────────── */
+
+export type BillBooking = {
+  id: string;
+  personId: string;
+  nickname: string;
+  /** kol | ff — F&F are listed separately, charged only when a venue price was set */
+  kind: "kol" | "ff";
+  night: ISODate;
+  status: string;
+  venuePrice: Money;
+};
+export type DraftLine = { description: string; qty: number; unitPrice: string; amount: string; kind: string; bookingIds: string[] };
+
+const EN_DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const EN_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** ["2026-10-07","2026-10-09","2026-10-10"] → "Wed 7, Fri 9, Sat 10 Oct 2026" */
+export function nightsLabel(nights: ISODate[]): string {
+  const ds = [...new Set(nights)].sort();
+  return ds
+    .map((d, i) => {
+      const [y, m, dd] = d.split("-").map(Number);
+      const next = ds[i + 1];
+      const [ny, nm] = next ? next.split("-").map(Number) : [0, 0];
+      const w = new Date(d + "T00:00:00Z").getUTCDay();
+      let s = `${EN_DOW[w]} ${dd}`;
+      if (!next || nm !== m || ny !== y) s += ` ${EN_MON[m - 1]}`;
+      if (!next || ny !== y) s += ` ${y}`;
+      return s;
+    })
+    .join(", ");
+}
+
+/** "5 – 11 Oct 2026" / "28 Sep – 4 Oct 2026" / "10 Oct 2026" */
+export function periodLabel(start: ISODate, end: ISODate): string {
+  const [sy, sm, sd] = start.split("-").map(Number);
+  const [ey, em, ed] = end.split("-").map(Number);
+  if (start === end) return `${ed} ${EN_MON[em - 1]} ${ey}`;
+  if (sy !== ey) return `${sd} ${EN_MON[sm - 1]} ${sy} – ${ed} ${EN_MON[em - 1]} ${ey}`;
+  if (sm !== em) return `${sd} ${EN_MON[sm - 1]} – ${ed} ${EN_MON[em - 1]} ${ey}`;
+  return `${sd} – ${ed} ${EN_MON[em - 1]} ${ey}`;
+}
+
+/**
+ * Invoice lines for a venue's period. Only Attended bookings are charged:
+ * KOLs grouped by person + price ("KOL · Bam · Wed 7, Fri 9, Sat 10 Oct 2026" × 3),
+ * F&F with a venue price likewise, F&F without a price on one no-charge line,
+ * no-shows / no entry listed and never charged, disputed left out and flagged.
+ */
+export function invoiceLines(bs: BillBooking[]) {
+  const charged = new Map<string, BillBooking[]>();
+  const ffFree: BillBooking[] = [];
+  const noShows: BillBooking[] = [];
+  const disputed: BillBooking[] = [];
+  const unmarked: BillBooking[] = [];
+  for (const b of bs) {
+    if (b.status === "attended") {
+      if (b.kind === "ff" && toSatang(b.venuePrice) <= 0) ffFree.push(b);
+      else {
+        const k = `${b.kind}|${b.personId}|${toSatang(b.venuePrice)}`;
+        charged.set(k, [...(charged.get(k) ?? []), b]);
+      }
+    } else if (b.status === "no_show" || b.status === "no_entry") noShows.push(b);
+    else if (b.status === "disputed") disputed.push(b);
+    else if (b.status === "confirmed") unmarked.push(b);
+  }
+  const groups = [...charged.values()].sort((a, b) => {
+    const fa = a.map((x) => x.night).sort()[0];
+    const fb = b.map((x) => x.night).sort()[0];
+    return a[0].kind !== b[0].kind ? (a[0].kind === "kol" ? -1 : 1) : fa !== fb ? fa.localeCompare(fb) : a[0].nickname.localeCompare(b[0].nickname);
+  });
+  const lines: DraftLine[] = groups.map((g) => {
+    const price = toSatang(g[0].venuePrice);
+    return {
+      description: `${g[0].kind === "ff" ? "F&F" : "KOL"} · ${g[0].nickname} · ${nightsLabel(g.map((x) => x.night))}${price ? "" : " (no charge)"}`,
+      qty: g.length,
+      unitPrice: fromSatang(price),
+      amount: fromSatang(price * g.length),
+      kind: g[0].kind,
+      bookingIds: g.map((x) => x.id),
+    };
+  });
+  if (ffFree.length)
+    lines.push({
+      description: `F&F guests · ${ffFree.length} (no charge)`,
+      qty: ffFree.length,
+      unitPrice: "0.00",
+      amount: "0.00",
+      kind: "ff",
+      bookingIds: ffFree.map((x) => x.id),
+    });
+  if (noShows.length)
+    lines.push({
+      description: `No-shows · ${noShows.length} (not charged)`,
+      qty: noShows.length,
+      unitPrice: "0.00",
+      amount: "0.00",
+      kind: "no_show",
+      bookingIds: noShows.map((x) => x.id),
+    });
+  const subtotal = fromSatang(lines.reduce((s, l) => s + toSatang(l.amount), 0));
+  const kolCount = bs.filter((b) => b.status === "attended" && b.kind === "kol").length;
+  const ffCount = bs.filter((b) => b.status === "attended" && b.kind === "ff").length;
+  return { lines, subtotal, disputed, unmarked, noShows: noShows.length, kolCount, ffCount };
+}
+
+/** Prepaid weekly budget vs what was used (attended venue prices). */
+export function unspentBudget(budget: Money, used: Money): { unspent: string; over: string } {
+  const d = toSatang(budget) - toSatang(used);
+  return { unspent: fromSatang(Math.max(0, d)), over: fromSatang(Math.max(0, -d)) };
+}
+
+/** Where an invoice stands after its receipts (cash received + venue WHT deducted). */
+export function invoiceBalance(inv: { total: Money; wht: Money }, receipts: { amount: Money; whtDeducted: Money }[]) {
+  const received = receipts.reduce((s, r) => s + toSatang(r.amount), 0);
+  const whtIn = receipts.reduce((s, r) => s + toSatang(r.whtDeducted), 0);
+  const left = toSatang(inv.total) - received - whtIn;
+  const whtLeft = Math.max(0, toSatang(inv.wht) - whtIn);
+  return {
+    received: fromSatang(received),
+    whtDeducted: fromSatang(whtIn),
+    /** total still to settle (cash + WHT) */
+    left: fromSatang(left),
+    whtLeft: fromSatang(whtLeft),
+    /** cash still expected */
+    cashLeft: fromSatang(Math.max(0, left - whtLeft)),
+    status: left <= 0 ? ("paid" as const) : received + whtIn > 0 ? ("part_paid" as const) : ("issued" as const),
+  };
+}
+
+/** Venue WHT to book against a receipt: the rest when it settles the invoice, else pro-rata. */
+export function receiptWht(inv: { total: Money; wht: Money }, before: { cashLeft: Money; whtLeft: Money }, amount: Money): string {
+  const a = toSatang(amount);
+  const cashLeft = toSatang(before.cashLeft);
+  const whtLeft = toSatang(before.whtLeft);
+  if (!whtLeft || !a) return "0.00";
+  if (a >= cashLeft) return fromSatang(whtLeft);
+  const expected = toSatang(inv.total) - toSatang(inv.wht);
+  if (expected <= 0) return "0.00";
+  return fromSatang(Math.min(whtLeft, Math.round((a * toSatang(inv.wht)) / expected)));
+}
+
+/* ───────────── formatting ───────────── */
+
+/** 1103700123456 → 1-1037-00123-45-6 */
+export function fmtTaxId(id: string | null | undefined): string {
+  if (!id) return "—";
+  const d = id.replace(/\D/g, "");
+  if (d.length !== 13) return id;
+  return `${d[0]}-${d.slice(1, 5)}-${d.slice(5, 10)}-${d.slice(10, 12)}-${d[12]}`;
+}
+/** 0105569000000 → "0 1055 69000 00 0" (50 ทวิ boxes) */
+export function spacedTaxId(id: string | null | undefined): string {
+  return fmtTaxId(id).replace(/-/g, " ");
+}
+
+/** Company settings needed before any document can be issued. */
+export function companyMissing(s: {
+  companyNameTh?: string | null;
+  companyNameEn?: string | null;
+  taxId?: string | null;
+  addressTh?: string | null;
+  addressEn?: string | null;
+} | null | undefined): string[] {
+  const out: string[] = [];
+  if (!s?.companyNameTh?.trim()) out.push("company name (TH)");
+  if (!s?.companyNameEn?.trim()) out.push("company name (EN)");
+  if (!s?.taxId || s.taxId.replace(/\D/g, "").length !== 13) out.push("tax ID (13 digits)");
+  if (!s?.addressTh?.trim() && !s?.addressEn?.trim()) out.push("address");
+  return out;
+}

@@ -373,7 +373,7 @@ language sql stable security definer set search_path = public as $$
          (select ph.file_id from person_photos ph where ph.person_id = p.id and ph.deleted_at is null order by ph.position limit 1)
   from people p
   where p.status = 'blacklisted' and p.deleted_at is null
-    and (app.vid() is not null or current_user in ('fh_pic','fh_founder'))
+    and (app.vid() is not null or current_setting('role', true) in ('fh_pic','fh_founder'))
     and length(trim(q)) >= 2
     and (lower(p.nickname) like lower(trim(q)) || '%' or p.ig_handle like lower(trim(leading '@' from trim(q))) || '%')
   limit 5

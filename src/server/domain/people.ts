@@ -202,3 +202,44 @@ export async function mergePeople(u: AuthUser, keepId: string, dupId: string, re
 }
 
 export type Person = typeof people.$inferSelect;
+
+/**
+ * PDPA deletion request: remove or anonymise the profile, photos and contact
+ * details; keep payment and tax records (bookings, payouts, payments, 50 ทวิ with
+ * their payee snapshot, and the legal name / tax ID / address on the payee row)
+ * for the period the law requires. The person can no longer sign in.
+ */
+export async function anonymisePerson(u: AuthUser, personId: string, reason: string) {
+  assertFounder(u);
+  const why = requireReason(reason, "a deletion request");
+  return withSystem({ userId: u.id, reason: why }, async (tx) => {
+    const [p] = await tx.select().from(people).where(eq(people.id, personId));
+    if (!p) throw new RuleError("Person not found");
+    const tag = personId.slice(0, 8);
+    await tx
+      .update(people)
+      .set({
+        nickname: "Deleted person",
+        igHandle: `deleted-${tag}`,
+        phone: null,
+        email: null,
+        tiktok: null,
+        area: null,
+        gender: null,
+        birthYear: null,
+        remarks: null,
+        followers: null,
+        status: p.status === "blacklisted" ? "blacklisted" : "inactive",
+        deletedAt: new Date(),
+      })
+      .where(eq(people.id, personId));
+    await tx.execute(sql`update person_photos set deleted_at = now() where person_id = ${personId} and deleted_at is null`);
+    await tx.execute(sql`update files set deleted_at = now() where person_id = ${personId} and kind in ('person_photo','guest_photo','id_copy','bank_book','ig_screenshot') and deleted_at is null`);
+    await tx.execute(sql`update payees set account_name_enc = null, account_no_enc = null, account_last4 = null, prompt_pay_enc = null,
+      prompt_pay_last4 = null, phone_enc = null, email = null, id_copy_file_id = null, bank_book_file_id = null where person_id = ${personId}`);
+    await tx.execute(sql`update consents set withdrawn_at = now() where person_id = ${personId} and withdrawn_at is null`);
+    await tx.execute(sql`update users set status = 'disabled', email = 'deleted-' || id || '@invalid', phone = null, google_sub = null, line_sub = null,
+      line_user_id = null, password_hash = null, deleted_at = now() where person_id = ${personId}`);
+    await tx.execute(sql`delete from sessions where user_id in (select id from users where person_id = ${personId})`);
+  });
+}

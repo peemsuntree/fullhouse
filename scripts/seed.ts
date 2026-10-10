@@ -134,7 +134,7 @@ async function main() {
 
   /* staff */
   const [peem] = await db.insert(s.users).values({ email: "peem@fullhouse.agency", name: "Peem", role: "founder", alsoPic: true, status: "active", passwordHash: pw, phone: "081 234 5678" }).returning();
-  const [ice] = await db.insert(s.users).values({ email: "ice@fullhouse.agency", name: "Ice", role: "founder", status: "active", passwordHash: pw }).returning();
+  await db.insert(s.users).values({ email: "ice@fullhouse.agency", name: "Ice", role: "founder", status: "active", passwordHash: pw });
   const [nat] = await db.insert(s.users).values({ email: "nat@fullhouse.agency", name: "Nat", role: "pic", status: "active", passwordHash: pw, phone: "089 555 0101" }).returning();
   const [fon] = await db.insert(s.users).values({ email: "fon@fullhouse.agency", name: "Fon", role: "pic", status: "active", passwordHash: pw, phone: "089 555 0202" }).returning();
   await db.insert(s.users).values({ email: "acc@siamaccounting.co", name: "Accountant", role: "accountant", status: "active", passwordHash: pw });
@@ -142,7 +142,7 @@ async function main() {
   /* venues */
   type V = { name: string; area: string; pic: string; budget: string | null; mode: "after_week" | "prepaid_weekly" | "per_night"; terms: number; wht: boolean; stage: (typeof s.venues)["$inferInsert"]["stage"]; nights: number[]; slots: number; legal?: string; legalTh?: string; tax?: string; addr?: string; branch?: string };
   const VENUES: V[] = [
-    { name: "Maison Noir", area: "Thonglor", pic: peem.id, budget: "45000", mode: "after_week", terms: 7, wht: true, stage: "active", nights: [3, 4, 5, 6], slots: 7, legal: "Maison Noir Co., Ltd.", legalTh: "บริษัท เมซอง นัวร์ จำกัด", tax: "0105565012345", addr: "55 Sukhumvit 55, Khlong Tan Nuea, Watthana, Bangkok 10110", branch: "สำนักงานใหญ่" },
+    { name: "Maison Noir", area: "Thonglor", pic: peem.id, budget: "90000", mode: "after_week", terms: 7, wht: true, stage: "active", nights: [3, 4, 5, 6], slots: 7, legal: "Maison Noir Co., Ltd.", legalTh: "บริษัท เมซอง นัวร์ จำกัด", tax: "0105565012345", addr: "55 Sukhumvit 55, Khlong Tan Nuea, Watthana, Bangkok 10110", branch: "สำนักงานใหญ่" },
     { name: "Sugar Ray", area: "Ekkamai", pic: nat.id, budget: "30000", mode: "after_week", terms: 7, wht: true, stage: "active", nights: [4, 5, 6], slots: 4, legal: "Sugar Ray Co., Ltd.", legalTh: "บริษัท ชูการ์ เรย์ จำกัด", tax: "0105561000000", addr: "12 Ekkamai Soi 10, Khlong Tan Nuea, Watthana, Bangkok 10110", branch: "00001" },
     { name: "Lumen", area: "Sathorn", pic: peem.id, budget: "40000", mode: "prepaid_weekly", terms: 0, wht: false, stage: "active", nights: [5, 6], slots: 3, legal: "Lumen Bangkok Co., Ltd.", legalTh: "บริษัท ลูเมน แบงค็อก จำกัด", tax: "0105562000000", addr: "88 Sathorn Soi 12, Silom, Bang Rak, Bangkok 10500", branch: "สำนักงานใหญ่" },
     { name: "Velvet Room", area: "Silom", pic: nat.id, budget: null, mode: "per_night", terms: 3, wht: true, stage: "active", nights: [5, 6], slots: 4, legal: "Velvet Room Co., Ltd.", legalTh: "บริษัท เวลเวท รูม จำกัด", tax: "0105563000000", addr: "21 Silom Soi 4, Suriyawong, Bang Rak, Bangkok 10500", branch: "สำนักงานใหญ่" },
@@ -349,8 +349,9 @@ async function main() {
   }
 
   /* tonight at Maison Noir — matches the door + PIC designs */
-  const mnTonight = await vnight("Maison Noir", night, 7);
-  await db.update(s.venueNights).set({ openSlots: 7, lockedAt: null }).where(eq(s.venueNights.id, mnTonight.id));
+  const mnTonight = await vnight("Maison Noir", night, 10);
+  // 7 guests, 9 people with groups (every person counts as a slot)
+  await db.update(s.venueNights).set({ openSlots: 10, manual: true, lockedAt: null }).where(eq(s.venueNights.id, mnTonight.id));
   const [slTonight] = await db.insert(s.shortlists).values({ venueNightId: mnTonight.id, status: "confirmed", publishedAt: at(addDays(night, -2), "12:00"), publishedBy: peem.id, venueConfirmedAt: at(addDays(night, -1), "18:00"), venueConfirmedBy: note.id, createdBy: peem.id }).returning();
   const tn = async (nick: string, status: (typeof s.bookings)["$inferInsert"]["status"], extra: Partial<(typeof s.bookings)["$inferInsert"]>) => {
     const [p] = await db.select().from(s.people).where(eq(s.people.id, pid[nick]));
