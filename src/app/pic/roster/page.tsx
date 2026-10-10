@@ -62,7 +62,7 @@ export default async function RosterPage(props: PageProps<"/pic/roster">) {
   const panel = adding || !!person;
   const lists = (l: string[]) => ["main", "kol", "ff", "reserve"].filter((x) => l.includes(x)).map((x) => LIST_LABEL[x]).join(" · ");
   const last = (d: string | null) => (d ? fmtNight(d, lang, { dow: false }) : "—");
-  const cols = "44px minmax(0,1.3fr) minmax(0,1fr) 70px 100px 80px 70px";
+  const cols = "44px minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) 84px 100px 80px 70px";
 
   return (
     <Page className="relative">
@@ -91,8 +91,9 @@ export default async function RosterPage(props: PageProps<"/pic/roster">) {
             <div className="label grid gap-2.5 border-b border-line px-4 py-2.5" style={{ gridTemplateColumns: cols, fontSize: 10.5 }}>
               <span />
               <span>{t("คน · LIST", "PERSON · LIST")}</span>
+              <span>INSTAGRAM</span>
               <span>TYPE</span>
-              <span className="text-right">FOLLOW.</span>
+              <span>FOLLOWERS</span>
               <span>STATUS</span>
               <span>LAST</span>
               <span>PIC</span>
@@ -106,15 +107,13 @@ export default async function RosterPage(props: PageProps<"/pic/roster">) {
                 style={{ gridTemplateColumns: cols }}
               >
                 <Photo src={p.photo} className="h-10 w-10" />
-                <div className="flex min-w-0 flex-col gap-px">
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="display truncate text-[18px]">{p.nickname}</span>
-                    <span className="shrink-0 font-mono text-[10px] font-semibold text-muted">{lists(p.lists)}</span>
-                  </div>
-                  <span className="truncate font-mono text-[11px] font-medium text-muted">@{p.igHandle}</span>
+                <div className="flex min-w-0 items-baseline gap-1.5">
+                  <span className="display truncate text-[18px]">{p.nickname}</span>
+                  <span className="shrink-0 font-mono text-[10px] font-semibold text-muted">{lists(p.lists)}</span>
                 </div>
+                <span className="truncate font-mono text-[12px] font-medium text-body2">@{p.igHandle}</span>
                 <span className="truncate text-body2">{[p.type, p.subtype].filter(Boolean).join(" · ") || "—"}</span>
-                <span className="text-right font-mono text-[12px] font-medium">{followersShort(p.followers)}</span>
+                <span className="display text-[20px] leading-none">{followersShort(p.followers)}</span>
                 <span>
                   <Badge tone={STATUS_TONE[p.status] ?? "neutral"} size={10.5}>
                     {p.status.charAt(0).toUpperCase() + p.status.slice(1)}
