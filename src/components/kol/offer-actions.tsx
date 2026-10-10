@@ -2,19 +2,19 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { acceptOffer, declineOffer, markNotificationsRead } from "@/server/actions/kol";
+import { acceptOffer, declineOffer, markNotificationsRead, undoOffer } from "@/server/actions/kol";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
 
 /** K2 offer buttons: รับงาน / ไม่ว่าง. */
-export function OfferActions({ bookingId, className }: { bookingId: string; className?: string }) {
+export function OfferActions({ bookingId, answered, className }: { bookingId: string; answered?: "yes" | "no"; className?: string }) {
   const t = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [done, setDone] = useState<"yes" | "no" | null>(null);
+  const [done, setDone] = useState<"yes" | "no" | null>(answered ?? null);
   const [err, setErr] = useState<string | null>(null);
   const run = (yes: boolean) => {
-    if (!yes && !window.confirm(t("แจ้ง PIC ว่าคืนนี้ไม่ว่าง? ร้านจะเลือกคนอื่นแทน", "Tell your PIC you can't make it? The venue will pick someone else."))) return;
+    if (!yes && !window.confirm(t("แจ้ง PIC ว่าคืนนี้ไม่ว่าง?", "Tell your PIC you can't make it?"))) return;
     setErr(null);
     start(async () => {
       const r = yes ? await acceptOffer(bookingId) : await declineOffer(bookingId);
@@ -27,13 +27,33 @@ export function OfferActions({ bookingId, className }: { bookingId: string; clas
   };
   if (done)
     return (
+      <>
+      {err && <div className="bg-brand-soft px-3.5 py-2 text-[12px] font-semibold text-brand">{err}</div>}
       <div className={cn("flex h-[54px] items-center justify-between px-3.5 text-[14px] font-bold", done === "yes" ? "bg-ok-soft text-ok-ink" : "bg-chip text-muted", className)}>
         {done === "yes" ? (
           <Link href={`/kol/bookings/${bookingId}`}>{t("✓ รับงานแล้ว · ดู brief →", "✓ Accepted · see brief →")}</Link>
         ) : (
           <span>{t("ไม่ว่าง · แจ้ง PIC แล้ว", "Not available · PIC told")}</span>
         )}
+        <button
+          type="button"
+          disabled={pending}
+          className="p-2 font-mono text-[10px] font-semibold disabled:opacity-50"
+          onClick={() =>
+            start(async () => {
+              const r = await undoOffer(bookingId, done);
+              if (r && typeof r === "object" && "error" in r) setErr(r.error);
+              else {
+                setDone(null);
+                router.refresh();
+              }
+            })
+          }
+        >
+          {pending ? "…" : "UNDO"}
+        </button>
       </div>
+      </>
     );
   return (
     <div className={className}>

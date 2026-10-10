@@ -73,7 +73,7 @@ export default async function BriefPage({ params }: { params: Promise<{ id: stri
   const brief = [
     { l: "DRESS CODE", v: r.dress || t("แต่งตัวไปเที่ยวกลางคืน · smart", "Smart night out") },
     { l: t("แท็กในโพสต์", "TAG IN YOUR POST"), v: tags },
-    ...(r.pax > 1 ? [{ l: t("จำนวนคน", "PEOPLE"), v: t(`${r.pax} คน รวมคุณ · ทุกคนต้องตรงกับรูปที่ส่ง`, `${r.pax} including you · everyone must match the photos`) }] : []),
+    ...(r.pax > 1 ? [{ l: t("จำนวนคน", "PEOPLE"), v: t(`${r.pax} คน รวมคุณ`, `${r.pax} including you`) }] : []),
     ...(r.notes ? [{ l: t("หมายเหตุจากร้าน", "NOTE FROM THE VENUE"), v: r.notes }] : []),
     {
       l: t("ค่าตอบแทนคืนนี้", "YOUR PAY THIS NIGHT"),
@@ -116,7 +116,7 @@ export default async function BriefPage({ params }: { params: Promise<{ id: stri
           <div className="flex flex-col gap-0.5 bg-white p-3">
             <span className="font-mono text-[10px] font-medium text-muted">{t("เช็คอินก่อน", "CHECK IN BY")}</span>
             <span className="display text-[36px] leading-none">{tm.checkIn}</span>
-            <span className="text-[11px] text-warn-ink">{t("สายเกิน 15 นาทีจะถูกบันทึก", "15+ minutes late is recorded")}</span>
+            <span className="text-[11px] text-warn-ink">{t("สายเกิน 15 นาที อาจถูกลดค่าตอบแทน", "More than 15 minutes late may reduce your pay")}</span>
           </div>
           <div className="flex flex-col gap-0.5 bg-white p-3">
             <span className="font-mono text-[10px] font-medium text-muted">{t("อยู่ถึง", "STAY UNTIL")}</span>

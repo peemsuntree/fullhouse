@@ -15,7 +15,7 @@ export function NoticePoints({ version }: { version: string }) {
       "ค่าตอบแทนจ่ายหลังจบแต่ละคืน (หลังล็อกคืน 04:00) · หัก ณ ที่จ่าย 3% และออกหนังสือ 50 ทวิ ทุกครั้งที่โอน",
       "You're paid after each night (once it locks at 04:00) · 3% withholding tax, with a 50 ทวิ certificate for every transfer",
     ),
-    t("เช็คอินตามเวลา · สายเกิน 15 นาทีจะถูกบันทึก · ไม่มาตามนัดไม่ได้รับค่าตอบแทน", "Check in on time · more than 15 minutes late is recorded · no-shows are not paid"),
+    t("เช็คอินตามเวลา · สายเกิน 15 นาที อาจถูกลดค่าตอบแทน · ไม่มาตามนัดไม่ได้รับค่าตอบแทน", "Check in on time · more than 15 minutes late may reduce your pay · no-shows are not paid"),
     t("ทุกคนที่มาด้วยนับเป็น 1 ช่องของร้าน · คนที่มาด้วยไม่ได้รับค่าตอบแทน เว้นแต่ PIC ตกลงไว้", "Everyone you bring takes one venue slot · guests aren't paid unless your PIC agreed"),
     t(
       "ร้านเห็นรูป ชื่อเล่น ประเภท และผู้ติดตาม · เห็น IG หลังยืนยันงาน · ร้านไม่เห็นข้อมูลรับเงินหรือเอกสารของคุณ",

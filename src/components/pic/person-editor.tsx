@@ -161,7 +161,7 @@ export function PersonEditor({ data, closeHref, types }: { data: PersonData; clo
 
       <div className="flex flex-col gap-3 p-4">
         {locked && (
-          <div className="bg-brand-soft px-3 py-2.5 text-[13px] text-brand">{t("ถูกระงับ (Blacklist) — แก้ไขได้เฉพาะผู้ก่อตั้ง", "Blacklisted — only founders can change this person")}</div>
+          <div className="bg-brand-soft px-3 py-2.5 text-[13px] text-brand">{t("ถูกระงับ (Blacklist)", "Blacklisted")}</div>
         )}
         <div className="grid grid-cols-4 gap-1">
           {data.photos.slice(0, 7).map((ph) => (
@@ -302,12 +302,12 @@ export function PersonEditor({ data, closeHref, types }: { data: PersonData; clo
           <input
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder={t("เหตุผล (ไม่บังคับ) — ลงประวัติ", "Reason (optional) — goes in the history")}
+            placeholder={t("เหตุผล (ไม่บังคับ)", "Reason (optional)")}
             className="h-10 border border-edge px-2.5 text-[13px] outline-none focus:border-ink"
           />
         )}
         {err && <span className="text-[12px] font-semibold text-brand">{err}</span>}
-        {ok && !dirty && <span className="text-[12px] font-semibold text-ok-ink">✓ {t("บันทึกแล้ว · ลงประวัติแล้ว", "Saved · logged")}</span>}
+        {ok && !dirty && <span className="text-[12px] font-semibold text-ok-ink">✓ {t("บันทึกแล้ว", "Saved")}</span>}
         <div className="grid grid-cols-[1fr_2fr] gap-2">
           <button type="button" onClick={() => setF(initial)} disabled={!dirty || pending} className="h-[46px] border-[1.5px] border-edge bg-white text-[14px] font-semibold disabled:opacity-50">
             {t("ยกเลิก", "Reset")}

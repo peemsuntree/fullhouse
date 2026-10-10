@@ -78,8 +78,8 @@ export const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export const SECTIONS: Record<"details" | "operations" | "terms", VenueField[]> = {
   details: [
     { key: "name", label: "Venue name", kind: "text", required: true },
-    { key: "legalName", label: "Legal name (EN)", kind: "text", hint: "Needed before invoicing" },
-    { key: "legalNameTh", label: "Legal name (TH)", kind: "text", hint: "ชื่อนิติบุคคล — needed before invoicing" },
+    { key: "legalName", label: "Legal name (EN)", kind: "text" },
+    { key: "legalNameTh", label: "Legal name (TH)", kind: "text", hint: "ชื่อนิติบุคคล" },
     { key: "taxId", label: "Tax ID", kind: "text", hint: "13 digits" },
     { key: "branch", label: "Branch", kind: "text", hint: "สำนักงานใหญ่ or 00001" },
     { key: "address", label: "Registered address", kind: "textarea", wide: true },

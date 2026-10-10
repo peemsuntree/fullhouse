@@ -176,7 +176,7 @@ export function CheckInBoard({ data, lang }: { data: CheckInData; lang: Lang }) 
           <Segments colors={segs.length ? segs : [SEG.empty]} height={8} gap={4} className="hidden lg:flex" />
           {night.locked && (
             <div className="bg-warn-soft px-3 py-2.5 text-[13px] text-warn-ink">
-              {t("คืนนี้ล็อกแล้ว — แก้ไขได้พร้อมเหตุผล (ลงประวัติ)", "This night is locked — changes need a reason (logged)")}
+              {t("คืนนี้ล็อกแล้ว", "This night is locked")}
             </div>
           )}
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -185,7 +185,7 @@ export function CheckInBoard({ data, lang }: { data: CheckInData; lang: Lang }) 
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder={t("ค้นหาชื่อเล่น หรือ IG — ลอง “kris”", "Search nickname or IG — try “kris”")}
+                placeholder={t("ค้นหาชื่อเล่น หรือ IG", "Search nickname or IG")}
                 className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-faint"
               />
               {q && (
@@ -323,6 +323,10 @@ function GuestRow({
   const late = g.lateBy ? <Badge tone="warnSoft">{t(`สาย +${g.lateBy} นาที`, `Late +${g.lateBy} min`)}</Badge> : null;
   const markLabel = (m: string | null, at: string | null) =>
     m === "attended" ? t(`มาแล้ว${at ? " " + at : ""}`, `arrived${at ? " " + at : ""}`) : m === "no_show" ? t("ไม่มา", "no-show") : m === "no_entry" ? t("ไม่ให้เข้า", "no entry") : "—";
+  const disputeShort = t(
+    `คุณ: ${markLabel(g.picMark, g.picMarkAt)} · ร้าน: ${markLabel(g.venueMark, g.venueMarkAt)}`,
+    `You: ${markLabel(g.picMark, g.picMarkAt)} · Venue: ${markLabel(g.venueMark, g.venueMarkAt)}`,
+  );
   const disputeText = t(
     `คุณบันทึก “${markLabel(g.picMark, g.picMarkAt)}” แต่ร้านบันทึก “${markLabel(g.venueMark, g.venueMarkAt)}” — ไม่นำไปคิดเงินจนกว่าผู้ก่อตั้งตัดสิน`,
     `You recorded “${markLabel(g.picMark, g.picMarkAt)}”, the venue recorded “${markLabel(g.venueMark, g.venueMarkAt)}” — out of billing until a founder decides`,
@@ -390,7 +394,7 @@ function GuestRow({
             {late}
           </div>
           {isOut && <span className="text-[12px] text-muted">{t(`หน้าร้านเช็คเอาท์ ${g.exit}`, `Checked out by the door ${g.exit}`)}</span>}
-          {isDisputed && <span className="text-[12px] leading-snug text-warn-ink">{disputeText}</span>}
+          {isDisputed && <span className="text-[12px] leading-snug text-warn-ink">{disputeShort}</span>}
           {err && <span className="text-[12px] font-semibold text-brand">{err}</span>}
         </div>
         <div>

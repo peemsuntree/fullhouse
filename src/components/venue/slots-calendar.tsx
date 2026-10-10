@@ -495,9 +495,7 @@ function DayPanel({ day, today, maxNight, month, phone }: { day: CalDay; today: 
           {day.hasRow && day.openSlots !== null ? `${day.attended}/${day.openSlots} ${t("มา", "attended")} · ` : ""}
           {t("คืนนี้ผ่านไปแล้วและล็อกแล้ว Full House แก้ไขให้ได้ถ้าจำเป็น", "This night is over and locked. Full House can correct it if needed.")}
         </span>
-      ) : (
-        <span className="text-[13px] leading-normal text-muted">{t("ตั้งล่วงหน้าได้สูงสุด 2 เดือน", "Slots can be set up to two months ahead.")}</span>
-      )}
+      ) : null}
     </div>
   );
 }

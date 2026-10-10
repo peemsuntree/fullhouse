@@ -38,7 +38,7 @@ export default async function RatePage({ searchParams }: { searchParams: Promise
     return (
       <Page>
         <div className="display text-[44px] leading-none lg:text-[56px]">{t("ให้คะแนนคืนนี้", "RATE THE NIGHT")}</div>
-        <Empty title={t("ยังไม่มีคืนให้คะแนน", "Nothing to rate yet")}>{t("แขกที่มาแล้วจะขึ้นที่นี่หลังจบคืน", "Guests who attended show up here after the night.")}</Empty>
+        <Empty title={t("ยังไม่มีคืนให้คะแนน", "Nothing to rate yet")} />
       </Page>
     );
   }

@@ -63,7 +63,7 @@ export default async function CertificatesPage() {
       </div>
       {rows.length === 0 && (
         <div className="border-[1.5px] border-dashed border-edge p-4 text-[13px] text-muted">
-          {t("ยังไม่มีหนังสือรับรอง · ออกให้ทุกครั้งที่ Full House โอนเงิน", "No certificates yet · one is issued every time Full House pays you")}
+          {t("ยังไม่มีหนังสือรับรอง", "No certificates yet")}
         </div>
       )}
       {months.map((fm) => {

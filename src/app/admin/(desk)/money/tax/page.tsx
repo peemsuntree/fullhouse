@@ -105,7 +105,7 @@ export default async function TaxPage({ searchParams }: { searchParams: Promise<
       </div>
       <div className="text-[12px] text-muted">
         Line numbers follow this month&apos;s filing order for the form. Certificate numbers are fixed at issue and never renumbered. Income line {incomeLine}{" "}
-        (configurable in <Link href="/admin/settings" className="underline">Settings</Link>). Viewing this list is logged.
+        (configurable in <Link href="/admin/settings" className="underline">Settings</Link>).
       </div>
     </Page>
   );

@@ -20,7 +20,7 @@ export default async function DoorPage({ searchParams }: { searchParams: Promise
   if (!d) {
     return (
       <div className="px-4 pt-6 lg:px-8">
-        <Empty title={t("ไม่พบร้าน", "NO VENUE")}>{t("บัญชีนี้ยังไม่ได้ผูกกับร้าน · ติดต่อเจ้าของร้าน", "This account isn't linked to a venue yet. Ask your venue owner.")}</Empty>
+        <Empty title={t("ไม่พบร้าน", "NO VENUE")}>{t("ติดต่อเจ้าของร้าน", "Ask your venue owner.")}</Empty>
       </div>
     );
   }

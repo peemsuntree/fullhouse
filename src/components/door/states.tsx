@@ -68,11 +68,6 @@ export function BeforeOpening({
               <br />
               {t("แขกคืนนี้", "TONIGHT")}
             </div>
-            <div className="text-[14px] leading-snug text-muted">
-              {hasNight
-                ? t("ยังไม่มีแขกที่ยืนยันแล้ว · ชื่อจะขึ้นที่นี่เมื่อ PIC ยืนยัน", "No confirmed guests yet. Names show here once your PIC confirms them.")
-                : t("คืนนี้ไม่ได้เปิดรับแขก Full House", "No Full House guests are booked for tonight.")}
-            </div>
           </>
         )}
       </div>
@@ -100,7 +95,7 @@ export function BeforeOpening({
           </div>
           <div className="text-[14px] leading-snug text-muted">
             {next.confirmed
-              ? t(`ยืนยันแล้ว ${next.confirmed} คน · อาจมีเพิ่มอีกระหว่างยืนยัน`, `${next.confirmed} confirmed so far — more picks are still being confirmed.`)
+              ? t(`ยืนยันแล้ว ${next.confirmed} คน`, `${next.confirmed} confirmed so far`)
               : t("กำลังยืนยัน picks · คุณจะเห็นชื่อเมื่อยืนยันแล้ว", "Picks still being confirmed. You'll see names once they're confirmed.")}
           </div>
         </div>
@@ -156,7 +151,7 @@ export function NightClosed({
         <div className="display text-[64px] leading-none">{t("ปิดคืนนี้แล้ว", "NIGHT CLOSED.")}</div>
         <div className="text-[14px] leading-snug text-white/80">
           {night.locked
-            ? t("ล็อกแล้ว · เปลี่ยนได้โดย Full House เท่านั้น", "Locked. Only Full House can change it now.")
+            ? t("ล็อกแล้ว", "Locked.")
             : t(`ล็อกเวลา ${lockLabel} · หลังจากนั้นเปลี่ยนได้โดย Full House เท่านั้น`, `Locks at ${lockLabel}. After that only Full House can change it.`)}
         </div>
       </div>
@@ -185,7 +180,7 @@ export function NightClosed({
       )}
       {waiting.length > 0 && !night.locked && (
         <div className="bg-chip px-3 py-2.5 text-[13px] leading-snug">
-          {t(`${waiting.length} คนยังไม่ได้บันทึก · บันทึกในรายชื่อเต็ม`, `${waiting.length} not marked yet — mark them in the full list.`)}
+          {t(`${waiting.length} คนยังไม่ได้บันทึก`, `${waiting.length} not marked yet`)}
         </div>
       )}
 

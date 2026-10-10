@@ -30,7 +30,7 @@ export function HeldActions({ appId, nickname }: { appId: string; nickname: stri
         variant="outline"
         size="sm"
         className="h-[38px] border font-normal"
-        confirm={`Approve ${nickname} anyway? Only if it's clearly a different person.`}
+        confirm={`Approve ${nickname} anyway?`}
       >
         Approve
       </ActionButton>
@@ -90,7 +90,7 @@ export function BlacklistSomeone() {
               className="h-12 w-full border-[1.5px] border-edge px-3.5 text-[15px] outline-none focus:border-ink"
             />
             <div className="flex flex-col">
-              {q.trim() && shown.length === 0 && <span className="py-2 text-[13px] text-muted">No one found (already blacklisted people are hidden).</span>}
+              {q.trim() && shown.length === 0 && <span className="py-2 text-[13px] text-muted">No one found.</span>}
               {shown.map((h) => (
                 <button key={h.id} type="button" onClick={() => setPick(h)} className="flex items-center gap-3 border-b border-hair py-2 text-left hover:bg-paper">
                   <Photo src={h.photo} className="h-10 w-10 shrink-0" />
@@ -114,10 +114,10 @@ export function BlacklistSomeone() {
               </div>
             </div>
             <p className="text-[14px] leading-snug text-body2">
-              Blocked at every venue. Cancels their future bookings and tells the affected venues and PICs they&apos;re unavailable. Venues never see the reason.
+              Blocked at every venue. Future bookings are cancelled.
             </p>
-            <Field label="REASON (REQUIRED · LOGGED)">
-              <Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="What happened — founders only" />
+            <Field label="REASON (REQUIRED)">
+              <Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="What happened" />
             </Field>
             {err && <span className="text-[13px] font-semibold text-brand">{err}</span>}
             <div className="grid grid-cols-[1fr_2fr] gap-2">

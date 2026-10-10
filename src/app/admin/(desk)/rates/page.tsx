@@ -113,7 +113,7 @@ export default async function RateCardPage({ searchParams }: { searchParams: Pro
           <h1 className="display text-[44px] leading-none lg:text-[56px]">RATE CARD</h1>
           <p className="mt-1 max-w-[760px] text-[14px] text-muted">
             Each cell: the rate set for that KOL at that venue (venue price / net pay). Grey = no rate, tier default. PICs set the real price on every
-            shortlist — this only suggests. Setting a rate adds a new row; old rates stay in history.
+            shortlist — this only suggests.
           </p>
         </div>
         <form method="get" className="flex flex-wrap items-end gap-2">
@@ -259,7 +259,7 @@ export default async function RateCardPage({ searchParams }: { searchParams: Pro
                 </div>
               </>
             ) : (
-              <span className="text-[13px] text-muted">Pick a cell to see its history and set a rate.</span>
+              <span className="text-[13px] text-muted">Select a cell to set a rate.</span>
             )}
             <span className="text-[12px] leading-normal text-muted">
               Sends under {low}% margin are flagged to founders. Tier defaults (below) are what the builder suggests when a KOL has no rate at a venue.

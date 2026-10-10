@@ -42,7 +42,7 @@ export function AddExpense({ categories, today }: { categories: readonly string[
               <Input name="amount" inputMode="decimal" required className="font-mono" />
             </Field>
           </div>
-          <Field label="WHT WITHHELD (฿)" hint="If Full House withheld tax from this payment (3% services)">
+          <Field label="WHT WITHHELD (฿)">
             <Input name="whtWithheld" inputMode="decimal" defaultValue="0" className="font-mono" />
           </Field>
           <div className="flex gap-5 text-[14px]">
@@ -90,7 +90,7 @@ export function ExpenseReceipt({ id, href }: { id: string; href: string | null }
         type="button"
         disabled={pending}
         className="font-mono text-[11px] text-faint hover:text-brand"
-        title="Remove (kept in the change log)"
+        title="Remove"
         onClick={() => {
           const reason = window.prompt("Remove this expense? Reason (logged):");
           if (reason) start(async () => {

@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Field, Input, Notice, Photo, Select, Textarea } from "@/components/ui";
+import { Button, Field, Input, Photo, Select, Textarea } from "@/components/ui";
 import { ActionButton, Sheet, Toggle } from "@/components/ui/client";
 import { cn } from "@/lib/cn";
 import { approveBankDetailsAction, revealPayeeAction, updatePersonAction, type PersonEdit, type RevealedPayee } from "@/server/actions/founder-people";
@@ -82,7 +82,7 @@ export function EditPersonButton({ id, initial, pics, types }: { id: string; ini
             </div>
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="STATUS" hint={blacklisted ? "Blacklisted — lift the blacklist first" : undefined}>
+            <Field label="STATUS" hint={blacklisted ? "Lift the blacklist first" : undefined}>
               <Select value={v.status} disabled={blacklisted} onChange={(e) => set("status", e.target.value as PersonEdit["status"])}>
                 {blacklisted && <option value="blacklisted">Blacklisted</option>}
                 {EDITABLE_STATUSES.map((s) => (
@@ -171,14 +171,14 @@ export function EditPersonButton({ id, initial, pics, types }: { id: string; ini
               </span>
               <div className="flex h-12 items-center gap-2.5">
                 <Toggle on={v.verified20} onChange={(x) => set("verified20", x)} />
-                <span className="text-[13px]">{v.verified20 ? "Verified (ID checked)" : "Not verified"}</span>
+                <span className="text-[13px]">{v.verified20 ? "Verified" : "Not verified"}</span>
               </div>
             </div>
           </div>
           <Field label="REMARKS">
             <Textarea value={v.remarks ?? ""} onChange={(e) => set("remarks", e.target.value || null)} />
           </Field>
-          <Field label="REASON (OPTIONAL · SHOWN IN HISTORY)">
+          <Field label="REASON (OPTIONAL)">
             <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Followers re-checked" />
           </Field>
           {err && <span className="text-[13px] font-semibold text-brand">{err}</span>}
@@ -254,7 +254,6 @@ export function PayeeReveal({ personId, hasPayee }: { personId: string; hasPayee
   ];
   return (
     <div className="flex flex-col gap-2">
-      <Notice tone="warn">This view was logged in the access log under your name. Close it when you&apos;re done.</Notice>
       <div className="border border-line">
         {rows.map(([l, v]) => (
           <div key={l} className="flex justify-between gap-3 border-b border-hair px-3 py-2 text-[13px] last:border-b-0">
@@ -292,7 +291,7 @@ function DocLink({ label, url }: { label: string; url: string | null }) {
 
 export function ApproveBankButton({ personId }: { personId: string }) {
   return (
-    <ActionButton action={() => approveBankDetailsAction(personId)} variant="ok" size="sm" confirm="Approve the new bank details? Payouts can go to this account from now on.">
+    <ActionButton action={() => approveBankDetailsAction(personId)} variant="ok" size="sm" confirm="Approve the new bank details?">
       Approve bank details
     </ActionButton>
   );

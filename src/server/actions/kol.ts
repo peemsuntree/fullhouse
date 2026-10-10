@@ -36,7 +36,7 @@ import { decrypt, encrypt, last4, sha256 } from "@/server/crypto";
 import { fileUrl, saveUpload, type FileKind } from "@/server/files";
 import { attempt, RuleError } from "@/server/domain/errors";
 import { applyToNight, submitJoinApplication, withdrawNightApplication } from "@/server/domain/applications";
-import { declineBooking, kolAccept } from "@/server/domain/bookings";
+import { declineBooking, kolAccept, undoConfirm, undoDecline } from "@/server/domain/bookings";
 import { founderIds, notifyUsers } from "@/server/domain/notify";
 import { getT } from "@/lib/i18n/server";
 
@@ -128,6 +128,7 @@ export type ApplyInput = {
   tiktok: string;
   type: string;
   subtype: string;
+  gender: string;
   age: string;
   phone: string;
   area: string;
@@ -177,6 +178,7 @@ export async function submitApplication(input: ApplyInput): Promise<Result> {
       tiktok: textOrNull(input.tiktok, 80),
       type: textOrNull(input.type, 40),
       subtype: textOrNull(input.subtype, 40),
+      gender: textOrNull(input.gender, 20),
       age,
       phone: textOrNull(input.phone, 30),
       area: textOrNull(input.area, 120),
@@ -468,6 +470,13 @@ export async function acceptOffer(bookingId: string) {
 export async function declineOffer(bookingId: string) {
   const u = await kol(true);
   const r = await attempt(() => declineBooking(u, bookingId, "KOL not available"));
+  refresh();
+  return r;
+}
+
+export async function undoOffer(bookingId: string, answered: "yes" | "no") {
+  const u = await kol(true);
+  const r = await attempt(() => (answered === "yes" ? undoConfirm(u, bookingId) : undoDecline(u, bookingId)));
   refresh();
   return r;
 }

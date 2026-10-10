@@ -34,10 +34,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
               {t("หมดอายุแล้ว.", "HAS EXPIRED.")}
             </div>
             <div className="text-[15px] leading-snug">
-              {t(
-                "ลิงก์เชิญใช้ได้ 7 วันและใช้ได้ครั้งเดียว · ขอให้คนที่เชิญคุณส่งลิงก์ใหม่",
-                "Invite links work once and last 7 days. Ask whoever invited you to send a new one.",
-              )}
+              {t("ขอลิงก์เชิญใหม่", "Ask for a new invite link.")}
             </div>
             <Link href="/sign-in" className="display flex h-14 items-center justify-center bg-ink text-[20px]">
               {t("ไปหน้าเข้าสู่ระบบ", "GO TO SIGN IN")}
@@ -136,11 +133,9 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
             </>
           )}
 
-          <div className="mt-auto text-center text-[13px]">
-            {isVenue || inv.role === "kol"
-              ? t("จากนั้นเชื่อม LINE เพื่อรับแจ้งเตือน shortlist", "Then link LINE to get shortlist alerts")
-              : t("ทุกการเข้าสู่ระบบถูกบันทึก", "Every sign-in is logged")}
-          </div>
+          {(isVenue || inv.role === "kol") && (
+            <div className="mt-auto text-center text-[13px]">{t("จากนั้นเชื่อม LINE เพื่อรับแจ้งเตือน shortlist", "Then link LINE to get shortlist alerts")}</div>
+          )}
         </div>
       </div>
     </LangProvider>

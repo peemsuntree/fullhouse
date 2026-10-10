@@ -78,7 +78,7 @@ export function TonightTable({ d }: { d: D }) {
       </div>
       {d.tonight.length === 0 ? (
         <div className="p-4">
-          <Empty title="No venue nights tonight">No venue has open slots or bookings for {fmtNight(d.night, "en")}.</Empty>
+          <Empty title="No venue nights tonight" />
         </div>
       ) : (
         <div className="overflow-x-auto">
@@ -180,7 +180,7 @@ export function NeedsList({ needs }: { needs: Need[] }) {
         {needs.length > 0 && <span className="font-mono text-[11px] font-semibold text-brand">{needs.length}</span>}
       </div>
       {needs.length === 0 ? (
-        <div className="px-4 py-4 text-[13px] text-muted">All clear — nothing waiting on a founder.</div>
+        <div className="px-4 py-4 text-[13px] text-muted">All clear.</div>
       ) : (
         <div className="max-h-[520px] overflow-y-auto">
           {needs.map((n, i) => (
@@ -219,7 +219,7 @@ export function VatCard({ d }: { d: D }) {
       <span className="text-[12px] text-muted">
         Gross receipts {year} · {Math.round(pct)}%
         {gross >= threshold
-          ? " · over the threshold — register for VAT within 30 days."
+          ? " · over the threshold."
           : crossLabel
             ? ` · at this pace you cross ${baht(threshold)} around ${crossLabel}.`
             : " · no receipts recorded yet this year."}{" "}

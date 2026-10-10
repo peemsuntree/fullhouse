@@ -54,7 +54,7 @@ export function PhotosStrip({ photos }: { photos: Uploaded[] }) {
       </div>
       <Sheet open={open} onClose={() => setOpen(false)} title={t("รูปของคุณ", "YOUR PHOTOS")}>
         <div className="flex flex-col gap-3">
-          <span className="text-[13px] text-muted">{t("3 รูปขึ้นไป · รูปแรกคือรูปหลัก · ร้านเห็นแบบมีลายน้ำ", "3 or more · the first is your main photo · venues see them watermarked")}</span>
+          <span className="text-[13px] text-muted">{t("3 รูปขึ้นไป · รูปแรกคือรูปหลัก", "3 or more · first is your main photo")}</span>
           <PhotoGrid value={list} onChange={setList} cols={3} />
           {err && <span className="text-[12px] font-semibold text-brand">{err}</span>}
           <button
@@ -137,7 +137,6 @@ export function ProfileEdit({ initial }: { initial: ProfileInput }) {
           >
             {pending ? "…" : t("บันทึก", "Save")}
           </button>
-          <span className="text-[12px] text-muted">{t("เปลี่ยน IG handle ได้ผ่าน PIC ของคุณเท่านั้น", "To change your IG handle, ask your PIC")}</span>
         </div>
       </Sheet>
     </>
@@ -210,11 +209,10 @@ export function PayeePanel({ masked, hasPayee, needsReview }: { masked: MaskedRo
           </button>
         </div>
       </div>
-      {full && <span className="font-mono text-[10px] font-medium text-faint">{t("การเปิดดูครั้งนี้ถูกบันทึกแล้ว", "This view was logged")}</span>}
       {err && <span className="text-[12px] font-semibold text-brand">{err}</span>}
       <div className={cn("px-3 py-2.5 text-[12px] leading-normal", needsReview ? "bg-brand-soft text-brand" : "bg-warn-soft text-warn-ink")}>
         {needsReview
-          ? t("ส่งข้อมูลบัญชีใหม่ให้ผู้ก่อตั้งตรวจแล้ว · ระหว่างนี้การโอนจะรอจนกว่าจะตรวจเสร็จ", "New bank details sent for founder review · payments wait until they're checked")
+          ? t("ส่งข้อมูลบัญชีใหม่ให้ผู้ก่อตั้งตรวจแล้ว", "New bank details sent for founder review")
           : t(
               "แก้ไขบัญชีธนาคารต้องแนบสำเนาสมุดบัญชีใหม่ · ส่งให้ผู้ก่อตั้งตรวจก่อน ระหว่างนี้การโอนจะใช้บัญชีเดิม",
               "Changing your bank account needs a new bank book copy · a founder checks it first; until then we pay the old account",
@@ -372,7 +370,7 @@ export function DeletionRequest() {
       type="button"
       disabled={pending || done}
       onClick={() => {
-        if (!window.confirm(t("ขอให้ลบข้อมูลส่วนตัว? Full House จะติดต่อกลับ · ข้อมูลการจ่ายเงินและภาษีต้องเก็บไว้ตามกฎหมาย", "Ask us to delete your personal data? Full House will contact you · payment and tax records are kept as the law requires"))) return;
+        if (!window.confirm(t("ขอลบข้อมูลส่วนตัว?", "Request deletion of your personal data?"))) return;
         start(async () => {
           await requestDeletion();
           setDone(true);
@@ -380,7 +378,7 @@ export function DeletionRequest() {
       }}
       className="h-12 border-[1.5px] border-edge bg-white text-[14px] font-semibold text-ink disabled:opacity-60"
     >
-      {done ? t("ส่งคำขอแล้ว · Full House จะติดต่อกลับ", "Request sent · Full House will contact you") : pending ? "…" : t("ขอลบข้อมูลส่วนตัว", "Request deletion of my data")}
+      {done ? t("ส่งคำขอแล้ว", "Request sent") : pending ? "…" : t("ขอลบข้อมูลส่วนตัว", "Request deletion of my data")}
     </button>
   );
 }

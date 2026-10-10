@@ -84,7 +84,7 @@ export default async function DisputePage({ params, searchParams }: { params: Pr
   const ratePct = Math.round(num(s?.rate ?? "0.03") * 100);
   const copy = {
     attended:
-      (num(b.venuePrice) > 0 ? `${b.venueName} is billed ${baht(b.venuePrice)}` : `${b.venueName} isn't billed (no venue price on this booking)`) +
+      (num(b.venuePrice) > 0 ? `${b.venueName} is billed ${baht(b.venuePrice)}` : `${b.venueName} isn't billed`) +
       (pay && num(pay.gross) > 0
         ? ` · ${b.nickname} is paid ${baht(pay.net, { decimals: num(pay.net) % 1 !== 0 })} net (after ${ratePct}% WHT) in the morning pay run`
         : ` · no pay on this booking`) +

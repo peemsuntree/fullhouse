@@ -264,7 +264,7 @@ export default async function BookingsBoard({ searchParams }: { searchParams: Pr
                 </div>
               </>
             ) : (
-              <div className="px-4 py-6 text-[13px] text-muted">Pick a cell to see that night&apos;s bookings.</div>
+              <div className="px-4 py-6 text-[13px] text-muted">Select a cell.</div>
             )}
           </div>
         </div>
@@ -319,9 +319,6 @@ export default async function BookingsBoard({ searchParams }: { searchParams: Pr
           </div>
         </div>
       )}
-      <p className="text-[12px] text-muted">
-        Slots count everyone booked (requested, confirmed, attended, disputed). Only attended bookings reach invoices, payouts and the P&amp;L.
-      </p>
     </Page>
   );
 }

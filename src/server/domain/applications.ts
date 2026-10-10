@@ -18,6 +18,7 @@ export type JoinInput = {
   nickname: string;
   type?: string | null;
   subtype?: string | null;
+  gender?: string | null;
   followers?: number | null;
   age?: number | null;
   area?: string | null;
@@ -57,6 +58,7 @@ export async function submitJoinApplication(u: AuthUser, input: JoinInput) {
       nickname: input.nickname.trim(),
       type: input.type ?? null,
       subtype: input.subtype ?? null,
+      gender: input.gender ?? null,
       followers: input.followers ?? null,
       age: input.age ?? null,
       area: input.area ?? null,
@@ -123,6 +125,7 @@ export async function decideJoinApplication(
             lists: decision === "waitlist" ? ["reserve"] : ["kol"],
             type: opts.type ?? a.type,
             subtype: opts.subtype ?? a.subtype,
+            gender: a.gender,
             followers: a.followers,
             followersCheckedAt: a.followers ? bkkToday() : null,
             tiktok: a.tiktok,

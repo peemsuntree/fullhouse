@@ -23,7 +23,6 @@ export default async function ExportsPage({ searchParams }: { searchParams: Prom
           {u.role === "accountant" ? "ACCOUNTANT · READ-ONLY" : "FOR THE ACCOUNTANT"}
         </div>
         <div className="display text-[56px] leading-none">EXPORTS</div>
-        <div className="text-[14px] text-muted">CSV (UTF-8, opens in Excel / Google Sheets) of every list. Each download is logged. ID, tax and bank details of people are never included.</div>
       </div>
       <form className="flex flex-wrap items-end gap-2" action="/admin/money/exports">
         <label className="flex flex-col gap-1">
@@ -56,7 +55,7 @@ export default async function ExportsPage({ searchParams }: { searchParams: Prom
         <a href={`/admin/money/pnl/export?view=cash&year=${year}`} className="flex items-center justify-between gap-3 bg-white p-4 hover:bg-paper">
           <span className="flex flex-col">
             <span className="display text-[22px]">Cash {year}</span>
-            <span className="text-[12px] text-muted">Receipts after WHT − payments − WHT − expenses</span>
+            <span className="text-[12px] text-muted">Monthly, cash in and out</span>
           </span>
           <span className="font-mono text-[12px] font-semibold text-brand">CSV ↓</span>
         </a>

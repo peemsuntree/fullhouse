@@ -81,7 +81,6 @@ export function PersonActions({
               )}
             </div>
           ))}
-          <div className="col-span-2 bg-white px-3 py-1.5 font-mono text-[10px] text-muted">View logged · links expire in 5 min</div>
         </div>
       )}
 
@@ -106,7 +105,7 @@ export function PersonActions({
           <div className={cn("display text-[22px]", !blacklisted && "text-brand")}>{blacklisted ? `Lift blacklist on ${nickname}?` : `Blacklist ${nickname}?`}</div>
           <p className="text-[13px] leading-snug text-body2">
             {blacklisted
-              ? `${nickname} goes back to Inactive. Set them active again from the roster when they can be booked.`
+              ? `${nickname} goes back to Inactive.`
               : `Cancels ${futureCount} future booking${futureCount === 1 ? "" : "s"} and tells their venues ${nickname} is unavailable. Venues never see the reason.`}
           </p>
           <label className="flex flex-col gap-1.5">

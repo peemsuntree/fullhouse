@@ -125,7 +125,6 @@ export function AddPersonButton({ pics, types }: { pics: { id: string; name: str
           <Button display size="lg" type="submit" disabled={pending}>
             {pending ? "ADDING…" : "ADD TO ROSTER"}
           </Button>
-          <span className="text-[12px] text-muted">Starts as New. Handles can&apos;t repeat; a blacklist match is refused.</span>
         </form>
       </Sheet>
     </>

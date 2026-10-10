@@ -184,7 +184,7 @@ export default async function ProfilePage() {
           <div className="flex items-center justify-between gap-2.5 px-3.5 py-3">
             <div className="flex flex-col gap-0.5">
               <span className="text-[14px] font-semibold">{t("ยืนยันอายุ 20+", "Age 20+ confirmed")}</span>
-              <span className="font-mono text-[11px] font-medium text-muted">{p.verified20 ? t("ยืนยันแล้ว · Full House ตรวจกับบัตร", "Confirmed · checked against your ID") : t("ยังไม่ยืนยัน", "Not confirmed")}</span>
+              <span className="font-mono text-[11px] font-medium text-muted">{p.verified20 ? t("ตรวจแล้วโดย Full House", "Checked by Full House") : t("ยังไม่ยืนยัน", "Not confirmed")}</span>
             </div>
             <span className={p.verified20 ? "text-[13px] font-bold text-ok-ink" : "text-[13px] font-bold text-brand"}>{p.verified20 ? "✓" : "—"}</span>
           </div>

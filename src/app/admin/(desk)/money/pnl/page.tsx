@@ -124,8 +124,7 @@ export default async function PnlPage({ searchParams }: { searchParams: Promise<
             {vat ? "VAT on claimable tax invoices is left out of expenses." : "Expenses count in full while not VAT-registered."}
           </div>
           <div className="bg-warn-soft px-4 py-3.5 text-[13px] leading-normal text-warn-ink">
-            <b>Cash gap:</b> KOLs are paid the morning after; venues pay on their terms. Open KOL payouts {baht(gap.payouts)} vs venue money still expected{" "}
-            {baht(gap.receivable)} (open invoices, after WHT).
+            <b>Cash gap:</b> KOLs paid next morning; venues pay on their terms. Open KOL payouts {baht(gap.payouts)} vs venue money expected {baht(gap.receivable)}.
           </div>
         </div>
       </div>

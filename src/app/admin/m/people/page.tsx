@@ -75,7 +75,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       </form>
       <Label>{q ? `${rows.length} result${rows.length === 1 ? "" : "s"} for “${q}”` : "Booked tonight"}</Label>
       {rows.length === 0 ? (
-        <Empty title={q ? "Nobody found" : "Nobody booked tonight"}>{q ? "Try part of the nickname or IG handle." : "Search the roster above."}</Empty>
+        <Empty title={q ? "Nobody found" : "Nobody booked tonight"} />
       ) : (
         <div className="border border-line bg-white">
           {rows.map((p) => (

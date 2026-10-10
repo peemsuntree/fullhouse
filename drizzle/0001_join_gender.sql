@@ -1,0 +1,1 @@
+ALTER TABLE "join_applications" ADD COLUMN "gender" text;

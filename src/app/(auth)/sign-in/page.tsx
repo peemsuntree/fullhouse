@@ -91,8 +91,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
             ))}
           </div>
           <div className="hidden lg:mt-auto lg:block">
-            <div className="display text-[64px] leading-[1.1]">SIGN IN</div>
-            <div className="mb-1.5 text-[15px]">{t("เข้าสู่ระบบ · เราจะเปิดแอปร้าน รายชื่อหน้าประตู หรือแอป KOL ให้คุณ", "We'll open your venue, door list or KOL app.")}</div>
+            <div className="display mb-1.5 text-[64px] leading-[1.1]">SIGN IN</div>
           </div>
           <div className="mt-auto flex flex-col gap-3 lg:mt-0">{buttons}</div>
         </div>

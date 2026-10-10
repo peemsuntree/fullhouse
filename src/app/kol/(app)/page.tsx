@@ -30,6 +30,9 @@ export default async function KolHome({ searchParams }: { searchParams: Promise<
         id: bookings.id,
         night: bookings.night,
         status: bookings.status,
+        statusReason: bookings.statusReason,
+        kolAcceptedAt: bookings.kolAcceptedAt,
+        updatedAt: bookings.updatedAt,
         netPay: bookings.netPay,
         pax: bookings.pax,
         venue: venues.name,
@@ -43,7 +46,7 @@ export default async function KolHome({ searchParams }: { searchParams: Promise<
       .from(bookings)
       .innerJoin(venues, eq(venues.id, bookings.venueId))
       .innerJoin(venueNights, eq(venueNights.id, bookings.venueNightId))
-      .where(and(eq(bookings.personId, pid), inArray(bookings.status, ["requested", "confirmed"]), gte(bookings.night, tonight)))
+      .where(and(eq(bookings.personId, pid), inArray(bookings.status, ["requested", "confirmed", "declined"]), gte(bookings.night, tonight)))
       .orderBy(asc(bookings.night));
     const [missing] = await tx
       .select({ n: sql<number>`count(*)::int` })
@@ -79,8 +82,18 @@ export default async function KolHome({ searchParams }: { searchParams: Promise<
       </div>
     );
 
-  const offers = d.rows.filter((r) => r.status === "requested");
-  const upcoming = d.rows.filter((r) => r.status === "confirmed");
+  // answered in the last 15 minutes → stays on the card with UNDO
+  // eslint-disable-next-line react-hooks/purity -- request-time render
+  const now = Date.now();
+  const recent = (at: Date | null) => !!at && now - new Date(at).getTime() < 15 * 60_000;
+  const answered = (r: (typeof d.rows)[number]): "yes" | "no" | undefined =>
+    r.status === "confirmed" && recent(r.kolAcceptedAt)
+      ? "yes"
+      : r.status === "declined" && r.statusReason === "KOL not available" && recent(r.updatedAt)
+        ? "no"
+        : undefined;
+  const offers = d.rows.filter((r) => r.status === "requested" || answered(r));
+  const upcoming = d.rows.filter((r) => r.status === "confirmed" && !answered(r));
   const unread = d.notes.filter((n) => !n.readAt).length;
   const onboardingDone = d.p.onboarding === "complete";
 
@@ -94,14 +107,13 @@ export default async function KolHome({ searchParams }: { searchParams: Promise<
 
       {welcome && onboardingDone && (
         <div className="bg-ok-soft px-3.5 py-3 text-[13px] text-ok-ink">
-          <b>{t("✓ Onboarding เสร็จแล้ว", "✓ Onboarding done")}</b> · {t("สมัครคืนที่เปิดรับได้เลย · รับเงินหลังจบแต่ละคืน", "Apply to open nights now · you're paid after each night")}
+          <b>{t("✓ Onboarding เสร็จแล้ว", "✓ Onboarding done")}</b>
         </div>
       )}
       {!onboardingDone && (
         <Link href="/kol/onboarding" className="flex items-center justify-between gap-3 bg-brand px-3.5 py-3 text-white">
           <div className="flex flex-col">
             <span className="text-[14px] font-bold">{t("ทำ onboarding ให้เสร็จ", "Finish onboarding")}</span>
-            <span className="text-[12px]">{t("ข้อมูลรับเงิน เอกสาร และความยินยอม — ต้องครบก่อนสมัครคืนและรับเงิน", "Payment details, documents and consent — needed before you apply or get paid")}</span>
           </div>
           <span className="shrink-0 font-mono text-[12px] font-semibold">→</span>
         </Link>
@@ -110,7 +122,6 @@ export default async function KolHome({ searchParams }: { searchParams: Promise<
         <div className="flex items-center justify-between gap-3 bg-warn-soft px-3.5 py-3 text-warn-ink">
           <div className="flex flex-col">
             <span className="text-[14px] font-bold">{t("KOL Notice ฉบับใหม่", "New KOL Notice")} · v{d.notice.version}</span>
-            <span className="text-[12px]">{t("อ่านและยอมรับอีกครั้งก่อนรับงานถัดไป", "Read and accept again before your next job")}</span>
           </div>
           <NoticeAccept version={d.notice.version} label={t("อ่าน →", "Read →")} className="shrink-0 bg-warn-ink px-3 py-2 text-[13px] font-bold text-white" />
         </div>
@@ -121,7 +132,7 @@ export default async function KolHome({ searchParams }: { searchParams: Promise<
       </SectionTitle>
       {offers.length === 0 && (
         <div className="border-[1.5px] border-dashed border-edge p-4 text-[13px] text-muted">
-          {t("ยังไม่มีงานเสนอ · ดูคืนที่เปิดรับแล้วสมัครได้เลย", "No offers yet · look at open nights and apply")}{" "}
+          {t("ยังไม่มีงานเสนอ", "No offers yet")}{" "}
           <Link href="/kol/nights" className="font-semibold text-brand">
             {t("คืนที่เปิด →", "Open nights →")}
           </Link>
@@ -143,7 +154,7 @@ export default async function KolHome({ searchParams }: { searchParams: Promise<
                 <div className="text-[10px] text-muted">{t("ก่อนหัก 3%", "before 3% WHT")}</div>
               </div>
             </Link>
-            <OfferActions bookingId={o.id} />
+            <OfferActions bookingId={o.id} answered={answered(o)} />
           </div>
         );
       })}

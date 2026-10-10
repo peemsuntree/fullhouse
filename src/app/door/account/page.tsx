@@ -71,14 +71,14 @@ export default async function DoorAccount() {
           },
         ]}
       />
-      <div className="text-[13px] leading-snug text-muted">
-        {u.venueRole === "front_of_house"
-          ? t(
-              "หน้าประตูเห็นเฉพาะรายชื่อแขกคืนนี้ · ถ้าต้องการสิทธิ์เพิ่ม ติดต่อเจ้าของร้าน",
-              "Front of house sees tonight's guest list only. Ask your venue owner if you need more access.",
-            )
-          : t("รายชื่อหน้าประตูของร้านคุณ · ส่วนอื่นอยู่ในพอร์ทัลร้าน", "Your venue's door list. Everything else is in the venue portal.")}
-      </div>
+      {u.venueRole === "front_of_house" && (
+        <div className="text-[13px] leading-snug text-muted">
+          {t(
+            "หน้าประตูเห็นเฉพาะรายชื่อแขกคืนนี้ · ถ้าต้องการสิทธิ์เพิ่ม ติดต่อเจ้าของร้าน",
+            "Front of house sees tonight's guest list only. Ask your venue owner if you need more access.",
+          )}
+        </div>
+      )}
       <form action={signOut}>
         <button className="display h-[52px] w-full border-[1.5px] border-ink bg-white text-[18px] text-ink lg:w-auto lg:px-10">{t("ออกจากระบบ", "SIGN OUT")}</button>
       </form>

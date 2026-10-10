@@ -133,9 +133,7 @@ export default async function PicTonight() {
       )}
 
       {cards.length === 0 ? (
-        <Empty title={t("คืนนี้ไม่มีร้านของคุณ", "No venue nights tonight")}>
-          {t("ร้านที่คุณดูแลยังไม่เปิดช่องคืนนี้ หรือยังไม่มีคนยืนยัน", "None of your venues has slots or confirmed guests tonight.")}
-        </Empty>
+        <Empty title={t("คืนนี้ไม่มีร้านของคุณ", "No venue nights tonight")} />
       ) : (
         <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-3 lg:gap-4">
           {cards.map((c) => {

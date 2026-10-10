@@ -141,9 +141,7 @@ export default async function InvoicesPage() {
         {stats}
       </div>
       {rows.length === 0 ? (
-        <Empty title={t("ยังไม่มีใบแจ้งหนี้", "No invoices yet")}>
-          {t("Full House ออกใบแจ้งหนี้ตามรอบบิลของคุณ คิดเฉพาะแขกที่มาจริง", "Full House invoices on your billing terms — only guests who attended are charged.")}
-        </Empty>
+        <Empty title={t("ยังไม่มีใบแจ้งหนี้", "No invoices yet")} />
       ) : (
         <>
           {/* phone */}
@@ -199,12 +197,6 @@ export default async function InvoicesPage() {
           </div>
         </>
       )}
-      <span className="text-[12px] leading-normal text-muted">
-        {t(
-          "Full House ยังไม่จดทะเบียน VAT · หัก ณ ที่จ่าย 3% จากยอดรวม แล้วส่งหนังสือรับรอง 50 ทวิ ให้ Full House",
-          "Full House is not VAT-registered. Withhold 3% of the subtotal and send Full House the 50 ทวิ certificate.",
-        )}
-      </span>
     </Page>
   );
 }

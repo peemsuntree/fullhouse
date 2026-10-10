@@ -11,25 +11,25 @@ type Kind = "blacklist" | "lift" | "liftBlock" | "anonymise";
 const COPY: Record<Kind, { title: (n: string) => string; body: string; cta: string; placeholder: string }> = {
   blacklist: {
     title: (n) => `BLACKLIST ${n.toUpperCase()}?`,
-    body: "Blocked at every venue. Cancels their future bookings, drops them from open shortlists and tells the affected venues and PICs they're no longer available. Venues and PICs see “Not allowed” — never the reason. Earned pay stays payable unless you hold the payout.",
+    body: "Blocked at every venue. Future bookings are cancelled.",
     cta: "BLACKLIST",
-    placeholder: "What happened — founders only",
+    placeholder: "What happened",
   },
   lift: {
     title: (n) => `LIFT BLACKLIST · ${n.toUpperCase()}`,
-    body: "They go back to Inactive. Set them Active again from the profile when they're ready to be shortlisted.",
+    body: "They go back to Inactive.",
     cta: "LIFT BLACKLIST",
     placeholder: "Why the ban ends",
   },
   anonymise: {
     title: (n) => `DELETE ${n.toUpperCase()}'S PROFILE?`,
-    body: "PDPA deletion request. Removes the name, handle, photos, contact details, ID copy and bank details, and closes their account. Bookings, payouts, payments and 50 ทวิ certificates (with the legal name, tax ID and address) stay as the law requires. This can't be undone.",
+    body: "Personal details are removed permanently; tax records stay.",
     cta: "ANONYMISE",
     placeholder: "e.g. Deletion request by email, 10 Oct",
   },
   liftBlock: {
     title: (n) => `LIFT BLOCK · ${n.toUpperCase()}`,
-    body: "They can appear on this venue's shortlists again.",
+    body: "",
     cta: "LIFT BLOCK",
     placeholder: "e.g. Venue asked to see them again",
   },
@@ -71,8 +71,8 @@ export function ReasonAction({
       <Sheet open={open} onClose={() => setOpen(false)} title={kind === "blacklist" || kind === "anonymise" ? "FOUNDERS ONLY" : "LIFT"}>
         <div className="flex flex-col gap-3">
           <div className="display text-[28px] leading-tight">{c.title(name)}</div>
-          <p className="text-[14px] leading-snug text-body2">{c.body}</p>
-          <Field label="REASON (REQUIRED · LOGGED)">
+          {c.body && <p className="text-[14px] leading-snug text-body2">{c.body}</p>}
+          <Field label="REASON (REQUIRED)">
             <Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder={c.placeholder} autoFocus />
           </Field>
           {err && <span className="text-[13px] font-semibold text-brand">{err}</span>}

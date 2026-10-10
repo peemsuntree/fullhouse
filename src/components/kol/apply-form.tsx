@@ -153,7 +153,16 @@ export function ApplyForm({ initial, footer }: { initial: ApplyInitial; footer?:
         </label>
         {field("subtype", t("แนว", "STYLE"), { placeholder: t("เช่น House, Fashion", "e.g. House, Fashion") })}
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-2">
+        <label className="flex flex-col gap-1.5">
+          <FieldLabel>{t("เพศ", "GENDER")}</FieldLabel>
+          <select value={v.gender} onChange={set("gender")} className={kolInput}>
+            <option value="">{t("เลือก ▾", "Choose ▾")}</option>
+            <option value="F">{t("หญิง", "Female")}</option>
+            <option value="M">{t("ชาย", "Male")}</option>
+            <option value="X">{t("อื่นๆ", "Other")}</option>
+          </select>
+        </label>
         {field("age", t("อายุ", "AGE"), { inputMode: "numeric", maxLength: 2 })}
         {field("phone", t("เบอร์โทร", "PHONE"), { inputMode: "tel", autoComplete: "tel" })}
       </div>
@@ -202,9 +211,6 @@ export function ApplyForm({ initial, footer }: { initial: ApplyInitial; footer?:
           className={kolInput}
           placeholder={initial.hasIdNumber ? t("บันทึกไว้แล้ว · กรอกใหม่เพื่อเปลี่ยน", "Saved · type again to change") : "1 2345 67890 12 3"}
         />
-        <span className="text-[12px] leading-snug text-muted">
-          {t("เราไม่เก็บเลขนี้ — เก็บเฉพาะรหัสที่ย้อนกลับไม่ได้ เพื่อตรวจความปลอดภัย", "We don't store the number — only a one-way code for safety checks")}
-        </span>
       </label>
 
       <button type="button" onClick={() => setAgree((a) => !a)} className="flex items-start gap-2.5 text-left text-[13px] leading-normal">

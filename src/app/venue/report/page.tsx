@@ -87,9 +87,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
       <div className="flex flex-col gap-2 lg:gap-0 lg:border lg:border-line lg:bg-white">
         <div className="display text-[20px] lg:border-b lg:border-line lg:px-[18px] lg:py-3.5 lg:text-[24px]">{t("คอนเทนต์", "CONTENT")}</div>
         {posts.length === 0 ? (
-          <Empty title={t("ยังไม่มีลิงก์คอนเทนต์", "No content links yet")} className="lg:m-[18px]">
-            {t("ลิงก์โพสต์ของ KOL จะขึ้นที่นี่เมื่อส่งเข้ามา", "KOL post links show here once they're sent in.")}
-          </Empty>
+          <Empty title={t("ยังไม่มีลิงก์คอนเทนต์", "No content links yet")} className="lg:m-[18px]" />
         ) : (
           <div className="border border-line bg-white lg:border-0">
             {posts.map((p) => {

@@ -245,8 +245,8 @@ export function MergeSheet({
     <Sheet open={open} onClose={onClose} title="MERGE DUPLICATES">
       {!pair ? (
         <div className="flex flex-col gap-2 text-[14px]">
-          <p>No likely duplicates found (same phone, same email or a near-identical handle).</p>
-          <p className="text-muted">To merge any two people, tick both rows in the roster and choose “Merge these 2…”.</p>
+          <p>No likely duplicates found.</p>
+          <p className="text-muted">Or tick two rows to merge.</p>
         </div>
       ) : (
         <div className="flex flex-col gap-3.5">
@@ -261,7 +261,7 @@ export function MergeSheet({
               </Select>
             </Field>
           )}
-          <Label size={10}>KEEP WHICH RECORD? THE OTHER MOVES INTO IT</Label>
+          <Label size={10}>KEEP WHICH RECORD?</Label>
           <div className="grid grid-cols-2 gap-2">
             {(["a", "b"] as const).map((k) => {
               const p = pair[k];
@@ -281,10 +281,9 @@ export function MergeSheet({
             })}
           </div>
           <Notice tone="neutral">
-            Bookings, photos, rates, shortlist items, applications, incidents, consents, blocks, payouts and certificates move to the kept person. Lists are combined. The duplicate is marked
-            merged — never deleted.
+            Everything moves to the kept record.
           </Notice>
-          <Field label="REASON (REQUIRED · LOGGED)">
+          <Field label="REASON (REQUIRED)">
             <Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Same person — old handle before rename" />
           </Field>
           {err && <span className="text-[13px] font-semibold text-brand">{err}</span>}

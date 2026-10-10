@@ -76,11 +76,11 @@ export function SetRateForm({
       </div>
       {pct !== null && (
         <span className={cn("font-mono text-[11px]", pct < lowPct ? "font-semibold text-warn-ink" : "text-muted")}>
-          Margin {pct}%{pct < lowPct ? ` — under ${lowPct}%, flagged to founders` : ""}
+          Margin {pct}%{pct < lowPct ? ` — under ${lowPct}%` : ""}
         </span>
       )}
       {err && <span className="text-[12px] font-semibold text-brand">{err}</span>}
-      {ok && <span className="text-[12px] font-semibold text-ok-ink">Saved — new row added, the old rate stays in history.</span>}
+      {ok && <span className="text-[12px] font-semibold text-ok-ink">Saved.</span>}
     </form>
   );
 }

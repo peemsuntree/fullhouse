@@ -77,14 +77,12 @@ export function BlockedDoc({ missing, founder }: { missing: string[]; founder: b
         <div className="label text-brand">DOCUMENT CAN&apos;T BE ISSUED</div>
         <div className="display mt-1 text-[32px]">COMPANY DETAILS INCOMPLETE</div>
         <p className="mt-3 text-[14px] leading-relaxed text-body2">
-          Invoices, receipts and 50 ทวิ certificates carry Full House&apos;s legal name, tax ID and address. Missing: <b>{missing.join(", ")}</b>.
+          Missing: <b>{missing.join(", ")}</b>.
         </p>
-        {founder ? (
+        {founder && (
           <a href="/admin/settings" className="mt-4 inline-block bg-brand px-4 py-3 font-semibold text-white">
             Complete company settings →
           </a>
-        ) : (
-          <p className="mt-3 text-[13px] text-muted">Full House will send it as soon as its company details are complete.</p>
         )}
       </div>
     </div>

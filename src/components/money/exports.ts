@@ -10,7 +10,7 @@ import type { Tx } from "@/db";
 export const DATASETS: Record<string, { label: string; hint: string; query: (from: string, to: string) => ReturnType<typeof sql> }> = {
   people: {
     label: "People",
-    hint: "Roster without ID, tax or bank details",
+    hint: "Roster and status",
     query: () => sql`select p.id, p.nickname, p.ig_handle, array_to_string(p.lists, '|') as lists, p.type, p.subtype, p.followers, p.status,
       p.default_offer, p.default_fee_tier, p.verified_20, p.onboarding_status, y.payee_type, p.created_at
       from people p left join payees y on y.person_id = p.id where p.deleted_at is null and p.merged_into_id is null order by p.nickname`,
@@ -23,7 +23,7 @@ export const DATASETS: Record<string, { label: string; hint: string; query: (fro
   },
   bookings: {
     label: "Bookings",
-    hint: "Every booking in the period with status, venue price and net pay",
+    hint: "Status, venue price, net pay",
     query: (from, to) => sql`select b.id, b.night, v.name as venue, p.nickname, b.status, b.pax, b.venue_price, b.net_pay,
       (coalesce(b.venue_price,0) - coalesce(b.net_pay,0)) as margin, b.late, b.left_early, b.arrival_at, b.exit_at
       from bookings b join venues v on v.id = b.venue_id join people p on p.id = b.person_id
@@ -52,27 +52,27 @@ export const DATASETS: Record<string, { label: string; hint: string; query: (fro
   },
   venue_wht_certs: {
     label: "Venue WHT certificates",
-    hint: "50 ทวิ owed to Full House by venues",
+    hint: "50 ทวิ owed by venues",
     query: (from, to) => sql`select i.number as invoice, v.name as venue, c.amount, c.received_at, (c.file_id is not null) as has_file
       from venue_wht_certs c join invoices i on i.id = c.invoice_id join venues v on v.id = c.venue_id
       where coalesce(i.issue_date, i.period_end) between ${from} and ${to} order by i.number`,
   },
   payouts: {
     label: "Payouts",
-    hint: "One per KOL per night (+ adjustments)",
+    hint: "One per KOL per night",
     query: (from, to) => sql`select o.id, o.night, p.nickname, o.kind, o.gross, o.wht, o.net, o.pay_by, o.status, o.block_reason, o.hold_reason, o.note
       from payouts o join people p on p.id = o.person_id where o.night between ${from} and ${to} order by o.night, p.nickname`,
   },
   payments: {
     label: "Payments",
-    hint: "Transfers to KOLs with gross / WHT / amount",
+    hint: "Transfers to KOLs",
     query: (from, to) => sql`select x.paid_at, p.nickname, o.night, x.gross, x.wht, x.amount, x.transfer_ref
       from payments x join payouts o on o.id = x.payout_id join people p on p.id = o.person_id
       where x.paid_at between ${from} and ${to} order by x.paid_at, p.nickname`,
   },
   certificates: {
     label: "50 ทวิ certificates",
-    hint: "Number, form, filing month, line, amount, tax (payee details: Tax screen)",
+    hint: "Number, form, month, amount, tax",
     query: (from, to) => sql`select c.number, c.form, c.filing_month, c.line_no, p.nickname, x.paid_at, c.amount_paid, c.tax, c.income_line
       from wht_certificates c join payments x on x.id = c.payment_id join people p on p.id = c.person_id
       where x.paid_at between ${from} and ${to} order by c.year_be, c.seq`,

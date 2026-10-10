@@ -11,7 +11,6 @@ export default async function InboxPage() {
   return (
     <Screen>
       <div className="mt-1">
-        <div className="label">Waiting on a founder</div>
         <h1 className="display mt-0.5 text-[48px]">
           Inbox {items.length > 0 && <span className="text-brand">{items.length}</span>}
         </h1>

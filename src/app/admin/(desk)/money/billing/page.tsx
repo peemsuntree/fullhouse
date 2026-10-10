@@ -60,7 +60,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       } else {
         const r = await computeLines(tx, sel.venueId, sel.start, sel.end);
         lines = r.lines;
-        if (r.disputed.length) warn.push(`${r.disputed.length} disputed (${r.disputed.map((d) => d.nickname).join(", ")}) — left out until a founder decides; issuing waits for it.`);
+        if (r.disputed.length) warn.push(`${r.disputed.length} disputed (${r.disputed.map((d) => d.nickname).join(", ")}) — decide first.`);
         if (r.unmarked.length) warn.push(`${r.unmarked.length} confirmed booking${r.unmarked.length > 1 ? "s" : ""} never checked in (${r.unmarked.map((d) => d.nickname).join(", ")}) — not charged.`);
       }
       const subtotal = lines.reduce((a, l) => a + toSatang(l.amount), 0) / 100;

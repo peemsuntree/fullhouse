@@ -45,7 +45,7 @@ export default async function NotificationsPage() {
           <Display size={44}>{t("การแจ้งเตือน", "NOTIFICATIONS")}</Display>
         </div>
         {rows.length === 0 ? (
-          <Empty title={t("ยังไม่มี", "NOTHING YET")}>{t("เราจะแจ้งทางอีเมลและ LINE ด้วย", "We also send these by email and LINE.")}</Empty>
+          <Empty title={t("ยังไม่มี", "NOTHING YET")} />
         ) : (
           <div className="border border-line bg-white">
             {rows.map((n) => {

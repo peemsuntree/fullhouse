@@ -47,7 +47,7 @@ export function ApplicationDecide({
       {!decided &&
         (held ? (
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" disabled={pending} onClick={() => go("decline", `Decline ${nickname}? They can re-apply after 90 days.`)} className={cn(base, "border-[1.5px] border-edge bg-white text-muted")}>
+            <button type="button" disabled={pending} onClick={() => go("decline", `Decline ${nickname}?`)} className={cn(base, "border-[1.5px] border-edge bg-white text-muted")}>
               {label("decline", "Reject")}
             </button>
             <button type="button" disabled={pending} onClick={() => go("block", `Link ${nickname} to the blacklisted person and disable the account?`)} className={cn(base, "display bg-brand text-[18px] text-white")}>
@@ -56,7 +56,7 @@ export function ApplicationDecide({
           </div>
         ) : (
           <div className="grid gap-2" style={{ gridTemplateColumns: "1fr 1fr 1.4fr" }}>
-            <button type="button" disabled={pending} onClick={() => go("decline", `Decline ${nickname}? A polite email goes out; they can re-apply after 90 days.`)} className={cn(base, "border-[1.5px] border-edge bg-white text-muted")}>
+            <button type="button" disabled={pending} onClick={() => go("decline", `Decline ${nickname}? A polite email goes out.`)} className={cn(base, "border-[1.5px] border-edge bg-white text-muted")}>
               {label("decline", "Decline")}
             </button>
             <button type="button" disabled={pending} onClick={() => go("waitlist")} className={cn(base, "border-[1.5px] border-ink bg-white text-ink")}>

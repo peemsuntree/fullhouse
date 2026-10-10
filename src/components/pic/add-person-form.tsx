@@ -67,7 +67,7 @@ export function AddPersonForm({ openHrefBase, closeHref, types, phone }: { openH
         {link && (
           <div className="flex flex-col gap-1.5">
             <span className="label" style={{ fontSize: 10 }}>
-              {t("ลิงก์คำเชิญ onboarding (ส่งให้ KOL ได้เลย)", "ONBOARDING INVITE LINK (send it to the KOL)")}
+              {t("ลิงก์คำเชิญ onboarding", "ONBOARDING INVITE LINK")}
             </span>
             <input readOnly value={link} onFocus={(e) => e.target.select()} className="h-10 border border-edge px-2.5 font-mono text-[11px]" />
           </div>
@@ -111,7 +111,7 @@ export function AddPersonForm({ openHrefBase, closeHref, types, phone }: { openH
     <form action={submit} className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <span className="label" style={{ fontSize: phone ? 11 : 10 }}>
-          {t("IG HANDLE · ลองพิมพ์ “@Mint.ss”", "IG HANDLE · try “@Mint.ss”")}
+          IG HANDLE
         </span>
         <div className={cn("flex items-center border-2 border-ink bg-white px-3", phone ? "h-[52px]" : "h-[46px]")}>
           <input

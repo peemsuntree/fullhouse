@@ -77,11 +77,7 @@ export default async function EarningsPage() {
 
   const status = (p: (typeof d.pays)[number]): { l: string; tone: Tone; note?: string | null } => {
     if (num(p.net) < 0 && p.status !== "paid")
-      return {
-        l: t("หักรอบถัดไป", "Off next payout"),
-        tone: "muted",
-        note: t("ปรับยอดหลังแก้สถานะคืนนั้น · หักจากการโอนครั้งถัดไป", "Adjusted after a status change · comes off your next payout"),
-      };
+      return { l: t("หักรอบถัดไป", "Off next payout"), tone: "muted" };
     const paidAt = d.paid.filter((x) => x.payoutId === p.id).map((x) => x.paidAt).sort().pop();
     switch (p.status) {
       case "paid":
@@ -104,9 +100,9 @@ export default async function EarningsPage() {
         };
       }
       case "on_hold":
-        return { l: t("พักไว้", "On hold"), tone: "muted", note: t("Full House พักการโอนไว้ · ติดต่อ PIC ของคุณ", "Full House has put this on hold · contact your PIC") };
+        return { l: t("พักไว้", "On hold"), tone: "muted", note: t("ติดต่อ PIC ของคุณ", "Contact your PIC") };
       default:
-        return { l: t("รอล็อกคืน", "Night not locked"), tone: "warn", note: t("ล็อกคืน 04:00 · แล้วจึงครบกำหนดโอน", "Locks at 04:00 · then it's due") };
+        return { l: t("รอล็อกคืน", "Night not locked"), tone: "warn", note: t("ล็อกคืน 04:00", "Locks at 04:00") };
     }
   };
 
@@ -162,7 +158,7 @@ export default async function EarningsPage() {
       <SectionTitle size={20}>{t("การโอนแต่ละคืน", "PAYOUTS BY NIGHT")}</SectionTitle>
       {d.pays.length === 0 && (
         <div className="border-[1.5px] border-dashed border-edge p-4 text-[13px] text-muted">
-          {t("ยังไม่มีรายการโอน · จ่ายหลังจบแต่ละคืน เมื่อคืนล็อกแล้ว", "No payouts yet · you're paid after each night once it locks")}
+          {t("ยังไม่มีรายการโอน", "No payouts yet")}
         </div>
       )}
       {d.pays.map((p) => {

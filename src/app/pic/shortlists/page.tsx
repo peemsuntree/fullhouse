@@ -65,9 +65,7 @@ export default async function PicShortlists() {
         </Display>
       </div>
       {rows.length === 0 ? (
-        <Empty title={t("ยังไม่มีคืนที่ร้านเปิด", "No open nights yet")}>
-          {t("ร้านต้องตั้งช่องว่างก่อน (V10) ถึงจะทำ shortlist ได้", "The venue sets its open slots first (V10), then you can build a shortlist.")}
-        </Empty>
+        <Empty title={t("ยังไม่มีคืนที่ร้านเปิด", "No open nights yet")} />
       ) : (
         <>
           <div className="hidden border border-line bg-white lg:block">

@@ -170,8 +170,8 @@ export function BuilderView(p: BuilderProps) {
   if (p.slots.closed || !p.slots.open) blockers.push(t("ร้านยังไม่ได้ตั้งสล็อตคืนนี้", "The venue hasn't set open slots for this night."));
   const pubNote = published
     ? t(
-        `แจ้งผู้จัดการร้านทาง LINE และอีเมลแล้ว${p.publishedOn ? ` (${p.publishedOn})` : ""} ราคาบนลิสต์ถูกล็อก — คนที่เพิ่มหลังจากนี้ร้านจะเห็นทันที`,
-        `Venue managers notified by LINE and email${p.publishedOn ? ` (${p.publishedOn})` : ""}. Prices are now fixed on this list — people you add now show to the venue right away.`,
+        `แจ้งผู้จัดการร้านทาง LINE และอีเมลแล้ว${p.publishedOn ? ` (${p.publishedOn})` : ""} ราคาบนลิสต์ถูกล็อก`,
+        `Venue managers notified by LINE and email${p.publishedOn ? ` (${p.publishedOn})` : ""}. Prices are now fixed on this list.`,
       )
     : t(
         "คุณตั้งราคาสำหรับการส่งครั้งนี้เอง — “ครั้งก่อนที่นี่” เป็นแค่คำแนะนำ ราคาจะถูกล็อกเมื่อส่ง ร้านเห็นเฉพาะราคาของร้าน ไม่เห็นค่าตอบแทนหรือมาร์จิ้น",
@@ -560,7 +560,7 @@ export function BuilderView(p: BuilderProps) {
             />
             <Line l={t("มาร์จิ้น Full House", "Full House margin")} v={baht(fromSatang(marginSum))} tone="ok" />
             {budgetAfter !== null && toSatang(budgetAfter) < 0 && (
-              <span className="text-[12px] text-brand">{t("เกินงบ — ร้านยังเลือกได้ แต่จะมีคำเตือน", "Over budget — the venue can still pick, with a warning.")}</span>
+              <span className="text-[12px] text-brand">{t("เกินงบ", "Over budget")}</span>
             )}
           </div>
           <div className="flex flex-col gap-2.5 p-4">

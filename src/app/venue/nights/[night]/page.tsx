@@ -117,10 +117,9 @@ export default async function ShortlistPage({ params }: { params: Promise<{ nigh
           <NightChips chips={chips} />
         </div>
         {row?.closed ? (
-          <Empty title={t("ปิดคืนนี้", "Closed this night")}>{t("คุณปิดคืนนี้ไว้ เปิดได้ในหน้าที่ว่าง", "You closed this night. Reopen it on Open slots.")}</Empty>
+          <Empty title={t("ปิดคืนนี้", "Closed this night")} />
         ) : notSet ? (
           <Empty title={t("ยังไม่ได้ตั้งที่ว่าง", "Slots not set")}>
-            {t("ตั้งจำนวนที่ว่างก่อน แล้ว Full House จะส่งชอร์ตลิสต์ให้", "Set open slots for this night and Full House will send a shortlist.")}{" "}
             <Link href={`/venue/slots?m=${night.slice(0, 7)}&d=${night}`} className="font-semibold text-brand">
               {t("ตั้งที่ว่าง →", "Set slots →")}
             </Link>

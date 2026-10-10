@@ -50,7 +50,7 @@ export default async function ContentPage() {
         <div className="display text-[48px] leading-none">CONTENT</div>
       </div>
       {missing.length === 0 ? (
-        <div className="border-[1.5px] border-dashed border-edge p-4 text-[13px] text-muted">{t("ส่งครบแล้ว · ขอบคุณ!", "All sent · thank you!")}</div>
+        <div className="border-[1.5px] border-dashed border-edge p-4 text-[13px] text-muted">{t("ส่งครบแล้ว", "All sent")}</div>
       ) : (
         missing.map((r, i) => (
           <ContentCard key={r.id} bookingId={r.id} venue={r.venue} hot={i === 0} sub={`${fmtNight(r.night, lang)} · ${t("แท็ก", "tag")} ${tagLine(r)}`} />

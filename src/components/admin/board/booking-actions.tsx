@@ -51,7 +51,7 @@ export function BookingActions({ id, status, locked }: { id: string; status: str
   return (
     <div className="flex flex-col gap-3">
       <label className="flex flex-col gap-1">
-        <span className="label text-[10px]">REASON (REQUIRED · GOES IN THE HISTORY)</span>
+        <span className="label text-[10px]">REASON (REQUIRED)</span>
         <textarea
           value={reason}
           onChange={(e) => setReason(e.target.value)}
@@ -71,22 +71,17 @@ export function BookingActions({ id, status, locked }: { id: string; status: str
       )}
       {canMark && !disputed && (
         <div className="flex flex-col gap-1.5">
-          <span className="label text-[10px]">{locked ? "CHANGE STATUS AFTER LOCK (FULL HOUSE SIDE)" : "MARK AT THE DOOR (FULL HOUSE SIDE)"}</span>
+          <span className="label text-[10px]">{locked ? "CHANGE STATUS AFTER LOCK" : "MARK AT THE DOOR"}</span>
           <div className="grid grid-cols-2 gap-2">
             {btn("mark_attended", "Attended", "border-[1.5px] border-ink bg-white", status === "attended" || (locked && reason.trim().length < 3))}
             {btn("mark_no_show", "No-show", "border-[1.5px] border-ink bg-white", status === "no_show" || (locked && reason.trim().length < 3))}
           </div>
-          <span className="text-[11px] leading-snug text-muted">
-            Recorded as the PIC side. If the venue recorded something different the booking becomes Disputed.
-            {locked ? " The night is locked — changes after payout become adjustments." : ""}
-          </span>
         </div>
       )}
       {canCancel && (
         <div className="flex flex-col gap-1.5">
           <span className="label text-[10px]">CANCEL</span>
           {btn("cancel", "Cancel booking", "border-[1.5px] border-brand bg-white text-brand", reason.trim().length < 3)}
-          <span className="text-[11px] text-muted">The slot reopens and the venue can pick again from its shortlist.</span>
         </div>
       )}
       {err && <span className="text-[13px] font-semibold text-brand">{err}</span>}

@@ -89,7 +89,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         ))}
       </div>
       <HolidayAdd />
-      <span className="text-[12px] text-muted">Payouts falling due on a holiday move to the next working day.</span>
     </div>
   );
   return (

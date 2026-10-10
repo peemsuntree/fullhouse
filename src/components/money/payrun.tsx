@@ -117,7 +117,7 @@ export function PayRun({ rows, compact = false, kicker, today }: { rows: PayRunR
 
       {!rows.length ? (
         <div className="border-[1.5px] border-dashed border-edge p-4 text-[13px] text-muted">
-          No payouts open. Payouts are built when a night locks (04:00, or check-out + 30 min).
+          No payouts open.
         </div>
       ) : compact ? (
         <div className="flex flex-col gap-2">
@@ -150,7 +150,7 @@ export function PayRun({ rows, compact = false, kicker, today }: { rows: PayRunR
         <div className="text-[12px] text-muted">
           Payment is blocked while legal name, tax ID, address, bank account / PromptPay, ID copy or book bank copy is missing, the book bank name
           doesn&apos;t match the legal name, or the KOL isn&apos;t verified 20+. Mark paid asks for transfer ref and slip; several payments per payout
-          allowed. An overpayment from a corrected night comes off the person&apos;s next payout.
+          allowed.
         </div>
       )}
 
@@ -320,20 +320,19 @@ function MarkPaidSheet({ open, onClose, rows, today }: { open: boolean; onClose:
             <input key={r.id} type="hidden" name="payoutId" value={r.id} />
           ))}
           <div className="text-[13px] text-muted">
-            {people} {people === 1 ? "person" : "people"} · transfer <b className="text-ink">{money2(fromSatang(total))}</b> net of 3% WHT. One 50 ทวิ is issued
-            per payment with its number fixed now.
+            {people} {people === 1 ? "person" : "people"} · transfer <b className="text-ink">{money2(fromSatang(total))}</b> net of 3% WHT.
           </div>
           <Field label="PAID ON">
             <Input type="date" name="paidAt" defaultValue={today} max={today} required />
           </Field>
-          <Field label="TRANSFER REFERENCE" hint="Bank batch or transfer reference">
+          <Field label="TRANSFER REFERENCE">
             <Input name="transferRef" required placeholder="e.g. 2610100045" />
           </Field>
           <Field label="SLIP (IMAGE OR PDF)">
             <input type="file" name="slip" accept="image/*,application/pdf" className="text-[13px]" />
           </Field>
           {rows.length === 1 && (
-            <Field label="PART PAYMENT — NET AMOUNT TRANSFERRED (OPTIONAL)" hint={`Leave empty to pay ${money2(rows[0].remNet)} in full. A part payment carries a pro-rata share of the WHT.`}>
+            <Field label="PART PAYMENT — NET AMOUNT TRANSFERRED (OPTIONAL)" hint={`Empty = pay ${money2(rows[0].remNet)} in full`}>
               <Input name="amount" inputMode="decimal" placeholder={rows[0].remNet} />
             </Field>
           )}

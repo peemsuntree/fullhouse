@@ -72,7 +72,6 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
             ← SETTINGS
           </Link>
           <div className="display text-[56px] leading-none">AUDIT LOG</div>
-          <div className="text-[14px] text-muted">Every change with who, when, before / after and reason. Sign-ins, ID / bank views and exports. Never edited or deleted.</div>
         </div>
       </div>
       <div className="flex border-b-2 border-ink">

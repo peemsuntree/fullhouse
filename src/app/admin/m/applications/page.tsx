@@ -61,7 +61,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
       <Screen>
         <BackLink href="/admin/m/inbox">INBOX</BackLink>
         <h1 className="display text-[40px]">Applications</h1>
-        <Empty title="No applications">Nobody is waiting for a decision.</Empty>
+        <Empty title="No applications" />
       </Screen>
     );
 

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Photo } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
-import { confirmPick, declinePick } from "@/server/actions/pic";
+import { confirmPick, declinePick, undoPick } from "@/server/actions/pic";
 
 export type QueueRow = {
   id: string;
@@ -105,7 +105,7 @@ function Row({ r, layout }: { r: QueueRow; layout: "desk" | "phone" }) {
         <span className={cn("flex h-10 items-center justify-center border border-line px-3 text-[13px] text-faint", layout === "phone" && "flex-1")}>{t("ไม่มีเบอร์", "No phone")}</span>
       )}
       <span
-        title={r.line ? t("เชื่อม LINE OA แล้ว — ได้รับแจ้งทาง LINE", "Linked to the LINE OA") : t("ยังไม่เชื่อม LINE", "Not on LINE")}
+        title={r.line ? t("เชื่อม LINE แล้ว", "On LINE") : t("ยังไม่เชื่อม LINE", "Not on LINE")}
         className={cn(
           "flex h-10 items-center justify-center border px-3 text-[13px] font-semibold",
           r.line ? "border-line-app text-[#06A045]" : "border-line text-faint",
@@ -133,6 +133,14 @@ function Row({ r, layout }: { r: QueueRow; layout: "desk" | "phone" }) {
               ? t("✓ KOL กดรับในแอปแล้ว · แจ้งร้านแล้ว", "✓ KOL accepted in the app · venue told")
               : t("✓ ยืนยันแล้ว · แจ้งร้านแล้ว", "✓ Confirmed · venue told")}
         </span>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => act(() => undoPick(r.id, r.state as "confirmed" | "kol" | "declined"))}
+          className="p-2 font-mono text-[10px] font-semibold disabled:opacity-50"
+        >
+          UNDO
+        </button>
       </div>
     );
 

@@ -107,6 +107,15 @@ export function Onboarding({ data }: { data: OnboardingData }) {
     : missingLabel ??
       (step === 6 ? t("เสร็จสิ้น · เริ่มรับงาน", "Finish · start taking jobs") : t(`ถัดไป · ${NEXT_LABEL[step - 1][0]}`, `Next · ${NEXT_LABEL[step - 1][1]}`));
 
+  const subtitle = [
+    null,
+    null,
+    t("ใช้สำหรับโอนค่าตอบแทนหลังจบแต่ละคืน และออกหนังสือรับรองหัก ณ ที่จ่าย (50 ทวิ)", "Used to pay you after each night and to issue your withholding tax certificates (50 ทวิ)"),
+    t("ใช้ยืนยันตัวตนและบัญชีรับเงิน · ต้องครบก่อนรับเงินครั้งแรก", "Confirms who you are and your bank account · needed before your first payment"),
+    null,
+    null,
+  ][step - 1];
+
   const pf = (k: keyof ProfileInput, l: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <label className="flex flex-col gap-1.5">
       <FieldLabel>{l}</FieldLabel>
@@ -129,18 +138,7 @@ export function Onboarding({ data }: { data: OnboardingData }) {
     <>
       <div>
         <Headline size={44}>{STEP_TITLE[step - 1][lang === "th" ? 0 : 1]}</Headline>
-        <div className="mt-1 text-[14px] text-muted">
-          {
-            [
-              t("ชื่อที่ร้านจะเห็น และช่องทางติดต่อของคุณ", "The name venues see, and how we reach you"),
-              t("รูปตัวคุณ 3 รูปขึ้นไป · ร้านเห็นรูปเหล่านี้ใน shortlist (มีลายน้ำ Full House)", "3+ photos of you · venues see them on shortlists (with a Full House watermark)"),
-              t("ใช้สำหรับโอนค่าตอบแทนหลังจบแต่ละคืน และออกหนังสือรับรองหัก ณ ที่จ่าย (50 ทวิ)", "Used to pay you after each night and to issue your withholding tax certificates (50 ทวิ)"),
-              t("ใช้ยืนยันตัวตนและบัญชีรับเงิน · ต้องครบก่อนรับเงินครั้งแรก", "Confirms who you are and your bank account · needed before your first payment"),
-              t("Full House ทำงานกับคนอายุ 20 ปีขึ้นไปเท่านั้น", "Full House only works with people aged 20 or over"),
-              t("อ่านและยอมรับก่อนเริ่มรับงาน", "Read and accept before your first job"),
-            ][step - 1]
-          }
-        </div>
+        {subtitle && <div className="mt-1 text-[14px] text-muted">{subtitle}</div>}
       </div>
 
       {step === 1 && (
@@ -271,14 +269,8 @@ export function Onboarding({ data }: { data: OnboardingData }) {
             </div>
           )}
           <Check on={is20} onChange={setIs20}>
-            {t(
-              "ฉันยืนยันว่าอายุ 20 ปีบริบูรณ์ขึ้นไป · Full House จะตรวจกับสำเนาบัตรประชาชนที่ส่งมา",
-              "I confirm I'm 20 or older · Full House checks this against your ID copy",
-            )}
+            {t("ฉันยืนยันว่าอายุ 20 ปีบริบูรณ์ขึ้นไป", "I confirm I'm 20 or older")}
           </Check>
-          <div className="text-[12px] leading-normal text-muted">
-            {t("ถ้าข้อมูลไม่ตรง Full House จะระงับการโอนเงินจนกว่าจะตรวจสอบเสร็จ", "If this doesn't match, Full House holds payments until it's checked")}
-          </div>
         </>
       )}
 

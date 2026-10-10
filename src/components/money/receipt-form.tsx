@@ -30,7 +30,7 @@ export function ReceiptForm({ inv, nextNumber, today, certStatus }: { inv: Inv; 
       <Field label="AMOUNT RECEIVED">
         <Input name="amount" inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^\d.]/g, ""))} className="font-mono" required />
       </Field>
-      <Field label="VENUE WHT DEDUCTED (3%)" hint={whtEdited === null ? "Pro-rata; the rest of the WHT when this settles the invoice" : undefined}>
+      <Field label="VENUE WHT DEDUCTED (3%)">
         <Input name="whtDeducted" inputMode="decimal" value={wht} onChange={(e) => setWhtEdited(e.target.value.replace(/[^\d.]/g, ""))} className="font-mono" />
       </Field>
       <div className="grid grid-cols-2 gap-2">
@@ -54,7 +54,7 @@ export function ReceiptForm({ inv, nextNumber, today, certStatus }: { inv: Inv; 
       <div className="text-[12px] text-muted">Venue WHT cert: {certStatus}</div>
       <Notice tone={leftAfter > 0 ? "warn" : "ok"}>
         {leftAfter > 0
-          ? `Part payment. Invoice stays open with ฿${fmt(leftAfter)} left (incl. WHT) after this receipt.`
+          ? `Part payment. Invoice stays open with ฿${fmt(leftAfter)} left after this receipt.`
           : "Invoice stays open with ฿0.00 left after this receipt → marked Paid."}
       </Notice>
       {state?.error && <Notice tone="brand">{state.error}</Notice>}

@@ -96,16 +96,10 @@ export default async function ConfirmPage() {
         </Display>
       </div>
       {rows.length === 0 ? (
-        <Empty title={t("ไม่มีคิวรอยืนยัน", "Nothing to confirm")}>{t("ร้านยังไม่ได้เลือกใครเพิ่ม", "No venue picks are waiting.")}</Empty>
+        <Empty title={t("ไม่มีคิวรอยืนยัน", "Nothing to confirm")} />
       ) : (
         <ConfirmQueue rows={rows} />
       )}
-      <p className="text-[12px] leading-normal text-muted">
-        {t(
-          "ยืนยันแล้วร้านจะได้รับแจ้งทันที · ไม่ว่าง = ช่องว่างกลับไปให้ร้านเลือกใหม่จาก shortlist เดิม · KOL ที่กดรับในแอปเองจะยืนยันอัตโนมัติ",
-          "Confirming tells the venue right away · Unavailable reopens the slot so the venue can pick again · KOLs who accept in the app are confirmed automatically",
-        )}
-      </p>
     </Page>
   );
 }

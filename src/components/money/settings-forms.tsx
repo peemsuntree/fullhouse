@@ -81,11 +81,11 @@ export function SettingsForm({ v, missing }: { v: SettingsValues; missing: strin
         </div>
         <div className="flex flex-col gap-2.5 border border-line bg-white p-4">
           <span className="display text-[22px]">TAX + TIME RULES</span>
-          <Rule l="WHT rate on KOL payments (%)" name="whtRatePct" v={v.whtRatePct} hint="3% · every payment" />
+          <Rule l="WHT rate on KOL payments (%)" name="whtRatePct" v={v.whtRatePct} />
           <Rule l="WHT minimum (฿, 0 = none)" name="whtThreshold" v={v.whtThreshold} />
           <Rule l="50 ทวิ income line (1–6)" name="incomeLine" v={v.incomeLine} />
-          <Rule l="Pay day (days after the night)" name="payDayOffset" v={v.payDayOffset} hint="moved past holidays" />
-          <Rule l="Night cut-off (hour)" name="nightCutoffHour" v={v.nightCutoffHour} hint="before → previous night" />
+          <Rule l="Pay day (days after the night)" name="payDayOffset" v={v.payDayOffset} />
+          <Rule l="Night cut-off (hour)" name="nightCutoffHour" v={v.nightCutoffHour} />
           <Rule l="Night lock (hour, next morning)" name="nightLockHour" v={v.nightLockHour} />
           <Rule l="…or check-out + (minutes)" name="lockAfterCheckoutMinutes" v={v.lockAfterCheckoutMinutes} />
           <Rule l="Late flag (minutes after check-in)" name="lateMinutes" v={v.lateMinutes} />
@@ -99,13 +99,10 @@ export function SettingsForm({ v, missing }: { v: SettingsValues; missing: strin
   );
 }
 
-function Rule({ l, name, v, hint, text }: { l: string; name: string; v: string | number; hint?: string; text?: boolean }) {
+function Rule({ l, name, v, text }: { l: string; name: string; v: string | number; text?: boolean }) {
   return (
     <label className="flex items-center justify-between gap-3 border-b border-hair pb-2 text-[13px]">
-      <span className="flex flex-col">
-        <span className="text-muted">{l}</span>
-        {hint && <span className="text-[11px] text-faint">{hint}</span>}
-      </span>
+      <span className="text-muted">{l}</span>
       <input
         name={name}
         defaultValue={String(v)}
@@ -207,7 +204,7 @@ export function StaffMenu({ id, role, alsoPic, status, self }: { id: string; rol
               ENABLE
             </button>
           ) : (
-            <button disabled={pending} className="text-muted hover:text-brand" onClick={() => window.confirm("Disable this user? They can't sign in until enabled.") && run("disable")} type="button">
+            <button disabled={pending} className="text-muted hover:text-brand" onClick={() => window.confirm("Disable this user?") && run("disable")} type="button">
               DISABLE
             </button>
           ))}

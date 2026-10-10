@@ -20,7 +20,7 @@ export default async function DisputesPage() {
         Disputes {disputes.length > 0 && <span className="text-brand">{disputes.length}</span>}
       </h1>
       {disputes.length === 0 ? (
-        <Empty title="No disputes">PIC and venue agree on every booking.</Empty>
+        <Empty title="No disputes" />
       ) : (
         <div className="border border-line bg-white">
           {disputes.map((d) => (

@@ -30,9 +30,7 @@ export default async function CheckInIndex() {
   return (
     <Page>
       <PageTitle kicker={fmtNight(tonight, lang)} title="CHECK-IN" size={52} />
-      <Empty title={t("คืนนี้ไม่มีรายชื่อ", "No list tonight")}>
-        {t("ร้านที่คุณดูแลไม่มีคนยืนยันคืนนี้", "None of your venues has confirmed guests tonight.")}
-      </Empty>
+      <Empty title={t("คืนนี้ไม่มีรายชื่อ", "No list tonight")} />
     </Page>
   );
 }

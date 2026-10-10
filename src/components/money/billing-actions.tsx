@@ -84,7 +84,7 @@ export function BillingActions(p: Props) {
           disabled={pending}
           className={out}
           onClick={() => {
-            const reason = window.prompt("Void this invoice? It keeps its number. Reason (logged):");
+            const reason = window.prompt("Void this invoice? Reason (logged):");
             if (reason) run(() => voidInvoiceAction(p.invoiceId!, reason), () => "Voided");
           }}
         >

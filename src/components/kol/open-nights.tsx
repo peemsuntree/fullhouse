@@ -105,7 +105,7 @@ export function OpenNights({ nights, areas, canApply }: { nights: OpenNight[]; a
     <>
       {!canApply && (
         <Link href="/kol/onboarding" className="flex items-center justify-between gap-3 bg-brand px-3.5 py-3 text-white">
-          <span className="text-[13px] font-semibold">{t("ทำ onboarding ให้เสร็จก่อน จึงจะสมัครคืนได้", "Finish onboarding before you can apply")}</span>
+          <span className="text-[13px] font-semibold">{t("ทำ onboarding ให้เสร็จก่อน", "Finish onboarding first")}</span>
           <span className="font-mono text-[12px] font-semibold">→</span>
         </Link>
       )}
@@ -243,7 +243,7 @@ export function OpenNights({ nights, areas, canApply }: { nights: OpenNight[]; a
                 )}
               </>
             ) : !canApply ? (
-              <div className="bg-brand-soft px-3 py-2.5 text-[13px] text-brand">{t("ทำ onboarding ให้เสร็จก่อน จึงจะสมัครคืนได้", "Finish onboarding before you can apply")}</div>
+              <div className="bg-brand-soft px-3 py-2.5 text-[13px] text-brand">{t("ทำ onboarding ให้เสร็จก่อน", "Finish onboarding first")}</div>
             ) : (
               <>
                 <div className="flex flex-col gap-1.5">
@@ -278,7 +278,7 @@ export function OpenNights({ nights, areas, canApply }: { nights: OpenNight[]; a
                     </div>
                   )}
                   {current.left > 0 && draft.pax > current.left && (
-                    <span className="text-[12px] text-warn-ink">{t(`ร้านเหลือ ${current.left} ที่ · PIC อาจขอลดจำนวน`, `${current.left} slot${current.left > 1 ? "s" : ""} left · your PIC may ask you to bring fewer`)}</span>
+                    <span className="text-[12px] text-warn-ink">{t(`ร้านเหลือ ${current.left} ที่`, `${current.left} slot${current.left > 1 ? "s" : ""} left`)}</span>
                   )}
                 </div>
 

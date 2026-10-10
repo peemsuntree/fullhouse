@@ -116,7 +116,6 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
 
       {rows.length === 0 ? (
         <Empty title={t("ยังไม่มีคำขอ", "No requests yet")}>
-          {t("เลือก KOL จากชอร์ตลิสต์แล้วกดส่งตัวเลือก", "Pick KOLs on your shortlist and send picks.")}{" "}
           {slOpen.has(sel) && (
             <Link href={`/venue/nights/${sel}`} className="font-semibold text-brand">
               {t("เปิดชอร์ตลิสต์ →", "Open the shortlist →")}

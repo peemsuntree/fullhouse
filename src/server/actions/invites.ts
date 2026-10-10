@@ -6,6 +6,7 @@ import { withSystem } from "@/db";
 import type { AppRole, AuthUser } from "@/server/auth";
 import { RuleError } from "@/server/domain/errors";
 import { randomToken, sha256 } from "@/server/crypto";
+import { sendEmail } from "@/server/mailer";
 
 /**
  * Invites (S2). Server-only helpers — NOT server actions, so they can't be
@@ -47,7 +48,7 @@ export async function createInvite(input: InviteInput): Promise<{ token: string;
   const venueRole = role === "venue" ? (input.venueRole ?? "manager") : null;
   if (role === "venue" && !venueId) throw new RuleError("Pick the venue");
 
-  return withSystem({ userId: typeof input.invitedBy === "string" ? input.invitedBy : input.invitedBy.id }, async (tx) => {
+  const result = await withSystem({ userId: typeof input.invitedBy === "string" ? input.invitedBy : input.invitedBy.id }, async (tx) => {
     // who is inviting (re-read from the DB — never trust the caller's copy)
     const inviterId = typeof input.invitedBy === "string" ? input.invitedBy : input.invitedBy.id;
     const [inviter] = await tx
@@ -119,9 +120,16 @@ export async function createInvite(input: InviteInput): Promise<{ token: string;
       })
       .returning({ id: invites.id });
     const url = `${appUrl()}/invite/${token}`;
-    if (process.env.NODE_ENV !== "production") console.log(`[invite] ${email} → ${url}`);
     return { token, url, inviteId: row.id, expiresAt };
   });
+  // the link goes straight to the invitee (console in dev); it's also shown to the inviter to share on LINE
+  const th = role === "kol" || role === "pic";
+  await sendEmail(
+    email,
+    th ? "คำเชิญเข้าร่วม Full House" : "You're invited to Full House",
+    `${th ? "เปิดลิงก์นี้เพื่อเข้าร่วม (ใช้ได้ 7 วัน)" : "Open this link to join (valid for 7 days)"}:\n${result.url}`,
+  );
+  return result;
 }
 
 /** What the invitee sees on S2 under "Your role". */

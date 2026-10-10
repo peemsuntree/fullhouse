@@ -166,7 +166,7 @@ export function WalkInPanel({
           ) : (
             <div className="flex flex-col gap-2 p-3">
               <span className="label" style={{ fontSize: 10 }}>
-                {t("F&F ใหม่ · บันทึกลง roster", "NEW F&F · saved to the roster")}
+                {t("F&F ใหม่", "NEW F&F")}
               </span>
               <input
                 value={nn.nickname}

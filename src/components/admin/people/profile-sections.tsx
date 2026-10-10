@@ -192,7 +192,7 @@ export function PayeeCard({ p }: { p: Profile }) {
       </div>
       {p.payee?.needsReview && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hair bg-warn-soft px-4 py-2.5 text-[12px] text-warn-ink">
-          <span>Bank details changed {fmtStamp(p.payee.updatedAt)} — payouts wait until a founder approves.</span>
+          <span>Bank details changed {fmtStamp(p.payee.updatedAt)}</span>
           <ApproveBankButton personId={p.person.id} />
         </div>
       )}
@@ -232,7 +232,6 @@ export function BlocksCard({ p }: { p: Profile }) {
     <div className={CARD}>
       <div className={HEAD}>
         <span className={H}>VENUE BLOCKS · {active.length}</span>
-        <span className={MONO_S}>HIDDEN FROM THAT VENUE&apos;S SHORTLISTS</span>
       </div>
       {p.blocks.length === 0 && <div className="px-4 py-4 text-[13px] text-muted">Not blocked at any venue.</div>}
       {p.blocks.map((b) => (
@@ -371,7 +370,7 @@ export function HistoryList({ p }: { p: Profile }) {
     <div className={CARD}>
       <div className={HEAD}>
         <span className={H}>HISTORY</span>
-        <span className={MONO_S}>CHANGE LOG · NEVER EDITED</span>
+        <span className={MONO_S}>CHANGE LOG</span>
       </div>
       {p.history.length === 0 ? (
         <div className="p-4">

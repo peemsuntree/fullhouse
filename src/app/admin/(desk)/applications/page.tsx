@@ -82,7 +82,7 @@ export default async function ApplicationsPage(props: PageProps<"/admin/applicat
         {d.detail ? (
           <ApplicationDetail key={d.detail.app.id + d.detail.app.status} d={d.detail} />
         ) : (
-          <Empty title="No application selected">Pick someone on the left.</Empty>
+          <Empty title="No application selected" />
         )}
       </div>
     </Page>

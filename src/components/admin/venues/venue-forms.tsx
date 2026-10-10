@@ -257,7 +257,7 @@ export function VenueSectionForm({
             </label>
           ))}
           <label className="flex flex-col gap-1 sm:col-span-2">
-            <span className={lbl}>Reason for the change (optional, goes in the history)</span>
+            <span className={lbl}>Reason (optional)</span>
             <input name="_reason" className={input} />
           </label>
           <div className="flex items-center gap-3 sm:col-span-2">
@@ -422,7 +422,7 @@ export function VenueUsersPanel({ venueId, venueName, users, invites }: { venueI
       )}
       {link && (
         <div className="flex flex-col gap-1 border-b border-line bg-ok-soft px-4 py-3 text-[12px] text-ok-ink">
-          <span className="font-semibold">Invite link (valid 7 days) — send it by LINE or email:</span>
+          <span className="font-semibold">Invite link · valid 7 days</span>
           <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className="h-9 border border-ok bg-white px-2 font-mono text-[11px] text-ink" />
         </div>
       )}
@@ -471,7 +471,7 @@ export function VenueUsersPanel({ venueId, venueName, users, invites }: { venueI
           </div>
         </div>
       ))}
-      {!users.length && !invites.length && <div className="px-4 py-4 text-[13px] text-muted">No venue users yet — invite the owner first.</div>}
+      {!users.length && !invites.length && <div className="px-4 py-4 text-[13px] text-muted">No venue users yet.</div>}
       {err && !adding && <div className="px-4 pt-2 text-[12px] font-semibold text-brand">{err}</div>}
       <p className="px-4 py-3 text-[12px] leading-normal text-muted">Venue users see only {venueName} — enforced in the database, not just the screens.</p>
     </div>
@@ -499,7 +499,7 @@ export function PatternEditor({ venueId, rows, defaultIn, defaultOut }: { venueI
           st.filter((r) => r.slots !== "").map((r) => ({ dow: r.dow, slots: Number(r.slots), checkIn: r.checkIn || null, checkOut: r.checkOut || null })),
           weeks,
         ),
-      (r) => setMsg(weeks ? `Saved. ${r.filled} night(s) filled from the pattern (nights changed by hand are left alone).` : "Pattern saved."),
+      (r) => setMsg(weeks ? `Saved. ${r.filled} night(s) filled.` : "Pattern saved."),
     );
   };
   return (
@@ -534,7 +534,7 @@ export function PatternEditor({ venueId, rows, defaultIn, defaultOut }: { venueI
           />
         </div>
       ))}
-      <span className="text-[11px] text-muted">0 = closed that weekday. Empty = not set.</span>
+      <span className="text-[11px] text-muted">0 = closed. Empty = not set.</span>
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={pending} onClick={() => save(0)} className="h-9 border-[1.5px] border-ink px-3 text-[12px] font-semibold disabled:opacity-50">
           Save pattern

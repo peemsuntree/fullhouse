@@ -10,12 +10,6 @@ export function ForgotForm() {
     return (
       <div className="flex flex-col gap-2 border border-line bg-white p-4">
         <div className="display text-[28px] leading-none">{t("เช็คอีเมลของคุณ", "CHECK YOUR EMAIL")}</div>
-        <div className="text-[14px] leading-snug text-muted">
-          {t(
-            "ถ้ามีบัญชีที่ใช้อีเมลนี้ เราส่งลิงก์ตั้งรหัสผ่านใหม่ไปแล้ว · ลิงก์ใช้ได้ 1 ชั่วโมง",
-            "If that email has an account, we sent a link to set a new password. It works for 1 hour.",
-          )}
-        </div>
       </div>
     );
   return (

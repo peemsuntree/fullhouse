@@ -238,10 +238,6 @@ export function ApplicationDetail({ d }: { d: AppDetail }) {
             {held ? (
               <>
                 <span className="display text-[22px] leading-tight">HELD · POSSIBLE BLACKLIST MATCH</span>
-                <p className="text-[13px] text-muted">
-                  Checked on IG handle, phone, email and ID number. Reject sends the polite email; Link + block ties the account to the blacklisted person and disables it; Approve anyway
-                  only if it&apos;s clearly someone else.
-                </p>
                 <input className={field} placeholder="Internal note (KOL never sees this)" value={note} onChange={(e) => setNote(e.target.value)} />
                 <div className="grid grid-cols-3 gap-2">
                   <button type="button" onClick={() => queue("decline")} className="h-[50px] bg-brand text-[14px] font-semibold text-white">

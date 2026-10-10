@@ -106,7 +106,6 @@ export function TeamManager({ members, canManage }: { members: TeamMember[]; can
             </div>
           ))}
         </div>
-        {!canManage && <span className="text-[13px] text-muted">{t("เฉพาะเจ้าของร้านที่เชิญหรือลบผู้ใช้ได้", "Only the venue owner can invite or remove people.")}</span>}
         {err && <span className="text-[13px] font-semibold text-brand">{err}</span>}
       </div>
 
@@ -161,7 +160,7 @@ export function TeamManager({ members, canManage }: { members: TeamMember[]; can
           {link && (
             <div className="flex flex-col gap-2 bg-ok-soft p-3">
               <span className="text-[13px] font-semibold text-ok-ink">
-                {t("สร้างลิงก์เชิญแล้ว — ส่งให้เขาทาง LINE หรืออีเมล ใช้ได้ 7 วัน", "Invite link ready — send it on LINE or email. It works for 7 days.")}
+                {t("สร้างลิงก์เชิญแล้ว", "Invite link ready")}
               </span>
               <div className="flex gap-2">
                 <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className="h-10 min-w-0 flex-1 border border-line bg-white px-2 font-mono text-[11px]" />

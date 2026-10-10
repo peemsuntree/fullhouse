@@ -13,7 +13,7 @@ import { withSystem } from "@/db";
 import { requireUser, withAuth } from "@/server/auth";
 import { saveUpload } from "@/server/files";
 import { attempt, RuleError } from "@/server/domain/errors";
-import { addWalkIn, confirmBooking, declineBooking, markDoor, undoDoorMark } from "@/server/domain/bookings";
+import { addWalkIn, confirmBooking, declineBooking, markDoor, undoConfirm, undoDecline, undoDoorMark } from "@/server/domain/bookings";
 import { addPerson, matchPerson } from "@/server/domain/people";
 import { decideNightApplication, undoNightApplication } from "@/server/domain/applications";
 import { founderIds, notifyUsers } from "@/server/domain/notify";
@@ -78,6 +78,13 @@ export async function confirmPick(bookingId: string) {
 export async function declinePick(bookingId: string, reason?: string | null) {
   const u = await picUser();
   const r = await attempt(() => declineBooking(u, bookingId, clean(reason ?? null)));
+  refresh();
+  return r ?? {};
+}
+
+export async function undoPick(bookingId: string, state: "confirmed" | "kol" | "declined") {
+  const u = await picUser();
+  const r = await attempt(() => (state === "declined" ? undoDecline(u, bookingId) : undoConfirm(u, bookingId)));
   refresh();
   return r ?? {};
 }

@@ -132,7 +132,7 @@ export async function ShortlistBuilder({ venueNightId, basePath }: { venueNightI
   if (data.kind === "notyours")
     return (
       <Notice tone="warn">
-        {t(`ร้าน ${data.venue} ไม่ได้อยู่ในความดูแลของคุณ`, `${data.venue} isn't assigned to you — only its PIC and founders can build this shortlist.`)}
+        {t(`ร้าน ${data.venue} ไม่ได้อยู่ในความดูแลของคุณ`, `${data.venue} isn't assigned to you.`)}
       </Notice>
     );
 
@@ -153,7 +153,7 @@ export async function ShortlistBuilder({ venueNightId, basePath }: { venueNightI
     n.closed
       ? t("ร้านปิดคืนนี้", "Venue closed this night")
       : n.openSlots === null
-        ? t("ยังไม่ได้ตั้งสล็อต — ส่งลิสต์ไม่ได้", "Not set yet — no shortlist without slots")
+        ? t("ยังไม่ได้ตั้งสล็อต", "Not set yet")
         : setterLabel && n.setAt
           ? `${t("ตั้งโดย", "Set by")} ${setterLabel} · ${fmtNight(bkkToday(n.setAt), lang, { dow: false })} ${fmtTime(n.setAt)}`
           : t("จากรูปแบบรายสัปดาห์", "From the weekly pattern");

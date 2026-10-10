@@ -50,11 +50,10 @@ export default async function StaffSignIn() {
         </div>
         <div className="mt-auto flex flex-col gap-3 lg:mt-0">
           <div className="display text-[44px] leading-[1.1] lg:text-[64px]">STAFF SIGN IN</div>
-          <div className="hidden text-[15px] text-muted lg:block">PIC and founder. Opens your role — founders with PIC nights switch from the nav.</div>
           <PasswordForm staff tone="onWhite" />
         </div>
         <div className="text-center text-[12px] leading-relaxed text-muted lg:mt-auto lg:text-left lg:text-[13px]">
-          {t("เชิญเท่านั้น · ทุกการเข้าสู่ระบบถูกบันทึก", "Invite only · every sign-in is logged")} ·{" "}
+          {t("เชิญเท่านั้น", "Invite only")} ·{" "}
           <Link href="/sign-in" className="font-semibold text-brand">
             {t("ร้าน หน้าประตู หรือ KOL? เข้าที่นี่", "Venue, door or KOL? Main sign-in")}
           </Link>

@@ -165,7 +165,7 @@ export default async function TodayPage() {
           ))}
         </div>
       ) : (
-        <Empty title="No venues open tonight">No bookings or open slots for {fmtNight(tonight)}.</Empty>
+        <Empty title="No venues open tonight" />
       )}
 
       <div className="grid grid-cols-2 gap-px border border-line bg-line">
@@ -184,7 +184,6 @@ export default async function TodayPage() {
         <Link href="/admin/money/receipts" className="bg-white p-3">
           <Label size={10}>Overdue</Label>
           <div className={cn("display mt-1 truncate text-[26px]", num(m.overdue) > 0 && "text-brand")}>{baht(m.overdue)}</div>
-          <div className="mt-0.5 text-[11px] text-muted">venue invoices past due</div>
         </Link>
         <Link href="/admin/money/tax" className="bg-white p-3">
           <Label size={10}>VAT threshold</Label>

@@ -26,14 +26,10 @@ export default async function ResetPage({ params }: { params: Promise<{ token: s
               <div className="display text-[44px] leading-[1.05] lg:text-[56px]">{t("ตั้งรหัสผ่านใหม่", "NEW PASSWORD")}</div>
               <div className="font-mono text-[12px] font-medium text-muted">{r.email}</div>
               <ResetForm token={token} />
-              <div className="text-[12px] text-muted">{t("อุปกรณ์อื่นจะถูกออกจากระบบ", "You'll be signed out on other devices.")}</div>
             </>
           ) : (
             <>
               <div className="display text-[44px] leading-[1.05] lg:text-[56px]">{t("ลิงก์หมดอายุ", "LINK EXPIRED")}</div>
-              <div className="text-[14px] leading-snug text-muted">
-                {t("ลิงก์ตั้งรหัสผ่านใช้ได้ 1 ชั่วโมงและใช้ได้ครั้งเดียว", "Reset links work once and last 1 hour.")}
-              </div>
               <Link href="/forgot" className="display flex h-[54px] items-center justify-center bg-brand text-[20px] text-white">
                 {t("ขอลิงก์ใหม่", "SEND A NEW LINK")}
               </Link>

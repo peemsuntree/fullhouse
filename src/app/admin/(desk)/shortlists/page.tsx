@@ -173,12 +173,12 @@ export default async function ShortlistsIndex({ searchParams }: { searchParams: 
           )}
         </form>
         <div className="flex flex-col gap-1.5 lg:items-end">
-          <span className="label text-[10px]">NIGHT MISSING? ENTER SLOTS FOR THE VENUE</span>
+          <span className="label text-[10px]">ADD A NIGHT</span>
           <NightCreateForm venues={activeVenues.length ? activeVenues : venues} minDate={from} maxDate={addDays(from, 61)} />
         </div>
       </div>
 
-      {!filtered.length && <Empty title="No nights">No venue nights match. Venues set slots in their portal, or enter them above.</Empty>}
+      {!filtered.length && <Empty title="No nights" />}
 
       {[...byNight.entries()].map(([night, list]) => (
         <section key={night} className="border border-line bg-white">

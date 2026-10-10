@@ -204,7 +204,7 @@ export function GuestList({ guests, night, userName }: { guests: DoorGuest[]; ni
           <Segments colors={guests.map((g) => STATE_SEG[g.state])} height={8} className="hidden lg:flex" />
           {night.locked && (
             <div className="bg-ink px-3 py-2.5 text-[13px] text-white">
-              {t("คืนนี้ล็อกแล้ว · เปลี่ยนได้โดย Full House เท่านั้น", "This night is locked. Only Full House can change it now.")}
+              {t("คืนนี้ล็อกแล้ว", "This night is locked.")}
             </div>
           )}
           <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch">
@@ -325,7 +325,6 @@ export function GuestList({ guests, night, userName }: { guests: DoorGuest[]; ni
           ) : (
             <div className="flex flex-col gap-1 border-[1.5px] border-dashed border-edge p-4">
               <div className="display text-[20px] text-faint">{t("แตะชื่อแขก", "TAP A GUEST")}</div>
-              <div className="text-[13px] text-muted">{t("ดูรูป จำนวนคน เวลาเข้า-ออก และเบอร์ PIC", "See photos, pax, in/out times and your PIC's number.")}</div>
             </div>
           )}
         </div>
@@ -378,7 +377,7 @@ function RowNotes({ g }: { g: DoorGuest }) {
   const lang = useLang();
   const notes: { text: string; tone: "brand" | "warn" | "muted" }[] = [];
   if (g.state === "no_entry") notes.push({ text: reasonLabel(g.noEntryReason, lang) ?? t("ไม่ให้เข้า", "Refused"), tone: "brand" });
-  if (g.disputed) notes.push({ text: t("PIC บันทึกต่างกัน · Full House ตรวจสอบ", "PIC recorded a different result · Full House reviews"), tone: "warn" });
+  if (g.disputed) notes.push({ text: t("PIC บันทึกต่างกัน", "PIC recorded a different result"), tone: "warn" });
   else if (g.byPic) notes.push({ text: t("บันทึกโดย PIC", "Recorded by the PIC"), tone: "muted" });
   if (g.state === "out" && g.early) notes.push({ text: t("ออกก่อนเวลา", "Left early"), tone: "muted" });
   if (!notes.length) return null;
@@ -495,7 +494,7 @@ function GuestDetail({ g, night, act, pending, layout }: { g: DoorGuest; night: 
       )}
       {night.locked && (
         <div className="bg-chip px-3 py-2 text-[12px] text-muted">
-          {t("ล็อกแล้ว · เปลี่ยนได้โดย Full House เท่านั้น", "Locked. Only Full House can change it.")}
+          {t("ล็อกแล้ว", "Locked.")}
         </div>
       )}
     </div>

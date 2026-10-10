@@ -94,10 +94,10 @@ function describe(i: InboxItem, hide: (key: string) => void): { tag: string; ton
         sub: i.matchedOn.length ? `Same ${i.matchedOn.join(" and ")}. @${i.igHandle}` : `@${i.igHandle} matched a blacklisted person.`,
         left: {
           label: "Reject",
-          confirm: `Decline ${i.nickname}'s sign-up? They can re-apply after 90 days.`,
+          confirm: `Decline ${i.nickname}'s sign-up?`,
           run: async () => {
             await must(decideApplication(i.appId, "decline", "Held sign-up rejected (blacklist match)"));
-            return { label: "Rejected · can re-apply after 90 days" };
+            return { label: "Rejected" };
           },
         },
         right: {
@@ -117,7 +117,7 @@ function describe(i: InboxItem, hide: (key: string) => void): { tag: string; ton
         tone: "warnSoft",
         edge: "#F2B544",
         title: `${pic} → ${i.venueName} · ${i.nickname}`,
-        sub: `${fmtNight(i.night)} · venue ${baht(i.venuePrice)} / net ${baht(i.netPay)} · margin ${i.pct}% (under ${i.threshold}%). ${
+        sub: `${fmtNight(i.night)} · venue ${baht(i.venuePrice)} / net ${baht(i.netPay)} · margin ${i.pct}%. ${
           i.shortlistStatus === "draft" ? "Shortlist not yet published." : "Published — the venue hasn't picked yet."
         }`,
         left: {
@@ -297,7 +297,7 @@ export function InboxList({ items: initial }: { items: InboxItem[] }) {
 
   return (
     <div className="flex flex-col gap-2.5">
-      {shown.length === 0 && <Empty title="Inbox zero">Nothing is waiting on a founder.</Empty>}
+      {shown.length === 0 && <Empty title="Inbox zero" />}
       {shown.map((i) => (
         <Card key={i.key} item={i} hide={hide} />
       ))}

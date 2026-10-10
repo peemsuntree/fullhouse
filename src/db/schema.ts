@@ -328,6 +328,7 @@ export const joinApplications = pgTable("join_applications", {
   nickname: text("nickname").notNull(),
   type: text("type"),
   subtype: text("subtype"),
+  gender: text("gender"),
   followers: integer("followers"),
   age: smallint("age"),
   area: text("area"),

@@ -173,16 +173,10 @@ export default async function ApplicationsPage() {
         </Link>
       </div>
       {data.groups.length === 0 ? (
-        <Empty title={t("ยังไม่มีใบสมัคร", "No applications")}>{t("เมื่อ KOL สมัครคืนที่ร้านของคุณเปิด จะขึ้นที่นี่", "When KOLs apply to your venues' open nights they show up here.")}</Empty>
+        <Empty title={t("ยังไม่มีใบสมัคร", "No applications")} />
       ) : (
         <ApplicationsBoard groups={data.groups} lowPct={data.lowPct} />
       )}
-      <p className="text-[12px] leading-normal text-muted">
-        {t(
-          "คนที่ถูกระงับหรือ Inactive สมัครไม่ได้ · คนที่ร้านเคยให้ “Not a fit” จะไม่ผ่านอัตโนมัติ · PIC ตั้งราคาสำหรับครั้งนี้เอง ราคาครั้งก่อนเป็นแค่คำแนะนำ · อนุมัติแล้วราคานี้จะอยู่บน shortlist — ถ้า shortlist เผยแพร่แล้ว ร้านจะเห็นการ์ดใหม่ทันที",
-          "Blacklisted and Inactive people can't apply. Anyone the venue passed as “Not a fit” is declined automatically. The PIC sets the price for this send — last time's price is only a hint. Approving puts that price on the shortlist item; if the shortlist is already published, the venue sees the new card right away.",
-        )}
-      </p>
       <Link href="/pic/shortlists" className="font-mono text-[12px] font-semibold text-brand lg:hidden">
         {t("เปิด SHORTLIST BUILDER →", "OPEN SHORTLIST BUILDER →")}
       </Link>

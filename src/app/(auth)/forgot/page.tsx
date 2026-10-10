@@ -19,9 +19,6 @@ export default async function ForgotPage() {
         <Logo width="60%" className="mt-1.5 lg:w-[220px]" />
         <div className="mt-auto flex flex-col gap-3 lg:mt-6">
           <div className="display text-[44px] leading-[1.05] lg:text-[56px]">{t("ลืมรหัสผ่าน", "FORGOT PASSWORD")}</div>
-          <div className="text-[14px] leading-snug text-muted">
-            {t("ใส่อีเมลที่ใช้เข้าสู่ระบบ เราจะส่งลิงก์ตั้งรหัสผ่านใหม่ให้", "Enter the email you sign in with and we'll send you a link to set a new password.")}
-          </div>
           <ForgotForm />
         </div>
         <div className="text-center text-[13px] text-muted lg:text-left">

@@ -369,3 +369,53 @@ export function confirmQueueWhere(picUserId: string | null) {
   );
 }
 
+
+/* ───────────── undo confirm / decline (PIC queue, KOL offers) ───────────── */
+
+const UNDO_MINUTES = 15;
+
+async function assertUndoActor(tx: Tx, u: AuthUser, b: typeof bookings.$inferSelect, venueId: string, at: Date | null) {
+  if (u.role === "kol") {
+    if (u.personId !== b.personId) throw new RuleError("Not your booking");
+    if (!at || Date.now() - at.getTime() > UNDO_MINUTES * 60_000) throw new RuleError("Too late to undo — contact your PIC");
+    return;
+  }
+  await assertStaffForVenue(tx, u, venueId, b.picUserId);
+}
+
+/** Back to "requested" after a confirm (or a KOL's in-app accept). Not once the door has marked them. */
+export async function undoConfirm(u: AuthUser, bookingId: string) {
+  return withSystem({ userId: u.id, reason: "Undo confirm" }, async (tx) => {
+    const { b, v, n } = await loadBooking(tx, bookingId);
+    await assertUndoActor(tx, u, b, v.id, b.kolAcceptedAt ?? b.confirmedAt);
+    if (b.status !== "confirmed") throw new RuleError(`Can't undo — booking is ${b.status}`);
+    if (b.picMark || b.venueMark || b.arrivalAt) throw new RuleError("Already at the door");
+    if (await isNightLocked(tx, n, v)) throw new RuleError("This night is locked");
+    // note: other venues' shortlist items dropped on confirm stay dropped
+    await tx
+      .update(bookings)
+      .set({ status: "requested", confirmedBy: null, confirmedAt: null, kolAcceptedAt: null })
+      .where(eq(bookings.id, bookingId));
+  });
+}
+
+/** Back to "requested" after a decline, if the slot and the person are still free. */
+export async function undoDecline(u: AuthUser, bookingId: string) {
+  return withSystem({ userId: u.id, reason: "Undo decline" }, async (tx) => {
+    const { b, v, n } = await loadBooking(tx, bookingId);
+    await assertUndoActor(tx, u, b, v.id, b.updatedAt);
+    if (b.status !== "declined") throw new RuleError(`Can't undo — booking is ${b.status}`);
+    if (await isNightLocked(tx, n, v)) throw new RuleError("This night is locked");
+    const used = await slotsUsed(tx, n.id);
+    if (used.used + b.pax > (n.openSlots ?? 0)) throw new RuleError("The venue has filled that slot");
+    const [other] = await tx
+      .select({ id: bookings.id })
+      .from(bookings)
+      .where(and(eq(bookings.personId, b.personId), eq(bookings.night, b.night), inArray(bookings.status, ["requested", "confirmed", "attended", "disputed"])));
+    if (other) throw new RuleError("Booked elsewhere that night");
+    await tx.update(bookings).set({ status: "requested", statusReason: null }).where(eq(bookings.id, bookingId));
+    const after = await slotsUsed(tx, n.id);
+    if (after.used >= (n.openSlots ?? 0))
+      await tx.update(shortlists).set({ status: "confirmed", venueConfirmedAt: new Date() }).where(and(eq(shortlists.venueNightId, n.id), eq(shortlists.status, "published")));
+  });
+}

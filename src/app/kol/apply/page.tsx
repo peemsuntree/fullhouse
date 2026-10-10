@@ -85,6 +85,7 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
         nickname: joinApplications.nickname,
         type: joinApplications.type,
         subtype: joinApplications.subtype,
+        gender: joinApplications.gender,
         followers: joinApplications.followers,
         age: joinApplications.age,
         area: joinApplications.area,
@@ -197,11 +198,8 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
           <span className="display text-[48px] leading-none">{t("ขอบคุณ", "THANK YOU")}</span>
           <span className="text-[14px] leading-normal text-body2">
             {waitlisted
-              ? t(
-                  "เราเก็บโปรไฟล์ของคุณไว้ในรายชื่อสำรอง · จะติดต่อกลับเมื่อมีงานที่เหมาะกับคุณ",
-                  "We've kept your profile on our reserve list · we'll be in touch when a night fits you",
-                )
-              : t("ตอนนี้ยังไม่ใช่จังหวะที่เหมาะ — ขอบคุณที่สนใจ Full House", "It's not the right fit just now — thank you for your interest in Full House")}
+              ? t("เราเก็บโปรไฟล์ของคุณไว้ในรายชื่อสำรอง", "We've kept your profile on our reserve list")
+              : t("ตอนนี้ยังไม่ใช่จังหวะที่เหมาะ", "It's not the right fit just now")}
           </span>
           {!waitlisted && app.reapplyAfter && (
             <div className="flex justify-between bg-paper px-3.5 py-3 font-mono text-[12px] font-medium">
@@ -224,6 +222,7 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
     tiktok: app?.tiktok ?? "",
     type: app?.type ?? "",
     subtype: app?.subtype ?? "",
+    gender: app?.gender ?? "",
     age: app?.age ? String(app.age) : "",
     phone: app?.phone ?? "",
     area: app?.area ?? "",

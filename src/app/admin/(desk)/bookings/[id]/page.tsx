@@ -189,7 +189,7 @@ export default async function BookingDetail({ params }: { params: Promise<{ id: 
       <div className="border border-line bg-white">
         <div className="flex items-baseline justify-between border-b border-line px-4 py-3">
           <span className="display text-[22px]">HISTORY</span>
-          <span className="font-mono text-[11px] text-muted">CHANGE LOG · NEVER EDITED</span>
+          <span className="font-mono text-[11px] text-muted">CHANGE LOG</span>
         </div>
         {!log.length && <div className="px-4 py-4 text-[13px] text-muted">No changes recorded.</div>}
         {log.map((l) => (

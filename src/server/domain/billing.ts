@@ -23,6 +23,7 @@ import {
   invoiceBalance,
   invoiceLines,
   invoiceTotals,
+  nightsLabel,
   periodLabel,
   unspentBudget,
   type BillBooking,
@@ -111,7 +112,68 @@ export async function periodBookings(tx: Tx, venueId: string, start: ISODate, en
 export async function computeLines(tx: Tx, venueId: string, start: ISODate, end: ISODate, exceptInvoiceId?: string | null) {
   const billed = await billedBookingIds(tx, venueId, exceptInvoiceId);
   const bs = (await periodBookings(tx, venueId, start, end)).filter((b) => !billed.has(b.id));
-  return invoiceLines(bs);
+  const base = invoiceLines(bs);
+  const adj = await adjustmentLines(tx, venueId, start, exceptInvoiceId);
+  if (!adj.length) return base;
+  return { ...base, lines: [...base.lines, ...adj], subtotal: fromSatang(toSatang(base.subtotal) + adj.reduce((x, l) => x + toSatang(l.amount), 0)) };
+}
+
+/**
+ * Corrections to bookings that were already invoiced (a dispute decided or a
+ * status fixed after the invoice went out) land on the venue's next invoice:
+ *  - credit: charged on a live invoice, no longer Attended → minus its venue price
+ *  - late charge: now Attended, its night was on a live invoice but it wasn't charged
+ */
+export async function adjustmentLines(tx: Tx, venueId: string, before: ISODate, exceptInvoiceId?: string | null): Promise<DraftLine[]> {
+  const live = await tx
+    .select({ number: invoices.number, start: invoices.periodStart, end: invoices.periodEnd, kind: invoiceLinesT.kind, amount: invoiceLinesT.amount, unit: invoiceLinesT.unitPrice, ids: invoiceLinesT.bookingIds })
+    .from(invoiceLinesT)
+    .innerJoin(invoices, eq(invoices.id, invoiceLinesT.invoiceId))
+    .where(
+      and(
+        eq(invoices.venueId, venueId),
+        inArray(invoices.status, ["issued", "part_paid", "paid"]),
+        exceptInvoiceId ? ne(invoices.id, exceptInvoiceId) : undefined,
+      ),
+    );
+  const charged = new Map<string, { unit: string; number: string | null }>();
+  const settled = new Set<string>(); // already credited or late-charged
+  for (const l of live) {
+    if ((l.kind === "kol" || l.kind === "ff") && toSatang(l.amount) > 0) for (const id of l.ids) charged.set(id, { unit: l.unit, number: l.number });
+    if (l.kind === "credit" || l.kind === "late_charge") for (const id of l.ids) settled.add(id);
+  }
+  const periods = live.map((l) => [l.start, l.end] as const);
+  const candidates = await tx
+    .select({ id: bookings.id, night: bookings.night, status: bookings.status, venuePrice: bookings.venuePrice, nickname: people.nickname })
+    .from(bookings)
+    .innerJoin(people, eq(people.id, bookings.personId))
+    .where(and(eq(bookings.venueId, venueId), sql`${bookings.night} < ${before}`))
+    .orderBy(asc(bookings.night));
+  const out: DraftLine[] = [];
+  for (const b of candidates) {
+    if (settled.has(b.id)) continue;
+    const c = charged.get(b.id);
+    if (c && b.status !== "attended" && b.status !== "disputed") {
+      out.push({
+        description: `Credit · ${b.nickname} · ${nightsLabel([b.night])} · ${b.status === "no_show" ? "no-show" : b.status.replace("_", " ")} (was ${c.number ?? "invoiced"})`,
+        qty: 1,
+        unitPrice: fromSatang(-toSatang(c.unit)),
+        amount: fromSatang(-toSatang(c.unit)),
+        kind: "credit",
+        bookingIds: [b.id],
+      });
+    } else if (!c && b.status === "attended" && toSatang(b.venuePrice) > 0 && periods.some(([s0, e0]) => b.night >= s0 && b.night <= e0)) {
+      out.push({
+        description: `Late charge · ${b.nickname} · ${nightsLabel([b.night])}`,
+        qty: 1,
+        unitPrice: fromSatang(toSatang(b.venuePrice)),
+        amount: fromSatang(toSatang(b.venuePrice)),
+        kind: "late_charge",
+        bookingIds: [b.id],
+      });
+    }
+  }
+  return out;
 }
 
 function totalsFor(subtotal: Money, v: { withholdsWht: boolean }, s: Awaited<ReturnType<typeof companySettings>>) {
@@ -175,6 +237,7 @@ async function draftRegular(tx: Tx, u: AuthUser, venueId: string, start: ISODate
   const s = await companySettings(tx);
   const r = await computeLines(tx, venueId, start, end, ex?.id);
   if (!r.lines.length) throw new RuleError("Nothing to bill in this period.");
+  if (toSatang(r.subtotal) < 0) throw new RuleError("Credits are larger than this period's charges — carry them to the next invoice.");
   const t = totalsFor(r.subtotal, v, s);
   let id = ex?.id;
   if (id) {
