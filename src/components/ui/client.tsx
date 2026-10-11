@@ -307,11 +307,15 @@ export function Drawer({
   const [closing, setClosing] = useState(false);
   const close = useCallback(() => {
     setClosing(true);
-    setTimeout(() => {
-      onClose();
-      setClosing(false);
-    }, 200);
+    // stay slid-out until the parent unmounts us (a route drawer waits for navigation) — resetting here flashed it back in
+    setTimeout(onClose, 200);
   }, [onClose]);
+  // reopened after a close (state drawers): start from the slide-in again
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setClosing(false);
+  }
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => e.key === "Escape" && close();
