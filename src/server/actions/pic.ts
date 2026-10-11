@@ -18,6 +18,7 @@ import { addPerson, blacklistPerson, matchPerson } from "@/server/domain/people"
 import { decideNightApplication, undoNightApplication } from "@/server/domain/applications";
 import { founderIds, notifyUsers } from "@/server/domain/notify";
 import { normalizeHandle, isValidHandle } from "@/lib/handles";
+import { parseFollowers } from "@/lib/money";
 import { SCOPE_COOKIE } from "@/app/pic/_lib/scope";
 import { photoUrls } from "@/app/pic/_lib/data";
 import { createInvite } from "@/server/actions/invites";
@@ -43,13 +44,13 @@ function money(v: string | number | null | undefined): string | null {
 }
 
 /** "24.5K" / "1.2M" / "24,500" → 24500 */
+/** Exact follower count only ("88,213") — never "88K", so the real number is kept. */
 function followers(v: string | null | undefined): number | null {
-  const s = (v ?? "").trim().toUpperCase().replace(/,/g, "");
-  if (!s) return null;
-  const m = s.match(/^(\d+(?:\.\d+)?)\s*([KM])?$/);
-  if (!m) throw new RuleError("Followers: ใส่ตัวเลข เช่น 24.5K");
-  const n = Number(m[1]) * (m[2] === "M" ? 1_000_000 : m[2] === "K" ? 1000 : 1);
-  return Math.round(n);
+  try {
+    return parseFollowers(v);
+  } catch {
+    throw new RuleError("Followers: ใส่จำนวนเต็ม เช่น 88,213");
+  }
 }
 
 function clean(v: FormDataEntryValue | string | null | undefined): string | null {

@@ -5,6 +5,7 @@ import { Photo } from "@/components/ui";
 import { DrawerClose } from "@/components/ui/client";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/cn";
+import { followersFull, followersShort, followersTyping } from "@/lib/money";
 import { addPhotoAction, picBlacklistAction, removePhotoAction, updatePersonAction, type PersonEdit } from "@/server/actions/pic";
 import type { PersonData } from "@/app/pic/_lib/roster";
 
@@ -34,12 +35,7 @@ const PAYEE_FIELD: Record<string, [string, string]> = {
   needs_review: ["รอผู้ก่อตั้งตรวจ", "founder review"],
 };
 
-function fmtFollowers(n: number | null) {
-  if (n === null) return "";
-  if (n >= 1_000_000) return `${+(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1000) return `${+(n / 1000).toFixed(1)}K`;
-  return String(n);
-}
+const parseFollowersSafe = (v: string) => Number(v.replace(/\D/g, "")) || null;
 
 /** P8 edit — PIC fields only (no tiers, no ID / bank). Every save is logged. */
 export function PersonEditor({ data, closeHref, types, framed = true }: { data: PersonData; closeHref: string; types: string[]; framed?: boolean }) {
@@ -52,7 +48,7 @@ export function PersonEditor({ data, closeHref, types, framed = true }: { data: 
     type: p.type ?? "",
     subtype: p.subtype ?? "",
     gender: p.gender ?? "",
-    followers: fmtFollowers(p.followers),
+    followers: followersFull(p.followers),
     phone: p.phone ?? "",
     email: p.email ?? "",
     area: p.area ?? "",
@@ -73,6 +69,7 @@ export function PersonEditor({ data, closeHref, types, framed = true }: { data: 
   const dirty = JSON.stringify(f) !== JSON.stringify(initial);
 
   const set = <K extends keyof PersonEdit>(k: K, v: PersonEdit[K]) => {
+    if (k === "followers") v = followersTyping(v as string) as PersonEdit[K];
     setF((x) => ({ ...x, [k]: v }));
     setOk(false);
   };
@@ -106,7 +103,11 @@ export function PersonEditor({ data, closeHref, types, framed = true }: { data: 
       router.refresh();
     });
 
-  const input = (k: keyof PersonEdit, label: string, opts: { mono?: boolean; list?: string; type?: string; placeholder?: string } = {}) => (
+  const input = (
+    k: keyof PersonEdit,
+    label: string,
+    opts: { mono?: boolean; list?: string; type?: string; placeholder?: string; inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"] } = {},
+  ) => (
     <label className="flex min-w-0 flex-col gap-1">
       <span className="label" style={{ fontSize: 10 }}>
         {label}
@@ -117,6 +118,7 @@ export function PersonEditor({ data, closeHref, types, framed = true }: { data: 
         disabled={locked}
         list={opts.list}
         type={opts.type}
+        inputMode={opts.inputMode}
         placeholder={opts.placeholder}
         className={cn("h-10 w-full min-w-0 border border-edge bg-white px-2.5 text-[13px] outline-none focus:border-ink disabled:bg-paper", opts.mono && "font-mono")}
       />
@@ -191,7 +193,11 @@ export function PersonEditor({ data, closeHref, types, framed = true }: { data: 
           {input("igHandle", "IG HANDLE", { mono: true })}
           {input("type", "TYPE", { list: "pic-types" })}
           {input("subtype", "SUBTYPE")}
-          {input("followers", `FOLLOWERS${p.followersCheckedAt ? t(` · เช็ค ${p.followersCheckedAt.slice(5)}`, ` · checked ${p.followersCheckedAt.slice(5)}`) : ""}`, { mono: true, placeholder: "24.5K" })}
+          {input(
+            "followers",
+            `FOLLOWERS${f.followers ? ` · ${followersShort(parseFollowersSafe(f.followers))}` : ""}${p.followersCheckedAt ? t(` · เช็ค ${p.followersCheckedAt.slice(5)}`, ` · checked ${p.followersCheckedAt.slice(5)}`) : ""}`,
+            { mono: true, placeholder: "88,213", inputMode: "numeric" },
+          )}
           <label className="flex min-w-0 flex-col gap-1">
             <span className="label" style={{ fontSize: 10 }}>
               PIC

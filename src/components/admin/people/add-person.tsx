@@ -1,4 +1,5 @@
 "use client";
+import { followersTyping, parseFollowers } from "@/lib/money";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Input, Select, Textarea } from "@/components/ui";
@@ -28,9 +29,13 @@ export function AddPersonButton({ pics, types }: { pics: { id: string; name: str
           action={(fd) => {
             setErr(null);
             const s = (k: string) => String(fd.get(k) ?? "").trim();
-            const f = s("followers").replace(/[,\s]/g, "");
-            const mult = /k$/i.test(f) ? 1000 : /m$/i.test(f) ? 1_000_000 : 1;
-            const followers = f ? Math.round(parseFloat(f) * mult) : null;
+            let followers: number | null;
+            try {
+              followers = parseFollowers(s("followers"));
+            } catch (e) {
+              setErr((e as Error).message);
+              return;
+            }
             start(async () => {
               const r = await addPersonAction({
                 igHandle: s("igHandle"),
@@ -39,7 +44,7 @@ export function AddPersonButton({ pics, types }: { pics: { id: string; name: str
                 type: s("type") || null,
                 subtype: s("subtype") || null,
                 gender: s("gender") || null,
-                followers: followers && !Number.isNaN(followers) ? followers : null,
+                followers,
                 phone: s("phone") || null,
                 email: s("email") || null,
                 remarks: s("remarks") || null,
@@ -91,7 +96,7 @@ export function AddPersonButton({ pics, types }: { pics: { id: string; name: str
               <Input name="subtype" placeholder="Fashion, House…" />
             </Field>
             <Field label="FOLLOWERS">
-              <Input name="followers" placeholder="48.2K" inputMode="decimal" />
+              <Input name="followers" placeholder="88,213" inputMode="numeric" className="font-mono" onChange={(e) => (e.currentTarget.value = followersTyping(e.currentTarget.value))} />
             </Field>
             <Field label="GENDER">
               <Select name="gender" defaultValue="">

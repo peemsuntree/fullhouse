@@ -51,12 +51,28 @@ export function bahtShort(v: Money): string {
   return `${n < 0 ? "−" : ""}฿${s}`;
 }
 /** 126K / 9.8K / 1.2M */
+/** Followers are stored as the exact count; lists show them short: 88,213 → "88.2K", 1,250,000 → "1.3M". */
 export function followersShort(n: number | null | undefined): string {
   if (n === null || n === undefined) return "—";
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 10_000) return `${Math.round(n / 1000)}K`;
   if (n >= 1000) return `${(n / 1000).toFixed(1)}K`;
   return String(n);
+}
+/** Exact count for inputs: 88213 → "88,213". */
+export function followersFull(n: number | null | undefined): string {
+  return n === null || n === undefined ? "" : n.toLocaleString("en-US");
+}
+/** Typed follower count → integer. Only whole numbers ("88,213"); "88K" is refused so the exact count is kept. */
+export function parseFollowers(v: string | null | undefined): number | null {
+  const s = (v ?? "").replace(/[,\s]/g, "");
+  if (!s) return null;
+  if (!/^\d+$/.test(s)) throw new Error("Followers: enter the full number, e.g. 88,213");
+  return Number(s);
+}
+/** Keep only digits while typing and group them: "88213" → "88,213". */
+export function followersTyping(v: string): string {
+  const d = v.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+  return d ? Number(d).toLocaleString("en-US") : "";
 }
 export function margin(venuePrice: Money, netPay: Money): string {
   return sub(venuePrice, netPay);

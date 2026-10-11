@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useT } from "@/lib/i18n/client";
 import { normalizeHandle } from "@/lib/handles";
 import { cn } from "@/lib/cn";
+import { followersTyping } from "@/lib/money";
 import { addPersonAction, checkHandleAction, type HandleCheck } from "@/server/actions/pic";
 
 /**
@@ -102,6 +103,8 @@ export function AddPersonForm({ openHrefBase, closeHref, types, phone }: { openH
         type={opts.type}
         list={opts.list}
         placeholder={opts.placeholder}
+        inputMode={name === "followers" ? "numeric" : undefined}
+        onChange={name === "followers" ? (e) => (e.currentTarget.value = followersTyping(e.currentTarget.value)) : undefined}
         className={cn("w-full min-w-0 border border-edge bg-white px-3 outline-none focus:border-ink", phone ? "h-12 text-[15px]" : "h-10 text-[13px]", opts.mono && "font-mono")}
       />
     </label>
@@ -152,7 +155,7 @@ export function AddPersonForm({ openHrefBase, closeHref, types, phone }: { openH
         </label>
         {field("type", "TYPE", { placeholder: "Model", list: "pic-add-types" })}
         {field("subtype", "SUBTYPE", { placeholder: "Fashion" })}
-        {field("followers", "FOLLOWERS", { placeholder: t("เช่น 24.5K", "e.g. 24.5K"), mono: true })}
+        {field("followers", "FOLLOWERS", { placeholder: t("เช่น 88,213", "e.g. 88,213"), mono: true })}
         {field("phone", t("เบอร์", "PHONE"), { type: "tel", placeholder: "08x-xxx-xxxx" })}
         <div className={cn(!phone && "col-span-2")}>{field("email", t("EMAIL สำหรับคำเชิญ", "EMAIL FOR THE INVITE"), { type: "email", placeholder: "name@email.com" })}</div>
         <datalist id="pic-add-types">

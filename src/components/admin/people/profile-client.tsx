@@ -1,4 +1,5 @@
 "use client";
+import { followersFull } from "@/lib/money";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Input, Photo, Select, Textarea } from "@/components/ui";
@@ -134,8 +135,12 @@ export function EditPersonButton({ id, initial, pics, types }: { id: string; ini
             <Field label="FOLLOWERS">
               <Input
                 inputMode="numeric"
-                value={v.followers ?? ""}
-                onChange={(e) => set("followers", e.target.value === "" ? null : Number(e.target.value.replace(/\D/g, "")))}
+                className="font-mono"
+                value={followersFull(v.followers)}
+                onChange={(e) => {
+                  const d = e.target.value.replace(/\D/g, "");
+                  set("followers", d === "" ? null : Number(d));
+                }}
               />
             </Field>
             <Field label="GENDER">
