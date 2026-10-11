@@ -57,8 +57,11 @@ export default async function PicLayout({ children }: LayoutProps<"/pic">) {
         user={{ name: u.name, role: isFounder ? "FOUNDER · PIC" : "PIC" }}
         controls={isFounder && u.alsoPic ? <RoleSwitch current="pic" compact /> : null}
       >
-        {children}
-        <PicTabs items={tabs} />
+        {/* tabs pinned to the bottom of the screen even when the page is short */}
+        <div className="flex min-h-dvh flex-col">
+          <div className="flex-1">{children}</div>
+          <PicTabs items={tabs} />
+        </div>
       </AppShell>
     </LangProvider>
   );
