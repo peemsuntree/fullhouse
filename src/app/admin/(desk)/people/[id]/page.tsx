@@ -204,7 +204,7 @@ export default async function PersonPage(props: PageProps<"/admin/people/[id]">)
               <BlocksCard p={p} />
             </div>
           )}
-          {tab === "rates" && <RatesCard p={p} />}
+          {tab === "rates" && <RatesCard p={p} editable />}
           {tab === "payee" && (
             <div className="grid gap-[18px] xl:grid-cols-2">
               <PayeeCard p={p} />

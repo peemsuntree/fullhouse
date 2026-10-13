@@ -5,6 +5,7 @@ import { baht, margin } from "@/lib/money";
 import type { Profile } from "@/server/queries/founder";
 import { ApproveBankButton, PayeeReveal } from "./profile-client";
 import { ReasonAction } from "./reason-action";
+import { RateEdit } from "@/components/admin/rates/rate-forms";
 import { FEE_LABEL, MISSING_LABEL, OFFER_LABEL, fmtStamp, shortDate } from "./labels";
 
 const CARD = "border border-line bg-white";
@@ -55,7 +56,9 @@ function RotationRow({ venue, counts }: { venue: string; counts: number[] }) {
 
 /* ───────── rates ───────── */
 
-export function RatesCard({ p }: { p: Profile }) {
+/** Rates per venue. `editable` (the Rates tab) adds SET on each row: a standing rate for this KOL at that venue. */
+export function RatesCard({ p, editable }: { p: Profile; editable?: boolean }) {
+  const cols = editable ? "grid-cols-[minmax(0,1fr)_56px_80px_80px_80px_40px]" : "grid-cols-[minmax(0,1fr)_56px_80px_80px_80px]";
   const a = p.avg;
   return (
     <div className={CARD}>
@@ -65,15 +68,16 @@ export function RatesCard({ p }: { p: Profile }) {
           {a.nights ? `90D AVG ${baht(a.venuePrice)} · NET ${baht(a.netPay)} · MARGIN ${baht(a.margin)} · ${a.nights} NIGHTS` : "NO ATTENDED NIGHTS IN 90 DAYS"}
         </span>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_56px_80px_80px_80px] gap-2 border-b border-line px-4 py-2 font-mono text-[10px] font-medium text-muted">
+      <div className={cn("grid gap-2 border-b border-line px-4 py-2 font-mono text-[10px] font-medium text-muted", cols)}>
         <span>VENUE</span>
         <span>SOURCE</span>
         <span className="text-right">VENUE</span>
         <span className="text-right">NET</span>
         <span className="text-right">MARGIN</span>
+        {editable && <span />}
       </div>
       {p.rates.map((r) => (
-        <div key={r.venueId} className="grid grid-cols-[minmax(0,1fr)_56px_80px_80px_80px] items-center gap-2 border-b border-hair px-4 py-2.5 text-[13px] last:border-b-0">
+        <div key={r.venueId} className={cn("grid items-center gap-2 border-b border-hair px-4 py-2.5 text-[13px] last:border-b-0", cols)}>
           <span className="truncate">
             {r.venue}
             {r.nights ? <span className="text-muted"> · {r.nights}×</span> : null}
@@ -84,6 +88,7 @@ export function RatesCard({ p }: { p: Profile }) {
           <span className="text-right font-mono text-[12px] font-semibold">{baht(r.venuePrice)}</span>
           <span className="text-right font-mono text-[12px] font-medium text-muted">{baht(r.netPay)}</span>
           <span className="text-right font-mono text-[12px] font-semibold">{r.venuePrice ? baht(margin(r.venuePrice, r.netPay)) : "—"}</span>
+          {editable && <RateEdit personId={p.person.id} venueId={r.venueId} venuePrice={r.venuePrice} netPay={r.netPay} today={p.today} lowPct={p.lowPct} />}
         </div>
       ))}
       <div className="flex flex-wrap justify-between gap-2 bg-paper px-4 py-2.5 text-[12px] text-muted">

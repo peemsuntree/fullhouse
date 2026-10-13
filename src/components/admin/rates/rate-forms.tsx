@@ -3,7 +3,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { marginPct } from "@/lib/money";
-import { setRate, setTier } from "@/app/admin/(desk)/rates/actions";
+import { setRate, setTier } from "@/server/actions/rates";
 
 const box = "flex h-10 items-center gap-1 border-[1.5px] px-2";
 const inp = "w-full min-w-0 bg-transparent font-mono text-[14px] font-semibold outline-none";
@@ -127,5 +127,23 @@ export function TierRow({ id, label, venuePrice, netPay }: { id: string; label: 
       </div>
       {err && <div className="text-[11px] font-semibold text-brand">{err}</div>}
     </div>
+  );
+}
+
+/** "Set" on a profile rate row → the rate form on its own line under the row (sits inside the row's grid). */
+export function RateEdit(p: { personId: string; venueId: string; venuePrice: string | null; netPay: string | null; today: string; lowPct: number }) {
+  const [open, setOpen] = useState(false);
+  const whole = (v: string | null) => (v ? String(Math.round(Number(v))) : "");
+  return (
+    <>
+      <button type="button" onClick={() => setOpen((o) => !o)} className="justify-self-end font-mono text-[11px] font-semibold text-brand">
+        {open ? "CLOSE" : "SET"}
+      </button>
+      {open && (
+        <div className="col-span-full border-t border-hair pt-2.5">
+          <SetRateForm personId={p.personId} venueId={p.venueId} defaultPrice={whole(p.venuePrice)} defaultNet={whole(p.netPay)} today={p.today} lowPct={p.lowPct} />
+        </div>
+      )}
+    </>
   );
 }

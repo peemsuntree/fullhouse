@@ -662,6 +662,8 @@ export async function personProfile(id: string, opts: { history?: boolean } = {}
       accessViews,
       lastAttended,
       pics: await picOptions(tx),
+      today: bkkToday(),
+      lowPct: num((await tx.select({ v: settings.lowMarginPct }).from(settings).limit(1))[0]?.v ?? "25"),
       types: (await rows<{ type: string }>(tx, sql`select distinct type from people where type is not null and deleted_at is null order by 1`)).map((r) => r.type),
     };
   });

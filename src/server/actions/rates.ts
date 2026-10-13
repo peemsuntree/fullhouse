@@ -32,7 +32,7 @@ export async function setRate(personId: string, venueId: string, venuePrice: str
     );
     return { ok: true as const };
   });
-  revalidatePath("/admin/rates");
+  revalidatePath("/admin/people", "layout");
   revalidatePath("/admin/settings");
   revalidatePath("/admin/shortlists", "layout");
   return r;
@@ -50,7 +50,7 @@ export async function setTier(id: string, venuePrice: string, netPay: string) {
     });
     return { ok: true as const };
   });
-  revalidatePath("/admin/rates");
+  revalidatePath("/admin/people", "layout");
   revalidatePath("/admin/settings");
   revalidatePath("/admin/shortlists", "layout");
   return r;
