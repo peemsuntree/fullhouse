@@ -2,21 +2,20 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/ui";
 import { LangToggle } from "@/components/ui/client";
-import { SignUpForm } from "@/components/kol/sign-up-form";
+import { LineButton } from "@/components/auth/line-button";
 import { getAuth, homeFor } from "@/server/auth";
 import { getT } from "@/lib/i18n/server";
-import { oauthEnabled } from "@/server/oauth";
 
 export const metadata = { title: "Sign up" };
 
-/** KOL self sign-up (S1 → K0). Accounts start pending; the app opens after a founder approves. */
-export default async function SignUp() {
+/** KOL self sign-up (S1 → K0), LINE only. Accounts start pending; the app opens after a founder approves. */
+export default async function SignUp({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const u = await getAuth();
   if (u) redirect(homeFor(u));
   const { t } = await getT("th");
-  const oauth = oauthEnabled();
+  const { error } = await searchParams;
   const steps = [
-    ["1", t("สร้างบัญชี", "Create account"), t("LINE · Google · อีเมล", "LINE · Google · email")],
+    ["1", t("สร้างบัญชี", "Create account"), t("ด้วย LINE", "With LINE")],
     ["2", t("กรอกใบสมัคร", "Apply"), t("ภาพหน้าจอ IG + รูป 3 รูป", "IG screenshot + 3 photos")],
     ["3", t("รออนุมัติ", "Approval"), t("ปกติไม่เกิน 3 วัน", "Usually within 3 days")],
   ];
@@ -56,28 +55,8 @@ export default async function SignUp() {
             ))}
           </div>
           <div className="mt-auto flex flex-col gap-3 lg:mt-2">
-            {(oauth.line || oauth.google) && (
-              <>
-                {oauth.line && (
-                  <a href="/api/auth/line" className="flex h-[52px] items-center justify-center gap-2 bg-line-app text-[15px] font-bold text-white">
-                    <span className="flex h-5 w-[26px] items-center justify-center bg-white font-mono text-[8px] font-bold text-line-app">LINE</span>
-                    {t("สมัครด้วย LINE", "Continue with LINE")}
-                  </a>
-                )}
-                {oauth.google && (
-                  <a href="/api/auth/google" className="flex h-[52px] items-center justify-center gap-2 bg-white text-[15px] font-semibold text-ink">
-                    <span className="flex h-5 w-5 items-center justify-center bg-ink text-[12px] font-bold text-white">G</span>
-                    {t("สมัครด้วย Google", "Continue with Google")}
-                  </a>
-                )}
-                <div className="flex items-center gap-2.5 font-mono text-[11px] font-medium">
-                  <div className="h-px flex-1 bg-white/50" />
-                  {t("หรือใช้อีเมล / OR EMAIL", "OR EMAIL")}
-                  <div className="h-px flex-1 bg-white/50" />
-                </div>
-              </>
-            )}
-            <SignUpForm />
+            {error && <div className="bg-white px-3 py-2 text-[13px] font-semibold text-brand">{error}</div>}
+            <LineButton label={t("สมัครด้วย LINE", "Continue with LINE")} />
           </div>
         </div>
         <Link href="/sign-in" className="flex items-center justify-between gap-3 bg-white px-5 py-4 text-ink lg:px-24 lg:py-5">

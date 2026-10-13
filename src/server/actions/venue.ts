@@ -257,7 +257,7 @@ export async function inviteTeamMember(input: { email: string; name?: string; ro
         .select({ id: users.id, email: users.email })
         .from(users)
         .where(and(eq(users.venueId, u.venueId), isNull(users.deletedAt)));
-      if (team.some((t) => t.email.toLowerCase() === d.email)) throw new RuleError("Already on your team");
+      if (team.some((t) => (t.email ?? "").toLowerCase() === d.email)) throw new RuleError("Already on your team");
       // a new invite replaces any open one for the same email
       const open = await tx
         .select({ id: invites.id, email: invites.email })

@@ -35,7 +35,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const d = await withAuth(async (tx) => {
     const staff = await tx.select({ id: users.id, name: users.name, email: users.email }).from(users);
     const names = new Map(staff.map((u) => [u.id, u.name]));
-    const userIds = sp.user ? staff.filter((u) => u.name.toLowerCase().includes(sp.user!.toLowerCase()) || u.email.toLowerCase().includes(sp.user!.toLowerCase())).map((u) => u.id) : null;
+    const userIds = sp.user ? staff.filter((u) => u.name.toLowerCase().includes(sp.user!.toLowerCase()) || (u.email ?? "").toLowerCase().includes(sp.user!.toLowerCase())).map((u) => u.id) : null;
     if (log === "changes") {
       const w: (SQL | undefined)[] = [
         sp.table ? eq(changeLog.tableName, sp.table) : undefined,

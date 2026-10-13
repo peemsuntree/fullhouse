@@ -7,6 +7,7 @@ import { LANG_COOKIE } from "@/lib/i18n/server";
 import { findOpenInvite, roleDescription, roleLabel } from "@/server/actions/invites";
 import { oauthEnabled } from "@/server/oauth";
 import { AcceptForm } from "./accept-form";
+import { LineButton } from "@/components/auth/line-button";
 import { continueWithProvider } from "./actions";
 
 export const metadata = { title: "Accept invite" };
@@ -55,7 +56,8 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   const kicker = `${t("คำเชิญจาก", "INVITE FROM")} ${(inv.inviterName ?? "Full House").toUpperCase()}${inviterRole ? ` · ${inviterRole}` : ""}`;
   const joinLabel = isVenue && inv.venueName ? `${t("เข้าร่วม", "JOIN")} ${inv.venueName.toUpperCase()}` : t("เข้าร่วม FULL HOUSE", "JOIN FULL HOUSE");
   const oauth = oauthEnabled();
-  const social = (inv.role === "venue" || inv.role === "kol") && (oauth.google || oauth.line);
+  // KOLs: LINE only (above). Venue teams can also use Google or LINE instead of a password.
+  const social = inv.role === "venue" && (oauth.google || oauth.line);
 
   return (
     <LangProvider lang={lang}>
@@ -100,7 +102,13 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
             <div className="px-3.5 py-3 text-[13px] leading-snug text-body2">{roleDescription(inv.role, inv.venueRole, t)}</div>
           </div>
 
-          <AcceptForm token={token} joinLabel={joinLabel} />
+          {inv.role === "kol" ? (
+            <form action={continueWithProvider.bind(null, token, "line")}>
+              <LineButton submit label={t("รับคำเชิญด้วย LINE", "Accept with LINE")} />
+            </form>
+          ) : (
+            <AcceptForm token={token} joinLabel={joinLabel} />
+          )}
 
           {social && (
             <>
@@ -133,7 +141,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
             </>
           )}
 
-          {(isVenue || inv.role === "kol") && (
+          {isVenue && (
             <div className="mt-auto text-center text-[13px]">{t("จากนั้นเชื่อม LINE เพื่อรับแจ้งเตือน shortlist", "Then link LINE to get shortlist alerts")}</div>
           )}
         </div>

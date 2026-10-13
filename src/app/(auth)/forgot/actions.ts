@@ -22,7 +22,8 @@ export async function requestPasswordReset(_prev: ForgotState, form: FormData): 
   const parsed = z.string().trim().email().max(200).safeParse(form.get("email"));
   if (!parsed.success) return { error: "Enter your email" };
   const u = await findUserByEmail(parsed.data);
-  if (u && u.status !== "disabled") {
+  // KOLs have no password (LINE only) — same answer, nothing sent
+  if (u && u.status !== "disabled" && u.role !== "kol") {
     const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
     await withSystem({ userId: u.id }, async (tx) => {
       const [recent] = await tx
@@ -37,6 +38,7 @@ export async function requestPasswordReset(_prev: ForgotState, form: FormData): 
       const url = `${appUrl()}/reset/${token}`;
       // The link itself goes straight to the user's inbox — never into the notifications
       // table, which founders can read. The in-app notice carries no token.
+      if (!u.email) return;
       await sendEmail(
         u.email,
         "Reset your Full House password · ตั้งรหัสผ่านใหม่",

@@ -146,7 +146,8 @@ export const users = pgTable(
   "users",
   {
     id: id(),
-    email: text("email").notNull(),
+    /** null for KOLs who signed up with LINE and didn't share an email */
+    email: text("email"),
     name: text("name").notNull(),
     passwordHash: text("password_hash"),
     googleSub: text("google_sub").unique(),

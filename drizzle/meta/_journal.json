@@ -29,6 +29,13 @@
       "when": 1791627489880,
       "tag": "0003_line_link_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791890615121,
+      "tag": "0004_users_email_optional",
+      "breakpoints": true
     }
   ]
 }

@@ -10,7 +10,7 @@ Read with `docs/SPEC.md` (business rules) and the design files in `design/` (the
 
 ## Design changes to the spec (the design wins)
 1. **Light theme everywhere** (spec said dark for venue/KOL/PIC). Square corners, 1px hairlines, Anton display type, IBM Plex Mono labels, IBM Plex Sans Thai body.
-2. **Two sign-ins:** main (venue, door, KOL: LINE · Google · email + password) and staff (PIC + founder: email + password only). No email magic link.
+2. **Two sign-ins:** main (KOL / F&F: **LINE only** — sign up, sign in and invites; venue + door: email + password, or Google/LINE after an invite) and staff (PIC + founder + accountant: email + password only). No email magic link. KOL accounts may have no email (LINE doesn't always share one); password sign-in and Google refuse KOLs, and invites ride a cookie through LINE so the invited KOL is linked whatever their LINE email.
 3. **KOL self sign-up is an application** (K0: IG screenshot + 3+ photos + details + 20+/PDPA) → founder reviews (F16 desktop, M4 phone) → approve → payment onboarding (K1, 6 steps). Waitlist adds to Reserve. Decline → can re-apply after 90 days.
 4. **KOLs apply to open venue nights** (K8) with pax + guest photos → PIC sets this send's venue price + net pay and approves (P9) → shortlist item. Every person in the group counts as one venue slot; companions aren't paid unless the PIC agreed.
 5. **PIC roster** (P7/P8): PICs add/edit people — no ID/tax/bank, can't blacklist, tiers set by founders; duplicate check on IG; blacklist match → sent to a founder.

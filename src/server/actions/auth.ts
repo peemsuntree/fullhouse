@@ -14,6 +14,7 @@ export async function signInWithPassword(_prev: AuthState, form: FormData): Prom
   if (await signInBlocked(parsed.data.email)) return { error: "Too many attempts — try again in 15 minutes" };
   const u = await verifyPassword(parsed.data.email, parsed.data.password);
   if (!u) return { error: "Email or password is wrong" };
+  if (u.role === "kol") return { error: "KOLs sign in with LINE" };
   const isStaff = u.role === "founder" || u.role === "pic" || u.role === "accountant";
   if (parsed.data.staff && !isStaff) return { error: "This sign-in is for Full House staff — use the main sign-in" };
   if (!parsed.data.staff && isStaff) return { error: "Full House staff sign in at /staff/sign-in" };

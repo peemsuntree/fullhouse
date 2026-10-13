@@ -1,11 +1,10 @@
 "use server";
 /**
- * KOL app actions (K0–K8 + KOL sign-up).
+ * KOL app actions (K0–K8).
  * Own-row writes run under withAuth (RLS: fh_kol); cross-role writes go through
  * the domain functions (applications.ts, bookings.ts).
  */
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { withSystem } from "@/db";
@@ -20,18 +19,8 @@ import {
   people,
   personPhotos,
   settings,
-  users,
 } from "@/db/schema";
-import {
-  findUserByEmail,
-  hashPassword,
-  logSensitiveView,
-  passwordProblem,
-  requireUser,
-  startSession,
-  withAuth,
-  type AuthUser,
-} from "@/server/auth";
+import { logSensitiveView, requireUser, withAuth, type AuthUser } from "@/server/auth";
 import { decrypt, encrypt, last4, sha256 } from "@/server/crypto";
 import { fileUrl, saveUpload, type FileKind } from "@/server/files";
 import { attempt, RuleError } from "@/server/domain/errors";
@@ -48,35 +37,7 @@ function refresh() {
   revalidatePath("/kol", "layout");
 }
 
-/* ───────────── sign-up (S1 → K0) ───────────── */
-
-export async function kolSignUp(_prev: Result, form: FormData): Promise<Result> {
-  const { t, lang } = await getT("th");
-  const email = String(form.get("email") ?? "").trim().toLowerCase();
-  const password = String(form.get("password") ?? "");
-  if (!z.string().email().safeParse(email).success) return { error: t("กรอกอีเมลให้ถูกต้อง", "Enter a valid email") };
-  const prob = passwordProblem(password);
-  if (prob) return { error: t(`รหัสผ่านต้องมี ${prob === "one number" ? "ตัวเลขอย่างน้อย 1 ตัว" : "8 ตัวอักษรขึ้นไป"}`, `Password needs ${prob}`) };
-  if (!form.get("terms")) return { error: t("ยอมรับเงื่อนไขก่อนสมัคร", "Accept the terms first") };
-  if (await findUserByEmail(email))
-    return { error: t("อีเมลนี้มีบัญชีแล้ว — เข้าสู่ระบบแทน", "This email already has an account — sign in instead") };
-  const hash = await hashPassword(password);
-  let id: string;
-  try {
-    const [row] = await withSystem({ userId: null }, (tx) =>
-      tx
-        .insert(users)
-        .values({ email, name: email.split("@")[0].slice(0, 40), role: "kol", status: "pending", passwordHash: hash, locale: lang })
-        .returning({ id: users.id }),
-    );
-    id = row.id;
-  } catch (e) {
-    if ((e as { code?: string })?.code === "23505") return { error: t("อีเมลนี้มีบัญชีแล้ว — เข้าสู่ระบบแทน", "This email already has an account") };
-    throw e;
-  }
-  await startSession(id, "password_signup");
-  redirect("/kol/apply");
-}
+/* KOLs sign up and sign in with LINE only (src/server/oauth.ts). */
 
 /* ───────────── uploads ───────────── */
 

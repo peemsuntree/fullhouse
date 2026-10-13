@@ -32,7 +32,7 @@ export default async function TeamPage() {
     ...data.team
       .filter((m) => m.venueRole)
       .sort((a, b) => RANK[a.venueRole!] - RANK[b.venueRole!])
-      .map((m) => ({ id: m.id, name: m.name, email: m.email, role: m.venueRole!, status: m.status, you: m.id === u.id })),
+      .map((m) => ({ id: m.id, name: m.name, email: m.email ?? "", role: m.venueRole!, status: m.status, you: m.id === u.id })),
     ...data.open.map((i) => ({
       id: i.id,
       name: i.name || i.email.split("@")[0],

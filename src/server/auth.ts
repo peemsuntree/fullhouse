@@ -20,7 +20,8 @@ export type AppRole = "founder" | "pic" | "venue" | "kol" | "accountant";
 
 export type AuthUser = {
   id: string;
-  email: string;
+  /** null for KOLs who signed up with LINE without sharing an email */
+  email: string | null;
   name: string;
   role: AppRole;
   /** founder with alsoPic acting as 'pic' sees the PIC app */

@@ -159,11 +159,12 @@ export default async function VenueProfile({ params }: { params: Promise<{ id: s
             venueName={v.name}
             users={vusers.map((u) => ({
               ...u,
+              email: u.email ?? "",
               lastSignInAt: u.lastSignInAt ? u.lastSignInAt.toISOString() : null,
-              inviteId: u.status === "invited" ? (openInvites.find((i) => i.email.toLowerCase() === u.email.toLowerCase())?.id ?? null) : null,
+              inviteId: u.status === "invited" ? (openInvites.find((i) => i.email.toLowerCase() === (u.email ?? "").toLowerCase())?.id ?? null) : null,
             }))}
             invites={openInvites
-              .filter((i) => !vusers.some((u) => u.email.toLowerCase() === i.email.toLowerCase()))
+              .filter((i) => !vusers.some((u) => (u.email ?? "").toLowerCase() === i.email.toLowerCase()))
               .map((i) => ({ id: i.id, email: i.email, name: i.name, venueRole: i.venueRole, expiresAt: fmtNight(bkkToday(i.expiresAt), "en", { dow: false }) }))}
           />
           <div className="border border-line bg-white">

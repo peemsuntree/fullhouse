@@ -216,7 +216,7 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
   /* ── the form (new, editing, or re-applying) ── */
   const editing = !!inReview;
   const initial = {
-    nickname: app?.nickname ?? (u.name.includes("@") || u.name === u.email.split("@")[0].slice(0, 40) ? "" : u.name),
+    nickname: app?.nickname ?? (u.name.includes("@") || u.name === (u.email ?? "").split("@")[0].slice(0, 40) ? "" : u.name),
     igHandle: app?.igHandle ? `@${app.igHandle}` : "",
     followers: app?.followers ? String(app.followers) : "",
     tiktok: app?.tiktok ?? "",
