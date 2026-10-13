@@ -174,10 +174,7 @@ export function BuilderView(p: BuilderProps) {
         `แจ้งผู้จัดการร้านทาง LINE และอีเมลแล้ว${p.publishedOn ? ` (${p.publishedOn})` : ""} ราคาบนลิสต์ถูกล็อก`,
         `Venue managers notified by LINE and email${p.publishedOn ? ` (${p.publishedOn})` : ""}. Prices are now fixed on this list.`,
       )
-    : t(
-        "คุณตั้งราคาสำหรับการส่งครั้งนี้เอง — “ครั้งก่อนที่นี่” เป็นแค่คำแนะนำ ราคาจะถูกล็อกเมื่อส่ง ร้านเห็นเฉพาะราคาของร้าน ไม่เห็นค่าตอบแทนหรือมาร์จิ้น",
-        "You set each price for this send — “last here” is only a hint. Prices are fixed on the list when you publish. The venue sees its own price only — never net pay or margin.",
-      );
+    : null;
 
   const publish = () => {
     setPubErr(null);
@@ -484,8 +481,8 @@ export function BuilderView(p: BuilderProps) {
             ))}
         </div>
 
-        {/* SHORTLIST panel */}
-        <div className="order-1 flex flex-col border-2 border-ink bg-white xl:order-2">
+        {/* SHORTLIST panel — stays in view while the suggestions scroll (scrolls itself if taller than the screen) */}
+        <div className="order-1 flex flex-col border-2 border-ink bg-white xl:sticky xl:top-5 xl:order-2 xl:max-h-[calc(100dvh-40px)] xl:overflow-y-auto">
           <div className="flex items-baseline justify-between border-b border-line p-4">
             <span className="display text-[28px]">{t("ชอร์ตลิสต์", "SHORTLIST")}</span>
             <span className={cn(mono, "text-[12px] text-muted")}>
@@ -572,7 +569,7 @@ export function BuilderView(p: BuilderProps) {
             {publishButton(true)}
             {pubErr && <span className="text-[13px] font-semibold text-brand">{pubErr}</span>}
             {!published && blockers.length > 0 && <span className="text-[12px] font-semibold text-warn-ink">{blockers.join(" ")}</span>}
-            <span className="text-[12px] leading-normal text-muted">{pubNote}</span>
+            {pubNote && <span className="text-[12px] leading-normal text-muted">{pubNote}</span>}
           </div>
         </div>
       </div>
