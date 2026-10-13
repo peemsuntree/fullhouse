@@ -16,7 +16,7 @@ import { addDays, bkkToday, diffDays, weekOf, type ISODate } from "@/lib/time";
 import { add, fromSatang, sub, toSatang } from "@/lib/money";
 import { assertStaffForVenue, assertVenueManager } from "./access";
 import { RuleError } from "./errors";
-import { priceFor } from "./pricing";
+import { defaultPrice, lastPricesAt, type DefaultPrice } from "./pricing";
 import { slotsUsed, ACTIVE_STATUSES } from "./nights";
 import { notifyUsers, venueUserIds } from "./notify";
 
@@ -81,7 +81,9 @@ export type Candidate = {
   rating: number | null;
   venuePrice: string | null;
   netPay: string | null;
-  priceSource: "rate" | "tier" | "none";
+  priceSource: DefaultPrice["source"];
+  /** night the "last" price comes from */
+  priceFrom: ISODate | null;
   hidden: null | "blacklisted" | "inactive" | "blocked" | "booked_elsewhere";
   hiddenWhy?: string;
 };
@@ -142,6 +144,7 @@ export async function builderData(tx: Tx, venueNightId: string) {
     where venue_id = ${v.id} and effective_from <= ${n.night}
     order by person_id, effective_from desc, created_at desc`);
   const rateBy = new Map(rateRows.map((r) => [r.person_id, r]));
+  const lastBy = await lastPricesAt(tx, v.id, n.night);
   const tierRows = await tx.select().from(tiers);
   const tierBy = new Map(tierRows.map((t) => [`${t.offer}:${t.feeTier}`, t]));
 
@@ -184,9 +187,18 @@ export async function builderData(tx: Tx, venueNightId: string) {
         lastHere: st?.last_here ?? null,
         restDays: lastAttended ? diffDays(n.night, lastAttended) : null,
         rating: st?.rating ? Number(st.rating) : null,
-        venuePrice: rate?.venue_price ?? tier?.venuePrice ?? null,
-        netPay: rate?.net_pay ?? tier?.netPay ?? null,
-        priceSource: rate ? "rate" : tier ? "tier" : "none",
+        ...(() => {
+          // last same-weekday price here → last price here → rate → tier
+          const last = lastBy.get(p.id);
+          const l = last?.dow ?? last?.any;
+          if (l) return { venuePrice: l.venuePrice, netPay: l.netPay, priceSource: last?.dow ? ("last_dow" as const) : ("last" as const), priceFrom: l.night };
+          return {
+            venuePrice: rate?.venue_price ?? tier?.venuePrice ?? null,
+            netPay: rate?.net_pay ?? tier?.netPay ?? null,
+            priceSource: rate ? ("rate" as const) : tier ? ("tier" as const) : ("none" as const),
+            priceFrom: null,
+          };
+        })(),
         hidden,
         hiddenWhy:
           hidden === "blocked"
@@ -299,7 +311,7 @@ export async function addToShortlist(
     const price =
       opts.venuePrice !== undefined
         ? { venuePrice: opts.venuePrice, netPay: opts.netPay ?? null, source: "manual" as const }
-        : await priceFor(tx, personId, v.id, n.night);
+        : await defaultPrice(tx, personId, v.id, n.night);
     const [{ max }] = await tx
       .select({ max: sql<number>`coalesce(max(${shortlistItems.sortPosition}), 0)::int` })
       .from(shortlistItems)
@@ -381,7 +393,7 @@ export async function publishShortlist(u: AuthUser, venueNightId: string) {
     if (!items.length) throw new RuleError("Add people before publishing.");
     for (const it of items) {
       if (it.priceSource === "manual" || it.decision === "sent") continue;
-      const p = await priceFor(tx, it.personId, v.id, n.night);
+      const p = await defaultPrice(tx, it.personId, v.id, n.night);
       await tx
         .update(shortlistItems)
         .set({ venuePrice: p.venuePrice, netPay: p.netPay, priceSource: p.source })

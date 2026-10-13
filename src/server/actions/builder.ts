@@ -34,10 +34,16 @@ function money(v: string | null | undefined): string | null {
   return n.toFixed(2);
 }
 
-export async function builderAdd(venueNightId: string, personId: string) {
+/** + Add from the suggestions. `prices` = what the PIC typed on the row (else the default price). */
+export async function builderAdd(venueNightId: string, personId: string, prices?: { venuePrice: string | null; netPay: string | null }) {
   const u = await requireStaff();
   const r = await attempt(async () => {
-    await addToShortlist(u, venueNightId, personId);
+    if (prices) {
+      const vp = money(prices.venuePrice);
+      const np = money(prices.netPay);
+      if (vp !== null && np !== null && Number(np) > Number(vp)) throw new RuleError("Net pay is higher than the venue price.");
+      await addToShortlist(u, venueNightId, personId, { venuePrice: vp, netPay: np });
+    } else await addToShortlist(u, venueNightId, personId);
     return { ok: true as const };
   });
   refresh();

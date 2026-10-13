@@ -39,7 +39,7 @@ Everything joins on stable IDs. Prices and pay are copied onto each booking when
 Only **Attended** bookings reach invoices, payouts and the P&L. Every status change goes into the change log with who, when and why. A venue that passes with "Not a fit" blocks that KOL from its shortlists until a founder lifts the block.
 
 ### Pricing
-1. Use the rate for this KOL at this venue, if set. 2. Otherwise the tier default for the KOL's offer and fee tier. 3. Copy venue price onto the shortlist item when published; copy venue price and net pay onto the booking when created.
+The real price is per KOL, per venue, per night: the PIC (or founder) sets venue price and net pay on each shortlist item, on the suggested row before adding or in the shortlist after. Prices vary by day. The starting price is, in order: 1. this KOL's last price at this venue on the same weekday; 2. their last price at this venue on any day; 3. the rate for this KOL at this venue; 4. the tier default for the KOL's offer and fee tier. Rates and tiers are founder-set fallbacks. The price is fixed once the venue sends a pick; venue price and net pay are copied onto the booking. Shortlists save as a draft as they're built; the venue sees nothing until publish.
 Global average = mean venue price of a KOL's attended bookings across all venues over the last 90 days; shown beside the rate card with average net pay and average margin, to founders, and to PICs for their own venues.
 
 ### Shortlists and bookings

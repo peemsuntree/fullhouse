@@ -5,13 +5,55 @@ import type { Tx } from "@/db";
 import { addDays, type ISODate } from "@/lib/time";
 
 /**
- * Pricing:
- *  1. Use the rate for this KOL at this venue, if one is set (latest effective_from <= night).
- *  2. Otherwise the tier default for the KOL's offer and fee tier.
- *  3. The price is copied onto shortlist items and bookings — never recalculated.
+ * Pricing. The real price is per shortlist item (per KOL, per venue, per night) and PICs set it.
+ * The starting price (`defaultPrice`) is, in order:
+ *  1. this KOL's last price at this venue on the same weekday;
+ *  2. their last price at this venue on any day;
+ *  3. the rate for this KOL at this venue (latest effective_from <= night);
+ *  4. the tier default for the KOL's offer and fee tier.
+ * Once on a list the price is copied onto the item and the booking — never recalculated after publish.
  * Global average = mean venue price of attended bookings across all venues, last 90 days.
  */
 export type Price = { venuePrice: string | null; netPay: string | null; source: "rate" | "tier" | "none" };
+/** last_dow = this KOL's last price at this venue on the same weekday; last = last price at this venue on any day */
+export type DefaultPrice = { venuePrice: string | null; netPay: string | null; source: "last_dow" | "last" | "rate" | "tier" | "none" };
+type Last = { venuePrice: string; netPay: string | null; night: ISODate };
+
+/** Bookings that carried a real price to the venue (picked, booked, attended or contested). */
+const PRICED = sql`status in ('requested', 'confirmed', 'attended', 'no_show', 'no_entry', 'disputed')`;
+
+/**
+ * Per person: the last price at this venue on the same weekday as `night`, and the last on any day
+ * (bookings before `night`). Prices vary by day, so the same weekday is the best starting point.
+ */
+export async function lastPricesAt(tx: Tx, venueId: string, night: ISODate, personIds?: string[]) {
+  if (personIds && !personIds.length) return new Map<string, { dow?: Last; any?: Last }>();
+  const rows = await tx.execute<{ person_id: string; same: boolean; venue_price: string; net_pay: string | null; night: string }>(sql`
+    select distinct on (person_id, same) person_id, same, venue_price, net_pay, night from (
+      select person_id, (extract(dow from night) = extract(dow from ${night}::date)) as same, venue_price, net_pay, night, created_at
+      from bookings
+      where venue_id = ${venueId} and night < ${night} and venue_price is not null and ${PRICED}
+        ${personIds ? sql`and person_id in (${sql.join(personIds.map((id) => sql`${id}`), sql`, `)})` : sql``}
+    ) b
+    order by person_id, same, night desc, created_at desc`);
+  const out = new Map<string, { dow?: Last; any?: Last }>();
+  for (const r of rows) {
+    const e = out.get(r.person_id) ?? {};
+    const v: Last = { venuePrice: r.venue_price, netPay: r.net_pay, night: String(r.night).slice(0, 10) };
+    if (r.same) e.dow = v;
+    if (!e.any || v.night > e.any.night) e.any = v;
+    out.set(r.person_id, e);
+  }
+  return out;
+}
+
+/** Starting price for a KOL on a shortlist: last same-weekday price here → last price here → rate → tier. */
+export async function defaultPrice(tx: Tx, personId: string, venueId: string, night: ISODate): Promise<DefaultPrice> {
+  const last = (await lastPricesAt(tx, venueId, night, [personId])).get(personId);
+  if (last?.dow) return { venuePrice: last.dow.venuePrice, netPay: last.dow.netPay, source: "last_dow" };
+  if (last?.any) return { venuePrice: last.any.venuePrice, netPay: last.any.netPay, source: "last" };
+  return priceFor(tx, personId, venueId, night);
+}
 
 export async function priceFor(tx: Tx, personId: string, venueId: string, night: ISODate): Promise<Price> {
   const [rate] = await tx

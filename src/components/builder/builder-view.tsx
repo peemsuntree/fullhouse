@@ -33,11 +33,14 @@ type Suggestion = {
   lastHere: string | null;
   venuePrice: string | null;
   netPay: string | null;
-  priceSource: "rate" | "tier" | "none";
+  /** last_dow = last price here on the same weekday, last = last price here */
+  priceSource: "last_dow" | "last" | "rate" | "tier" | "none";
+  /** weekday of the "last" price, e.g. "SAT" */
+  priceDow: string | null;
   photo: string | null;
 };
 
-type Item = {
+export type Item = {
   id: string;
   personId: string;
   nickname: string;
@@ -48,7 +51,7 @@ type Item = {
   photo: string | null;
   venuePrice: string | null;
   netPay: string | null;
-  priceSource: "rate" | "tier" | "manual" | "none";
+  priceSource: "last_dow" | "last" | "rate" | "tier" | "manual" | "none";
   pax: number;
   source: "builder" | "application";
   decision: "picked" | "passed" | "sent" | null;
@@ -95,10 +98,15 @@ const PASS: Record<string, string> = { not_a_fit: "Not a fit", not_tonight: "Not
 
 const mono = "font-mono font-medium";
 
-function SrcTag({ src }: { src: string }) {
+/** Where a price came from: LAST SAT / LAST / RATE / TIER / SET (typed by hand). */
+function SrcTag({ src, dow }: { src: string; dow?: string | null }) {
   if (src === "none") return null;
-  return <span className={cn(mono, "border border-edge px-[3px] py-px text-[9px] font-semibold text-muted")}>{src === "manual" ? "SET" : src.toUpperCase()}</span>;
+  const label = src === "manual" ? "SET" : src === "last_dow" ? `LAST${dow ? ` ${dow}` : ""}` : src.toUpperCase();
+  return <span className={cn(mono, "border border-edge px-[3px] py-px text-[9px] font-semibold text-muted")}>{label}</span>;
 }
+
+const whole = (v: string | null | undefined) => (v === null || v === undefined || v === "" ? "" : String(Math.round(Number(v))));
+const digits = (v: string) => v.replace(/[^\d]/g, "");
 
 export function BuilderView(p: BuilderProps) {
   const th = p.lang === "th";
@@ -113,6 +121,8 @@ export function BuilderView(p: BuilderProps) {
   const [pubErr, setPubErr] = useState<string | null>(null);
   const [itemErr, setItemErr] = useState<Record<string, string>>({});
   const [drafts, setDrafts] = useState<Record<string, { vp?: string; np?: string }>>({});
+  // prices typed on a suggested row before + Add (per person)
+  const [sp, setSp] = useState<Record<string, { vp?: string; np?: string }>>({});
 
   const run = (key: string, fn: () => Promise<unknown>, onErr: (e: string) => void = setErr) => {
     setBusy(key);
@@ -389,7 +399,11 @@ export function BuilderView(p: BuilderProps) {
               </div>
               {sugg.map((s) => {
                 const on = onList.has(s.personId);
-                const low = s.venuePrice && toSatang(s.venuePrice) > 0 && marginPct(s.venuePrice, s.netPay) < p.lowMarginPct;
+                const typed = sp[s.personId];
+                const vp = typed?.vp ?? whole(s.venuePrice);
+                const np = typed?.np ?? whole(s.netPay);
+                const edited = vp !== whole(s.venuePrice) || np !== whole(s.netPay);
+                const low = vp && toSatang(vp) > 0 && marginPct(vp, np || "0") < p.lowMarginPct;
                 return (
                   <div
                     key={s.personId}
@@ -412,14 +426,19 @@ export function BuilderView(p: BuilderProps) {
                     <span className={cn(mono, "text-right text-[13px]")}>{s.rating ? `★ ${s.rating.toFixed(1)}` : t("ใหม่", "new")}</span>
                     <span className={cn(mono, "text-right text-[12px] text-muted")}>{s.lastHere ?? "—"}</span>
                     <span className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-                      <SrcTag src={s.priceSource} />
-                      <span className="font-mono text-[13px] font-semibold">{s.venuePrice ? baht(s.venuePrice) : "—"}</span>
+                      <SrcTag src={edited ? "manual" : s.priceSource} dow={s.priceDow} />
+                      <RowPrice value={vp} disabled={on} strong onChange={(v) => setSp((d) => ({ ...d, [s.personId]: { ...d[s.personId], vp: v } }))} />
                     </span>
-                    <span className={cn(mono, "text-right text-[13px] text-muted")}>{s.netPay ? baht(s.netPay) : "—"}</span>
-                    <span className={cn("text-right font-mono text-[13px] font-semibold", low && "text-warn-ink")}>
-                      {s.venuePrice ? baht(sub(s.venuePrice, s.netPay)) : "—"}
-                    </span>
-                    <AddButton on={on} busy={busy === `add:${s.personId}`} onAdd={() => run(`add:${s.personId}`, () => builderAdd(p.venueNightId, s.personId))} t={t} />
+                    <RowPrice value={np} disabled={on} onChange={(v) => setSp((d) => ({ ...d, [s.personId]: { ...d[s.personId], np: v } }))} />
+                    <span className={cn("text-right font-mono text-[13px] font-semibold", low && "text-warn-ink")}>{vp ? baht(sub(vp, np || "0")) : "—"}</span>
+                    <AddButton
+                      on={on}
+                      busy={busy === `add:${s.personId}`}
+                      onAdd={() =>
+                        run(`add:${s.personId}`, () => builderAdd(p.venueNightId, s.personId, edited ? { venuePrice: vp || null, netPay: np || null } : undefined))
+                      }
+                      t={t}
+                    />
                   </div>
                 );
               })}
@@ -447,7 +466,7 @@ export function BuilderView(p: BuilderProps) {
                       {s.lastHere ? ` · ${t("ล่าสุด", "last")} ${s.lastHere}` : ""}
                     </span>
                     <span className="flex items-center gap-1.5 text-[12px]">
-                      <SrcTag src={s.priceSource} />
+                      <SrcTag src={s.priceSource} dow={s.priceDow} />
                       <b className="font-mono">{s.venuePrice ? baht(s.venuePrice) : "—"}</b>
                       <span className="font-mono text-muted">/ {s.netPay ? baht(s.netPay) : "—"}</span>
                     </span>
@@ -495,7 +514,15 @@ export function BuilderView(p: BuilderProps) {
             const m = toSatang(i.vp) > 0 ? baht(fromSatang(toSatang(i.vp) - toSatang(i.np))) : "—";
             const sent = i.decision === "sent";
             const srcLabel =
-              i.priceSource === "rate" ? t("เรทการ์ด", "rate card") : i.priceSource === "tier" ? t("ค่าเริ่มต้นของเทียร์", "tier default") : i.priceSource === "manual" ? t("ตั้งเอง", "set by hand") : "";
+              i.priceSource === "rate"
+                ? t("เรทการ์ด", "rate card")
+                : i.priceSource === "tier"
+                  ? t("ค่าเริ่มต้นของเทียร์", "tier default")
+                  : i.priceSource === "manual"
+                    ? t("ตั้งเอง", "set by hand")
+                    : i.priceSource === "last_dow" || i.priceSource === "last"
+                      ? t("ราคาครั้งก่อนที่ร้านนี้", "last price here")
+                      : "";
             const hint = i.lastSend
               ? `${t("ครั้งก่อนที่นี่", "Last here")} ${baht(i.lastSend.venuePrice)} / ${baht(i.lastSend.netPay)} · ${i.lastSend.night}`
               : i.kind === "F&F" && !i.venuePrice
@@ -566,6 +593,12 @@ export function BuilderView(p: BuilderProps) {
             )}
           </div>
           <div className="flex flex-col gap-2.5 p-4">
+            {/* every add and price change is stored right away — publish when ready (e.g. build the week ahead) */}
+            {!published && p.items.length > 0 && (
+              <span className={cn(mono, "text-[11px] font-semibold", pending ? "text-muted" : "text-ok-ink")}>
+                {pending ? t("กำลังบันทึก…", "SAVING…") : t("✓ บันทึกร่างแล้ว · ยังไม่ส่งให้ร้าน", "✓ DRAFT SAVED · NOT SENT")}
+              </span>
+            )}
             {publishButton(true)}
             {pubErr && <span className="text-[13px] font-semibold text-brand">{pubErr}</span>}
             {!published && blockers.length > 0 && <span className="text-[12px] font-semibold text-warn-ink">{blockers.join(" ")}</span>}
@@ -581,7 +614,7 @@ export function BuilderView(p: BuilderProps) {
   );
 }
 
-const GRID = "44px minmax(120px,1fr) 52px 44px 52px 58px 96px 62px 64px 80px";
+const GRID = "44px minmax(120px,1fr) 52px 44px 52px 58px 118px 74px 64px 80px";
 
 function Tile({ l, v, sub: s, warn }: { l: string; v: string; sub: React.ReactNode; warn?: boolean }) {
   return (
@@ -624,6 +657,23 @@ function IconBtn({ label, onClick, disabled, muted }: { label: string; onClick: 
     >
       {label}
     </button>
+  );
+}
+
+/** Small inline price box on a suggested row (whole baht). */
+function RowPrice({ value, onChange, disabled, strong }: { value: string; onChange: (v: string) => void; disabled?: boolean; strong?: boolean }) {
+  return (
+    <input
+      value={value}
+      inputMode="numeric"
+      disabled={disabled}
+      onChange={(e) => onChange(digits(e.target.value))}
+      placeholder="—"
+      className={cn(
+        "h-8 w-full min-w-0 border border-edge bg-white px-1.5 text-right font-mono text-[13px] outline-none focus:border-ink disabled:border-transparent disabled:bg-transparent",
+        strong ? "font-semibold" : "text-muted",
+      )}
+    />
   );
 }
 

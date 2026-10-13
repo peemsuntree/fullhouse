@@ -6,10 +6,10 @@ import { fileUrl } from "@/server/files";
 import { builderData } from "@/server/domain/shortlists";
 import { nightTimes } from "@/server/domain/nights";
 import { getLang } from "@/lib/i18n/server";
-import { addDays, bkkToday, businessNight, fmtNight, fmtTime, weekOf } from "@/lib/time";
+import { addDays, bkkToday, businessNight, dow, dowLabel, fmtNight, fmtTime, weekOf } from "@/lib/time";
 import { followersShort, sub, toSatang } from "@/lib/money";
 import { Notice } from "@/components/ui";
-import { BuilderView, type BuilderProps, type DayCell } from "./builder-view";
+import { BuilderView, type BuilderProps, type DayCell, type Item } from "./builder-view";
 
 const LIST_LABEL: Record<string, string> = { main: "Main", kol: "KOL", ff: "F&F", reserve: "Reserve" };
 const BILLING: Record<string, [string, string]> = {
@@ -247,6 +247,7 @@ export async function ShortlistBuilder({ venueNightId, basePath }: { venueNightI
       venuePrice: c.venuePrice,
       netPay: c.netPay,
       priceSource: c.priceSource,
+      priceDow: c.priceFrom ? dowLabel(dow(c.priceFrom), "en").toUpperCase() : null,
       photo: fileUrl(c.photoFileId),
     })),
     hidden: d.hidden.map((h) => ({
@@ -270,7 +271,7 @@ export async function ShortlistBuilder({ venueNightId, basePath }: { venueNightI
         photo: fileUrl(x.photoFileId),
         venuePrice: x.item.venuePrice,
         netPay: x.item.netPay,
-        priceSource: (x.item.priceSource ?? "none") as "rate" | "tier" | "manual" | "none",
+        priceSource: (x.item.priceSource ?? "none") as Item["priceSource"],
         pax: x.item.pax,
         source: x.item.source,
         decision: x.item.decision,
