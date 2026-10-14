@@ -617,7 +617,8 @@ export function BuilderView(p: BuilderProps) {
 }
 
 // photo · person (+ last here) · followers · rest · rating · price from · venue price · net · margin · add
-const GRID = "40px minmax(0,1fr) 46px 38px 44px 56px 64px 60px 58px 60px";
+// spare width is shared by every column (not just the name), so wide screens don't open a gap mid-row
+const GRID = "40px minmax(110px,2.4fr) minmax(46px,0.8fr) minmax(38px,0.6fr) minmax(44px,0.7fr) minmax(56px,0.8fr) minmax(64px,1fr) minmax(60px,1fr) minmax(58px,0.9fr) 64px";
 
 function Tile({ l, v, sub: s, warn }: { l: string; v: string; sub: React.ReactNode; warn?: boolean }) {
   return (
