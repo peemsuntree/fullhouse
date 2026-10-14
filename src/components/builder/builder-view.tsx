@@ -381,9 +381,9 @@ export function BuilderView(p: BuilderProps) {
 
           {/* desktop table */}
           <div className="hidden overflow-x-auto md:block">
-            <div className="min-w-[776px]">
+            <div className="min-w-[600px]">
               <div
-                className={cn(mono, "grid items-center gap-2 border-b border-line px-4 py-2.5 text-[10.5px] text-muted")}
+                className={cn(mono, "grid items-center gap-1.5 border-b border-line px-3 py-2.5 text-[10px] text-muted")}
                 style={{ gridTemplateColumns: GRID }}
               >
                 <span />
@@ -391,7 +391,6 @@ export function BuilderView(p: BuilderProps) {
                 <span className="text-right">{t("ผู้ติดตาม", "FOLLOW.")}</span>
                 <span className="text-right">{t("พัก", "REST")}</span>
                 <span className="text-right">{t("เรตติ้ง", "RATING")}</span>
-                <span className="text-right">{t("ครั้งล่าสุดที่นี่", "LAST HERE")}</span>
                 <span>{t("ราคาจาก", "FROM")}</span>
                 <span className="text-right">{t("ราคาร้าน", "VENUE")}</span>
                 <span className="text-right">{t("ค่าตอบแทน", "NET")}</span>
@@ -408,10 +407,10 @@ export function BuilderView(p: BuilderProps) {
                 return (
                   <div
                     key={s.personId}
-                    className={cn("grid items-center gap-2 border-b border-hair px-4 py-2.5 text-[14px]", on ? "bg-brand-soft" : "bg-white")}
+                    className={cn("grid items-center gap-1.5 border-b border-hair px-3 py-2.5 text-[14px]", on ? "bg-brand-soft" : "bg-white")}
                     style={{ gridTemplateColumns: GRID }}
                   >
-                    <Photo src={s.photo} className="h-11 w-11" />
+                    <Photo src={s.photo} className="h-10 w-10" />
                     <div className="flex min-w-0 flex-col gap-0.5">
                       <div className="flex items-baseline gap-1.5">
                         <span className="display truncate text-[20px] leading-[1.05]">{s.nickname}</span>
@@ -420,12 +419,14 @@ export function BuilderView(p: BuilderProps) {
                         </span>
                       </div>
                       <span className={cn(mono, "truncate text-[11px] text-muted")}>@{s.igHandle}</span>
-                      <span className="truncate text-[12px] text-body2">{s.typeLine}</span>
+                      <span className="truncate text-[12px] text-body2">
+                        {s.typeLine}
+                        {s.lastHere && <span className="text-muted"> · {t("ล่าสุด", "last")} {s.lastHere}</span>}
+                      </span>
                     </div>
                     <span className={cn(mono, "text-right text-[13px]")}>{s.followers}</span>
                     <span className="text-right font-mono text-[13px] font-semibold">{s.restDays === null ? t("ไม่เคย", "Never") : `${s.restDays}d`}</span>
                     <span className={cn(mono, "text-right text-[13px]")}>{s.rating ? `★ ${s.rating.toFixed(1)}` : t("ใหม่", "new")}</span>
-                    <span className={cn(mono, "text-right text-[12px] text-muted")}>{s.lastHere ?? "—"}</span>
                     <span className="whitespace-nowrap">
                       <SrcTag src={edited ? "manual" : s.priceSource} dow={s.priceDow} />
                     </span>
@@ -615,8 +616,8 @@ export function BuilderView(p: BuilderProps) {
   );
 }
 
-// photo · person · followers · rest · rating · last here · price from · venue price · net · margin · add
-const GRID = "44px minmax(140px,1fr) 56px 48px 52px 60px 62px 84px 84px 72px 84px";
+// photo · person (+ last here) · followers · rest · rating · price from · venue price · net · margin · add
+const GRID = "40px minmax(0,1fr) 46px 38px 44px 56px 64px 60px 58px 60px";
 
 function Tile({ l, v, sub: s, warn }: { l: string; v: string; sub: React.ReactNode; warn?: boolean }) {
   return (
@@ -686,11 +687,11 @@ function AddButton({ on, busy, onAdd, t }: { on: boolean; busy: boolean; onAdd: 
       disabled={on || busy}
       onClick={onAdd}
       className={cn(
-        "h-[38px] w-full whitespace-nowrap border-[1.5px] px-1.5 text-[13px] font-semibold",
+        "h-[36px] w-full whitespace-nowrap border-[1.5px] px-1 text-[12.5px] font-semibold",
         on ? "border-brand bg-white text-brand" : "border-ink bg-ink text-white disabled:opacity-60",
       )}
     >
-      {busy ? "…" : on ? t("✓ อยู่ในลิสต์", "✓ On list") : t("+ เพิ่ม", "+ Add")}
+      {busy ? "…" : on ? t("✓ เพิ่มแล้ว", "✓ Added") : t("+ เพิ่ม", "+ Add")}
     </button>
   );
 }
