@@ -392,7 +392,8 @@ export function BuilderView(p: BuilderProps) {
                 <span className="text-right">{t("พัก", "REST")}</span>
                 <span className="text-right">{t("เรตติ้ง", "RATING")}</span>
                 <span className="text-right">{t("ครั้งล่าสุดที่นี่", "LAST HERE")}</span>
-                <span className="text-right">{t("ราคาร้าน", "VENUE PRICE")}</span>
+                <span>{t("ราคาจาก", "FROM")}</span>
+                <span className="text-right">{t("ราคาร้าน", "VENUE")}</span>
                 <span className="text-right">{t("ค่าตอบแทน", "NET")}</span>
                 <span className="text-right">{t("มาร์จิ้น", "MARGIN")}</span>
                 <span />
@@ -425,10 +426,10 @@ export function BuilderView(p: BuilderProps) {
                     <span className="text-right font-mono text-[13px] font-semibold">{s.restDays === null ? t("ไม่เคย", "Never") : `${s.restDays}d`}</span>
                     <span className={cn(mono, "text-right text-[13px]")}>{s.rating ? `★ ${s.rating.toFixed(1)}` : t("ใหม่", "new")}</span>
                     <span className={cn(mono, "text-right text-[12px] text-muted")}>{s.lastHere ?? "—"}</span>
-                    <span className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+                    <span className="whitespace-nowrap">
                       <SrcTag src={edited ? "manual" : s.priceSource} dow={s.priceDow} />
-                      <RowPrice value={vp} disabled={on} strong onChange={(v) => setSp((d) => ({ ...d, [s.personId]: { ...d[s.personId], vp: v } }))} />
                     </span>
+                    <RowPrice value={vp} disabled={on} strong onChange={(v) => setSp((d) => ({ ...d, [s.personId]: { ...d[s.personId], vp: v } }))} />
                     <RowPrice value={np} disabled={on} onChange={(v) => setSp((d) => ({ ...d, [s.personId]: { ...d[s.personId], np: v } }))} />
                     <span className={cn("text-right font-mono text-[13px] font-semibold", low && "text-warn-ink")}>{vp ? baht(sub(vp, np || "0")) : "—"}</span>
                     <AddButton
@@ -614,7 +615,8 @@ export function BuilderView(p: BuilderProps) {
   );
 }
 
-const GRID = "44px minmax(120px,1fr) 52px 44px 52px 58px 118px 74px 64px 80px";
+// photo · person · followers · rest · rating · last here · price from · venue price · net · margin · add
+const GRID = "44px minmax(140px,1fr) 56px 48px 52px 60px 62px 84px 84px 72px 84px";
 
 function Tile({ l, v, sub: s, warn }: { l: string; v: string; sub: React.ReactNode; warn?: boolean }) {
   return (
@@ -671,7 +673,7 @@ function RowPrice({ value, onChange, disabled, strong }: { value: string; onChan
       placeholder="—"
       className={cn(
         "h-8 w-full min-w-0 border border-edge bg-white px-1.5 text-right font-mono text-[13px] outline-none focus:border-ink disabled:border-transparent disabled:bg-transparent",
-        strong ? "font-semibold" : "text-muted",
+        strong ? "font-semibold" : "text-body2",
       )}
     />
   );
