@@ -433,14 +433,16 @@ export function BuilderView(p: BuilderProps) {
                     <RowPrice value={vp} disabled={on} strong onChange={(v) => setSp((d) => ({ ...d, [s.personId]: { ...d[s.personId], vp: v } }))} />
                     <RowPrice value={np} disabled={on} onChange={(v) => setSp((d) => ({ ...d, [s.personId]: { ...d[s.personId], np: v } }))} />
                     <span className={cn("text-right font-mono text-[13px] font-semibold", low && "text-warn-ink")}>{vp ? baht(sub(vp, np || "0")) : "—"}</span>
-                    <AddButton
-                      on={on}
-                      busy={busy === `add:${s.personId}`}
-                      onAdd={() =>
-                        run(`add:${s.personId}`, () => builderAdd(p.venueNightId, s.personId, edited ? { venuePrice: vp || null, netPay: np || null } : undefined))
-                      }
-                      t={t}
-                    />
+                    <div className="pl-4">
+                      <AddButton
+                        on={on}
+                        busy={busy === `add:${s.personId}`}
+                        onAdd={() =>
+                          run(`add:${s.personId}`, () => builderAdd(p.venueNightId, s.personId, edited ? { venuePrice: vp || null, netPay: np || null } : undefined))
+                        }
+                        t={t}
+                      />
+                    </div>
                   </div>
                 );
               })}
@@ -618,7 +620,7 @@ export function BuilderView(p: BuilderProps) {
 
 // photo · person (+ last here) · followers · rest · rating · price from · venue price · net · margin · add
 // spare width is shared by every column (not just the name), so wide screens don't open a gap mid-row
-const GRID = "40px minmax(110px,2.4fr) minmax(46px,0.8fr) minmax(38px,0.6fr) minmax(44px,0.7fr) minmax(56px,0.8fr) minmax(64px,1fr) minmax(60px,1fr) minmax(58px,0.9fr) 64px";
+const GRID = "40px minmax(110px,2.4fr) minmax(46px,0.8fr) minmax(38px,0.6fr) minmax(44px,0.7fr) minmax(56px,0.8fr) minmax(64px,1fr) minmax(60px,1fr) minmax(58px,0.9fr) 80px";
 
 function Tile({ l, v, sub: s, warn }: { l: string; v: string; sub: React.ReactNode; warn?: boolean }) {
   return (
