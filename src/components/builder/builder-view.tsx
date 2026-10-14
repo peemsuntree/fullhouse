@@ -539,7 +539,6 @@ export function BuilderView(p: BuilderProps) {
                   <Photo src={i.photo} className="h-10 w-10" />
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <span className="display truncate text-[20px] leading-none">{i.nickname}</span>
-                    <span className={cn(mono, "truncate text-[10.5px] text-faint")}>{hint}</span>
                     <span className="flex flex-wrap gap-1">
                       {i.source === "application" && <Tag tone="ink">{t("สมัครเอง", "APPLIED")}</Tag>}
                       {i.pax > 1 && <Tag tone="ink">PAX {i.pax}</Tag>}
@@ -555,6 +554,8 @@ export function BuilderView(p: BuilderProps) {
                     <IconBtn label="✕" muted disabled={sent || !!busy} onClick={() => run(`rm:${i.id}`, () => builderRemove(i.id))} />
                   </div>
                 </div>
+                {/* own full-width line so it never gets cut off by the row buttons */}
+                <span className={cn(mono, "pl-[38px] text-[11px] leading-snug text-muted")}>{hint}</span>
                 <div className="grid grid-cols-[1fr_1fr_90px] items-end gap-1.5 pl-[38px]">
                   <PriceInput
                     label={t("ราคาร้าน", "VENUE PRICE")}
